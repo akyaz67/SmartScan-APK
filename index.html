@@ -631,16 +631,16 @@
                 <p id="readyFileSizeText" class="text-[11px] text-scan-mint font-medium mt-0.5"></p>
             </div>
             <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-900/90 border border-slate-200/70 dark:border-zinc-800 text-[11px] text-slate-500 dark:text-zinc-400 leading-relaxed">
-                Telefonunuza gerçek <strong class="text-slate-800 dark:text-zinc-200">.pdf</strong> olarak kaydetmek için aşağıdaki <strong class="text-scan-mint">PDF Olarak Kaydet / Yazdır</strong> butonuna basın ve açılan pencerede <strong>"PDF olarak kaydet"</strong> seçeneğini kullanın.
+                Dosyanız oluşturuldu. Telefonunuzun <strong class="text-slate-800 dark:text-zinc-200">İndirilenler (Downloads)</strong> klasörüne kaydetmek veya paylaşmak için aşağıdaki butonları kullanın.
             </div>
             <div class="space-y-2 pt-1">
                 <button id="readyPrintSavePdfBtn" type="button" class="w-full py-3.5 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-95 transition">
-                    <i data-lucide="file-down" class="w-4 h-4"></i>
-                    <span>PDF Olarak Kaydet / Yazdır</span>
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Telefonun İndirilenler Klasörüne Kaydet</span>
                 </button>
                 <button id="readyShareSaveBtn" type="button" class="w-full py-2.5 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-800 dark:text-zinc-100 text-xs font-semibold flex items-center justify-center gap-2 transition">
                     <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                    <span>Paylaş (WhatsApp / Drive / Dosyalar)</span>
+                    <span>Paylaş / Yazdır</span>
                 </button>
             </div>
             <button id="closeFileReadyModalBtn" type="button" class="text-[11px] text-slate-400 hover:text-slate-600 pt-1">Kapat</button>
@@ -1153,6 +1153,14 @@
             const blobUrl = URL.createObjectURL(blob);
             const dataUrl = await blobToDataUrl(blob);
 
+            // Doğrudan Android APK (JavaScript Bridge) üzerinden İndirilenler klasörüne kaydet
+            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function' && dataUrl) {
+                const base64Only = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                window.AndroidApp.saveBase64File(base64Only, filename, mimeType);
+                showToast(`${filename} İndirilenler klasörüne kaydedildi!`);
+                return;
+            }
+
             const isMobileOrStandalone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
                 window.matchMedia('(display-mode: standalone)').matches;
 
@@ -1176,76 +1184,14 @@
         }
 
         document.getElementById('readyPrintSavePdfBtn').addEventListener('click', () => {
-            if (pages.length === 0) return;
-            const title = document.getElementById('docTitleInput').value.trim() || 'SmartScan_Belge';
-            const pageImgsHtml = pages.map(p => `
-                <div class="print-page">
-                    <img src="${p.processedDataUrl}" />
-                </div>
-            `).join('');
-
-            const printFrame = document.createElement('iframe');
-            printFrame.style.position = 'fixed';
-            printFrame.style.right = '0';
-            printFrame.style.bottom = '0';
-            printFrame.style.width = '0';
-            printFrame.style.height = '0';
-            printFrame.style.border = '0';
-            document.body.appendChild(printFrame);
-
-            const frameDoc = printFrame.contentWindow.document;
-            frameDoc.open();
-            frameDoc.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>${title}</title>
-                    <style>
-                        @page { size: A4 portrait; margin: 0; }
-                        html, body { margin: 0; padding: 0; background: #fff; }
-                        .print-page {
-                            width: 100vw;
-                            height: 100vh;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            page-break-after: always;
-                            break-after: page;
-                        }
-                        .print-page:last-child { page-break-after: auto; break-after: auto; }
-                        img { max-width: 96%; max-height: 96%; object-fit: contain; }
-                    </style>
-                </head>
-                <body>${pageImgsHtml}</body>
-                </html>
-            `);
-            frameDoc.close();
-
-            document.getElementById('fileReadyModal').classList.add('hidden');
-            setTimeout(() => {
-                printFrame.contentWindow.focus();
-                printFrame.contentWindow.print();
-                setTimeout(() => printFrame.remove(), 3000);
-            }, 350);
-        });
-
-        document.getElementById('readyShareSaveBtn').addEventListener('click', async () => {
             if (!pendingReadyFile) return;
-            const { file, filename, blobUrl, dataUrl } = pendingReadyFile;
+            const { dataUrl, blobUrl, filename, mimeType } = pendingReadyFile;
 
-            if (typeof navigator.share === 'function') {
-                try {
-                    await navigator.share({
-                        files: [file],
-                        title: filename
-                    });
-                    document.getElementById('fileReadyModal').classList.add('hidden');
-                    showToast('Dosya kaydedildi / paylaşıldı.');
-                    return;
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                    console.warn('Dosya paylaşımı desteklenmiyor:', err);
-                }
+            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function' && dataUrl) {
+                const base64Only = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                window.AndroidApp.saveBase64File(base64Only, filename, mimeType);
+                document.getElementById('fileReadyModal').classList.add('hidden');
+                return;
             }
 
             if (dataUrl) {
@@ -1255,6 +1201,8 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
+                document.getElementById('fileReadyModal').classList.add('hidden');
+                showToast('İndirme başlatıldı.');
             } else {
                 window.open(blobUrl, '_blank');
             }
