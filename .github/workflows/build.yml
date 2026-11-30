@@ -140,7 +140,7 @@ jobs:
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
                       public void onPermissionRequest(PermissionRequest request) {
-                          request.grant(request.resources);
+                          request.grant(request.getResources());
                       }
 
                       @Override
