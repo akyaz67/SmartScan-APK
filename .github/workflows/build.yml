@@ -59,8 +59,8 @@ jobs:
                   applicationId "com.smartscan.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -74,6 +74,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.CAMERA" />
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
               <application
                   android:allowBackup="true"
@@ -83,10 +84,44 @@ jobs:
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
+                      android:launchMode="singleTask"
                       android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+
+                      <!-- Birlikte Aç (Open With) Desteği -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="content" />
+                          <data android:scheme="file" />
+                          <data android:mimeType="application/pdf" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="text/plain" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                      </intent-filter>
+
+                      <!-- Paylaş Menüsü (Share To) Desteği -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="application/pdf" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="text/plain" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                      </intent-filter>
+
+                      <!-- Çoklu Dosya Paylaşma Desteği -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND_MULTIPLE" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="application/pdf" />
                       </intent-filter>
                   </activity>
               </application>
@@ -101,11 +136,13 @@ jobs:
           import android.content.ContentValues;
           import android.content.Intent;
           import android.content.pm.PackageManager;
+          import android.database.Cursor;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.Environment;
           import android.provider.MediaStore;
+          import android.provider.OpenableColumns;
           import android.util.Base64;
           import android.webkit.JavascriptInterface;
           import android.webkit.PermissionRequest;
@@ -115,13 +152,19 @@ jobs:
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.widget.Toast;
+          import java.io.ByteArrayOutputStream;
           import java.io.File;
           import java.io.FileOutputStream;
+          import java.io.InputStream;
           import java.io.OutputStream;
+          import java.util.ArrayList;
+          import java.util.List;
 
           public class MainActivity extends Activity {
               private ValueCallback<Uri[]> filePathCallback;
               private WebView webView;
+              private boolean isPageLoaded = false;
+              private final List<Uri> pendingExternalUris = new ArrayList<>();
 
               public class AndroidBridge {
                   @JavascriptInterface
@@ -175,7 +218,15 @@ jobs:
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
                   webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
-                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
+                          super.onPageFinished(view, url);
+                          isPageLoaded = true;
+                          flushPendingUris();
+                      }
+                  });
+
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
                       public void onPermissionRequest(PermissionRequest request) {
@@ -194,7 +245,80 @@ jobs:
                       }
                   });
 
+                  extractUrisFromIntent(getIntent());
                   webView.loadUrl("file:///android_asset/index.html");
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  extractUrisFromIntent(intent);
+                  if (isPageLoaded) {
+                      flushPendingUris();
+                  }
+              }
+
+              private void extractUrisFromIntent(Intent intent) {
+                  if (intent == null) return;
+                  String action = intent.getAction();
+                  if (Intent.ACTION_VIEW.equals(action)) {
+                      Uri data = intent.getData();
+                      if (data != null) pendingExternalUris.add(data);
+                  } else if (Intent.ACTION_SEND.equals(action)) {
+                      Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                      if (stream != null) pendingExternalUris.add(stream);
+                  } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+                      ArrayList<Uri> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                      if (streams != null) pendingExternalUris.addAll(streams);
+                  }
+              }
+
+              private void flushPendingUris() {
+                  if (pendingExternalUris.isEmpty()) return;
+                  List<Uri> copy = new ArrayList<>(pendingExternalUris);
+                  pendingExternalUris.clear();
+                  for (Uri uri : copy) {
+                      sendUriToWebView(uri);
+                  }
+              }
+
+              private String getFileNameFromUri(Uri uri) {
+                  String result = null;
+                  if ("content".equals(uri.getScheme())) {
+                      try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                          if (cursor != null && cursor.moveToFirst()) {
+                              int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                              if (idx >= 0) result = cursor.getString(idx);
+                          }
+                      } catch (Exception ignored) {}
+                  }
+                  if (result == null) {
+                      result = uri.getLastPathSegment();
+                  }
+                  return result != null ? result : "Belge_" + System.currentTimeMillis();
+              }
+
+              private void sendUriToWebView(Uri uri) {
+                  try {
+                      InputStream is = getContentResolver().openInputStream(uri);
+                      if (is == null) return;
+                      ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                      byte[] data = new byte[8192];
+                      int nRead;
+                      while ((nRead = is.read(data, 0, data.length)) != -1) {
+                          buffer.write(data, 0, nRead);
+                      }
+                      is.close();
+                      String base64 = Base64.encodeToString(buffer.toByteArray(), Base64.NO_WRAP);
+                      String filename = getFileNameFromUri(uri).replace("'", "");
+                      String mimeType = getContentResolver().getType(uri);
+                      if (mimeType == null) mimeType = "application/pdf";
+                      final String js = "window.importExternalBase64File('" + base64 + "', '" + filename + "', '" + mimeType + "');";
+                      webView.post(() -> webView.evaluateJavascript(js, null));
+                  } catch (Exception e) {
+                      Toast.makeText(this, "Dosya okunamadı: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                  }
               }
 
               @Override
