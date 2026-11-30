@@ -135,34 +135,41 @@
 <body class="bg-scan-bg dark:bg-[#0B0D10] text-slate-900 dark:text-zinc-100 font-sans app-shell flex flex-col overflow-hidden select-none antialiased">
 
     <!-- ÜST GEZİNME ÇUBUĞU -->
-    <header class="h-14 bg-white/90 dark:bg-[#121418]/90 backdrop-blur-md border-b border-slate-200/70 dark:border-zinc-800/80 px-3.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 z-30">
-        <div class="flex items-center gap-2 shrink-0">
-            <button id="homeLogoBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center text-slate-800 dark:text-zinc-100 transition" title="Ana Ekrana Dön (Klasörler & Belgeler)">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <header class="h-14 bg-white/95 dark:bg-[#121418]/95 backdrop-blur-md border-b border-slate-200/70 dark:border-zinc-800/80 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+            <button id="homeLogoBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center text-slate-800 dark:text-zinc-100 shrink-0 transition" title="Ana Ekrana Dön">
+                <svg id="homeBrandHexIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
                     <circle cx="12" cy="12" r="3"></circle>
                 </svg>
+                <i id="editorBackArrowIcon" data-lucide="arrow-left" class="w-5 h-5 hidden"></i>
             </button>
+
+            <span id="headerAppBrand" class="font-display font-bold text-base tracking-tight text-slate-900 dark:text-white mx-auto pr-7">SmartScan</span>
+            <input type="text" id="docTitleInput" value="Yeni_Tarama_Belgesi" class="hidden text-left text-sm font-semibold bg-transparent px-1.5 py-1 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-zinc-800 focus:border-scan-mint focus:bg-white dark:focus:bg-zinc-900 focus:outline-none text-slate-900 dark:text-zinc-100 w-full max-w-[230px] truncate transition" title="Belge adını düzenle">
         </div>
 
-        <div class="flex-1 flex items-center justify-center min-w-0 px-1">
-            <span id="headerAppBrand" class="font-display font-bold text-base tracking-tight text-slate-900 dark:text-white">SmartScan</span>
-            <input type="text" id="docTitleInput" value="Yeni_Tarama_Belgesi" class="hidden text-center text-xs sm:text-sm font-semibold bg-transparent px-2.5 py-1 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-zinc-800 focus:border-scan-mint focus:bg-white dark:focus:bg-zinc-900 focus:outline-none text-slate-800 dark:text-zinc-100 w-full max-w-[220px] truncate transition" title="Belge adını düzenle">
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0 relative">
+        <div class="flex items-center gap-1 shrink-0 relative">
             <button id="headerNewFolderBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-200 transition" title="Klasörler & Arşiv">
                 <i data-lucide="folder-plus" class="w-4 h-4"></i>
             </button>
 
-            <button id="quickSaveDocBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-700 dark:text-zinc-200 text-xs font-semibold items-center gap-1 transition" title="Belgeyi Kaydet ve Ana Sayfaya Dön">
-                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">Kaydet</span>
+            <!-- Okuyucu Modu Üst Hızlı İkonları (Word, Döndür, Metin Ara) -->
+            <button id="readerQuickWordBtn" type="button" class="hidden w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 items-center justify-center text-slate-700 dark:text-zinc-200 transition" title="Word (.doc) Olarak Dışa Aktar">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
             </button>
 
-            <button id="exportPdfBtn" type="button" class="hidden px-3 py-1.5 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-semibold items-center gap-1 shadow-xs transition">
-                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                <span>Dışa Aktar</span>
+            <button id="readerQuickRotateBtn" type="button" class="hidden w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 items-center justify-center text-slate-700 dark:text-zinc-200 transition" title="Sayfayı 90° Döndür">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+            </button>
+
+            <button id="readerQuickSearchBtn" type="button" class="hidden w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 items-center justify-center text-slate-700 dark:text-zinc-200 transition" title="Belge İçinde Ara (T)">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+
+            <button id="quickSaveDocBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full bg-scan-mint/15 text-scan-mint hover:bg-scan-mint hover:text-white text-xs font-semibold items-center gap-1 transition" title="Belgeyi Kaydet">
+                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Kaydet</span>
             </button>
 
             <div class="relative" id="moreMenuWrapper">
@@ -185,7 +192,11 @@
                     </button>
                     <button id="shareDocBtn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800/80 flex items-center gap-2.5 transition">
                         <i data-lucide="send" class="w-3.5 h-3.5 text-slate-500"></i>
-                        <span>Belgeyi Paylaş</span>
+                        <span>Belgeyi Paylaş / İndir</span>
+                    </button>
+                    <button id="openShareAppModalBtn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800/80 flex items-center gap-2.5 transition">
+                        <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        <span>Uygulamayı Paylaş / Link</span>
                     </button>
                     <div class="my-1 border-t border-slate-100 dark:border-zinc-800"></div>
                     <button id="themeToggleBtn" type="button" class="w-full px-4 py-2.5 text-left text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800/80 flex items-center justify-between transition">
@@ -275,67 +286,100 @@
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
                             <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Belgeler</h2>
-                            <span id="activeFolderChip" class="hidden text-[11px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full"></span>
+                            <span id="activeFolderChip" class="hidden text-[11px] font-bold bg-scan-mint/15 text-scan-mint px-2.5 py-0.5 rounded-full"></span>
                         </div>
-                        <button id="homeViewAllDocsBtn" type="button" class="text-xs font-semibold text-slate-400 hover:text-scan-mint transition">Arşiv Yönetimi</button>
+                        <button id="homeViewAllDocsBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-scan-mint transition">Tümünü Gör</button>
                     </div>
 
                     <div id="homeRecentDocsList" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
 
-                    <div id="emptyFilesHint" class="hidden mt-4 p-6 rounded-2xl bg-white/80 dark:bg-[#16181D]/80 border border-dashed border-slate-200 dark:border-zinc-800 text-center">
-                        <p class="text-xs text-slate-500 dark:text-zinc-400">
-                            Henüz taranmış belge yok. Aşağıdaki <strong class="text-slate-800 dark:text-zinc-200">İçe Aktar</strong> veya <strong class="text-scan-mint">Tara</strong> butonuna dokunarak başlayın.
-                        </p>
+                    <div id="emptyFilesHint" class="hidden py-12 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-900 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                            <i data-lucide="file-plus-2" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-600 dark:text-zinc-300">Henüz belge yok</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Alttaki butonlarla kamera taraması yapın veya PDF / görsel içe aktarın.</p>
                     </div>
                 </div>
 
-                <!-- ALT YÜZEN ÇİFT AKSİYON KAPSÜLÜ -->
-                <div id="homeDefaultBottomBar" class="fixed bottom-5 left-1/2 -translate-x-1/2 w-full max-w-md px-5 z-20 pointer-events-none">
-                    <div class="grid grid-cols-2 gap-3.5 pointer-events-auto">
-                        <label class="py-3.5 px-5 rounded-full bg-white hover:bg-slate-50 dark:bg-[#1A1D24] dark:hover:bg-zinc-800 text-slate-800 dark:text-white font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer shadow-lg shadow-slate-900/10 dark:shadow-black/50 border border-slate-200/80 dark:border-zinc-700/80 active:scale-95 transition">
-                            <i data-lucide="download" class="w-4 h-4 text-slate-700 dark:text-zinc-200"></i>
-                            <span>İçe Aktar</span>
-                            <input type="file" id="heroFileInput" multiple accept="image/*,.pdf,.docx,.pptx,.txt,.smartscan" class="hidden">
-                        </label>
-
-                        <button id="heroCameraBtn" type="button" class="py-3.5 px-5 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-600/30 active:scale-95 transition">
-                            <i data-lucide="scan-line" class="w-4 h-4"></i>
-                            <span>Tara</span>
-                        </button>
-                    </div>
+                <!-- ANA SAYFA ALT SABİT AKSİYON ÇUBUĞU -->
+                <div id="homeDefaultBottomBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-md border border-slate-200/80 dark:border-zinc-800 rounded-full p-1.5 shadow-xl flex items-center gap-2 z-20">
+                    <button id="heroCameraBtn" type="button" class="flex-1 py-3 px-4 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95 transition">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <span>Belge Tara</span>
+                    </button>
+                    <label class="flex-1 py-3 px-4 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-100 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+                        <i data-lucide="folder-open" class="w-4 h-4 text-blue-500"></i>
+                        <span>İçe Aktar</span>
+                        <input type="file" id="heroFileInput" multiple accept="image/*,.pdf,.docx,.pptx,.txt,.smartscan" class="hidden">
+                    </label>
                 </div>
 
-                <!-- ÇOKLU SEÇİM & BİRLİKTE İÇE AKTAR ALT ÇUBUĞU -->
-                <div id="homeMultiSelectBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-30 pointer-events-none">
-                    <div class="bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-md border border-slate-200 dark:border-zinc-800 rounded-full p-1.5 flex items-center justify-between gap-1.5 shadow-xl pointer-events-auto">
-                        <button id="cancelMultiSelectBtn" type="button" class="px-3.5 py-2.5 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition shrink-0">
-                            İptal
-                        </button>
-                        <button id="selectAllFilteredDocsBtn" type="button" class="px-3 py-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-semibold transition shrink-0">
-                            Tümü
-                        </button>
-                        <button id="mergeSelectedDocsBtn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/25 active:scale-95 transition truncate">
-                            <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span id="mergeSelectedBtnLabel">Birlikte İçe Aktar (0)</span>
-                        </button>
-                    </div>
+                <!-- ÇOKLU SEÇİM ALT ÇUBUĞU (BASILI TUTUNCA AÇILIR) -->
+                <div id="homeMultiSelectBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-slate-900 dark:bg-zinc-900 text-white rounded-full p-1.5 shadow-2xl flex items-center justify-between gap-1.5 z-20">
+                    <button id="cancelMultiSelectBtn" type="button" class="px-3 py-2.5 rounded-full hover:bg-white/10 text-xs font-semibold">Vazgeç</button>
+                    <button id="selectAllFilteredDocsBtn" type="button" class="px-3 py-2.5 rounded-full hover:bg-white/10 text-xs font-semibold text-emerald-400">Tümü</button>
+                    <button id="mergeSelectedDocsBtn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold truncate">
+                        <span id="mergeSelectedBtnLabel">Birlikte İçe Aktar (1)</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- AKTİF BELGE ÇALIŞMA CANVASI -->
-            <div id="canvasContainer" class="hidden w-full h-full flex items-center justify-center relative p-3 sm:p-8 pr-16">
-                <canvas id="editorCanvas" class="max-w-full max-h-full rounded-md bg-white"></canvas>
-                <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-md border border-slate-200/90 dark:border-zinc-800 rounded-full px-2.5 py-1 flex items-center gap-1 shadow-lg z-10">
-                    <button id="rotateLeftBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition" title="90° Sola Döndür">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <!-- AKTİF BELGE ÇALIŞMA ALANI (OKUYUCU AKIŞI + TEK SAYFA DÜZENLEYİCİ) -->
+            <div id="canvasContainer" class="hidden w-full h-full flex flex-col relative overflow-hidden">
+
+                <!-- Belge İçi Arama Çubuğu (T Butonu ile Açılır) -->
+                <div id="inDocSearchBar" class="hidden bg-white dark:bg-[#16181D] border-b border-slate-200 dark:border-zinc-800 px-3 py-2 flex items-center gap-2 z-20 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4 text-scan-mint shrink-0"></i>
+                    <input type="text" id="inDocSearchInput" placeholder="Belge içinde kelime ara..." class="flex-1 bg-slate-100 dark:bg-zinc-900 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-scan-mint">
+                    <span id="inDocSearchCount" class="text-[11px] font-bold text-slate-500 px-1.5">0</span>
+                    <button id="closeInDocSearchBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-400">
+                        <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
-                    <button id="rotateRightBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition" title="90° Sağa Döndür">
-                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                </div>
+
+                <!-- 1. MOD: SÜREKLİ DİKEY PDF OKUMA GÖRÜNÜMÜ -->
+                <div id="continuousReaderView" class="flex-1 overflow-y-auto bg-slate-200/80 dark:bg-[#090A0D] px-0 sm:px-6 py-2 pb-20 relative">
+                    <!-- Yüzen Sayfa Göstergesi Rozeti (1 / 22) -->
+                    <div id="floatingPageCounterBadge" class="fixed top-16 left-3.5 z-20 bg-zinc-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-lg shadow-md tabular-nums pointer-events-none">
+                        1 / 1
+                    </div>
+
+                    <!-- Dikey Sayfa Kartları Listesi -->
+                    <div id="continuousPagesContainer" class="max-w-2xl mx-auto flex flex-col gap-2.5"></div>
+                </div>
+
+                <!-- 2. MOD: TEK SAYFA DÜZENLEME CANVASI (Kırpma / Filtre / İmza / Not) -->
+                <div id="singleEditorView" class="hidden flex-1 flex items-center justify-center relative p-3 sm:p-8 pr-16 pb-20">
+                    <canvas id="editorCanvas" class="max-w-full max-h-full rounded-md bg-white"></canvas>
+                    <div class="absolute bottom-16 left-1/2 -translate-x-1/2 bg-white/95 dark:bg-[#16181D]/95 backdrop-blur-md border border-slate-200/90 dark:border-zinc-800 rounded-full px-2.5 py-1 flex items-center gap-1 shadow-lg z-10">
+                        <button id="rotateLeftBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition" title="90° Sola Döndür">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button id="rotateRightBtn" type="button" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition" title="90° Sağa Döndür">
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <div class="w-px h-4 bg-slate-200 dark:bg-zinc-800 mx-0.5"></div>
+                        <button id="quickOcrBtn" type="button" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-200 text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
+                            <i data-lucide="text-select" class="w-3.5 h-3.5 text-scan-mint"></i>
+                            <span>Metni Oku</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BELGE ALT SABİT ÇUBUĞU (Görünüm · Düzenle · Paylaş) -->
+                <div id="docBottomBar" class="h-14 bg-white/95 dark:bg-[#121418]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-zinc-800 px-4 grid grid-cols-3 items-center shrink-0 z-30">
+                    <button id="bottomTabViewBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-scan-mint font-semibold transition">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span class="text-[11px]">Görünüm</span>
                     </button>
-                    <div class="w-px h-4 bg-slate-200 dark:bg-zinc-800 mx-0.5"></div>
-                    <button id="quickOcrBtn" type="button" class="px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-800 dark:text-zinc-200 text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
-                        <i data-lucide="text-select" class="w-3.5 h-3.5 text-scan-mint"></i>
-                        <span>Metni Oku</span>
+                    <button id="bottomTabEditBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-medium transition">
+                        <i data-lucide="square-pen" class="w-4 h-4"></i>
+                        <span class="text-[11px]">Düzenle</span>
+                    </button>
+                    <button id="bottomTabShareBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white font-medium transition">
+                        <i data-lucide="share" class="w-4 h-4"></i>
+                        <span class="text-[11px]">Paylaş</span>
                     </button>
                 </div>
             </div>
@@ -670,6 +714,56 @@
             </div>
 
             <div id="cloudDocsList" class="max-h-60 overflow-y-auto space-y-2 border-t border-slate-100 dark:border-zinc-800 pt-3"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 8: UYGULAMAYI PAYLAŞ & QR LİNK EKRANI -->
+    <div id="shareAppModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#16181D] rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-4 text-center">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-scan-mint flex items-center justify-center">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Uygulamayı Paylaş</h3>
+                </div>
+                <button id="closeShareAppModalBtn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                SmartScan uygulamasını arkadaşlarınıza gönderin veya QR kodu okutarak başka cihazda anında indirin.
+            </p>
+
+            <!-- Dinamik QR Kod Alanı -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 inline-flex flex-col items-center justify-center mx-auto shadow-2xs">
+                <img id="appShareQrImg" src="" alt="SmartScan QR Kod" class="w-36 h-36 rounded-lg object-contain">
+                <span class="text-[10px] font-semibold text-slate-400 mt-1.5">Kamerayla Okut & Aç</span>
+            </div>
+
+            <!-- Paylaşım Linki Kutusu -->
+            <div class="space-y-1.5 text-left">
+                <label class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 px-1">Uygulama / APK İndirme Linki</label>
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-1.5">
+                    <input type="text" id="appShareLinkInput" value="https://github.com/akyaz67/SmartScan-APK/actions" class="bg-transparent text-xs font-medium text-slate-700 dark:text-zinc-200 px-2 py-1.5 flex-1 focus:outline-none truncate">
+                    <button id="copyAppLinkBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-slate-50 text-slate-800 dark:text-white text-xs font-semibold shadow-2xs border border-slate-200/70 dark:border-zinc-700 shrink-0 transition">
+                        Kopyala
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paylaşım Aksiyon Butonları -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button id="whatsappShareAppBtn" type="button" class="py-3 px-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>WhatsApp</span>
+                </button>
+                <button id="nativeShareAppBtn" type="button" class="py-3 px-3 rounded-full bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Paylaş</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1021,8 +1115,10 @@
                         toggleDocSelectionById(docId);
                         return;
                     }
-                    const found = getArchiveDocs().find(d => d.id === docId);
-                    if (found) await openArchivedDocument(found);
+                    const docRecord = allDocs.find(d => d.id === docId);
+                    if (docRecord) {
+                        await openArchivedDocument(docRecord);
+                    }
                 });
             });
 
@@ -1036,47 +1132,7 @@
             lucide.createIcons();
         }
 
-        document.getElementById('cancelMultiSelectBtn')?.addEventListener('click', exitMultiSelectMode);
-
-        document.getElementById('selectAllFilteredDocsBtn')?.addEventListener('click', () => {
-            const allDocs = getArchiveDocs().filter(doc => selectedHomeFolder === 'ALL' || (doc.folder || 'Genel') === selectedHomeFolder);
-            selectedHomeDocIndices = allDocs.map(d => d.id);
-            updateMultiSelectBarUI();
-            renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
-        });
-
-        document.getElementById('mergeSelectedDocsBtn')?.addEventListener('click', async () => {
-            if (selectedHomeDocIndices.length === 0) {
-                showToast('Lütfen en az 1 belge seçin.', 'error');
-                return;
-            }
-            const allDocs = getArchiveDocs();
-            const chosenDocs = selectedHomeDocIndices.map(id => allDocs.find(d => d.id === id)).filter(Boolean);
-            if (chosenDocs.length === 0) return;
-
-            const targetFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : (chosenDocs[0].folder || 'Genel');
-            exitMultiSelectMode();
-
-            pages = [];
-            activePageIndex = -1;
-            cachedBaseState = { key: '', canvas: null };
-            currentDocId = Date.now() + Math.random();
-            currentDocFolder = targetFolder;
-            document.getElementById('docTitleInput').value = `${chosenDocs[0].title}_Birlesik_${chosenDocs.length}Belge`;
-
-            for (const d of chosenDocs) {
-                for (const p of (d.pages || [])) {
-                    const img = await loadImageFromSrc(p.dataUrl);
-                    addImageAsPage(img, true);
-                    if (pages[pages.length - 1]) {
-                        pages[pages.length - 1].ocrText = p.ocrText || '';
-                    }
-                }
-            }
-            isCurrentDocSaved = false;
-            showToast(`${chosenDocs.length} belge (${pages.length} sayfa) tek projede birleştirildi.`);
-        });
-
+        // --- ANA EKRAN ARAMA, ÇOKLU SEÇİM VE GERİ DÖNÜŞ KONTROLLERİ ---
         document.getElementById('globalSearchInput')?.addEventListener('input', (e) => {
             renderHomeDashboard(e.target.value.trim().toLowerCase());
         });
@@ -1086,188 +1142,362 @@
             renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
         });
 
-        document.getElementById('resumeLastDocBtn')?.addEventListener('click', async () => {
-            if (!lastClosedDocSnapshot) return;
-            await openArchivedDocument(lastClosedDocSnapshot);
-            isCurrentDocSaved = false;
+        document.getElementById('cancelMultiSelectBtn')?.addEventListener('click', exitMultiSelectMode);
+
+        document.getElementById('selectAllFilteredDocsBtn')?.addEventListener('click', () => {
+            const q = document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '';
+            const matching = getArchiveDocs().filter(doc => {
+                const folderMatch = selectedHomeFolder === 'ALL' || (doc.folder || 'Genel') === selectedHomeFolder;
+                if (!folderMatch) return false;
+                if (!q) return true;
+                return (doc.title || '').toLowerCase().includes(q) || (doc.folder || '').toLowerCase().includes(q);
+            });
+            selectedHomeDocIndices = matching.map(d => d.id);
+            updateMultiSelectBarUI();
+            renderHomeDashboard(q);
         });
 
-        // --- ÜST BAR & ANA SAYFA GEZİNTİ BUTONLARI ---
-        function returnToHomeScreen() {
-            if (pages.length > 0) {
-                renderProcessedCanvas(false);
-                lastClosedDocSnapshot = {
-                    id: currentDocId || Date.now(),
-                    title: document.getElementById('docTitleInput').value.trim() || 'Son_Belge',
-                    folder: currentDocFolder || 'Genel',
-                    pages: pages.map(p => ({ dataUrl: p.processedDataUrl, ocrText: p.ocrText || '' }))
-                };
-            }
+        document.getElementById('mergeSelectedDocsBtn')?.addEventListener('click', async () => {
+            if (selectedHomeDocIndices.length === 0) return;
+            const allDocs = getArchiveDocs();
+            const chosenDocs = selectedHomeDocIndices
+                .map(id => allDocs.find(d => d.id === id))
+                .filter(Boolean);
+
+            if (chosenDocs.length === 0) return;
+            exitMultiSelectMode();
+
             pages = [];
             activePageIndex = -1;
             cachedBaseState = { key: '', canvas: null };
+            currentDocId = Date.now() + Math.random();
+            currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
+            document.getElementById('docTitleInput').value = `Birlestirilmis_${chosenDocs.length}_Belge`;
+
+            for (const doc of chosenDocs) {
+                for (const p of (doc.pages || [])) {
+                    const img = await loadImageFromSrc(p.dataUrl);
+                    addImageAsPage(img, true);
+                    if (pages[pages.length - 1]) {
+                        pages[pages.length - 1].ocrText = p.ocrText || '';
+                    }
+                }
+            }
+            showToast(`${chosenDocs.length} belge (${pages.length} sayfa) birleştirildi.`);
+        });
+
+        document.getElementById('resumeLastDocBtn')?.addEventListener('click', async () => {
+            if (!lastClosedDocSnapshot) return;
+            await openArchivedDocument(lastClosedDocSnapshot);
+        });
+
+        // --- OKUYUCU (SÜREKLİ DİKEY AKIŞ) & ÜST ÇUBUK MOD YÖNETİMİ ---
+        let editorViewMode = 'reader';
+        let lastPendingFileData = null;
+
+        function setEditorViewMode(mode) {
+            editorViewMode = mode;
+            const readerView = document.getElementById('continuousReaderView');
+            const singleView = document.getElementById('singleEditorView');
+            const viewBtn = document.getElementById('bottomTabViewBtn');
+            const editBtn = document.getElementById('bottomTabEditBtn');
+
+            if (mode === 'reader') {
+                readerView?.classList.remove('hidden');
+                singleView?.classList.add('hidden');
+                mobileRightRail.classList.add('hidden');
+                mobileRightRail.classList.remove('flex');
+                viewBtn?.classList.add('text-scan-mint', 'font-semibold');
+                viewBtn?.classList.remove('text-slate-500', 'dark:text-zinc-400');
+                editBtn?.classList.remove('text-scan-mint', 'font-semibold');
+                editBtn?.classList.add('text-slate-500', 'dark:text-zinc-400');
+                closeAllDrawers();
+                renderContinuousReader();
+            } else {
+                readerView?.classList.add('hidden');
+                singleView?.classList.remove('hidden');
+                mobileRightRail.classList.remove('hidden');
+                mobileRightRail.classList.add('flex');
+                editBtn?.classList.add('text-scan-mint', 'font-semibold');
+                editBtn?.classList.remove('text-slate-500', 'dark:text-zinc-400');
+                viewBtn?.classList.remove('text-scan-mint', 'font-semibold');
+                viewBtn?.classList.add('text-slate-500', 'dark:text-zinc-400');
+                loadActivePageToEditor();
+            }
+        }
+
+        function syncHeaderMode(isDocOpen) {
+            const brandHex = document.getElementById('homeBrandHexIcon');
+            const backArrow = document.getElementById('editorBackArrowIcon');
+            const brandTitle = document.getElementById('headerAppBrand');
+            const docInput = document.getElementById('docTitleInput');
+            const newFolderBtn = document.getElementById('headerNewFolderBtn');
+            const qWordBtn = document.getElementById('readerQuickWordBtn');
+            const qRotateBtn = document.getElementById('readerQuickRotateBtn');
+            const qSearchBtn = document.getElementById('readerQuickSearchBtn');
+            const qSaveBtn = document.getElementById('quickSaveDocBtn');
+
+            if (isDocOpen) {
+                brandHex?.classList.add('hidden');
+                backArrow?.classList.remove('hidden');
+                brandTitle?.classList.add('hidden');
+                docInput?.classList.remove('hidden');
+                newFolderBtn?.classList.add('hidden');
+                [qWordBtn, qRotateBtn, qSearchBtn, qSaveBtn].forEach(b => {
+                    b?.classList.remove('hidden');
+                    b?.classList.add('flex');
+                });
+            } else {
+                brandHex?.classList.remove('hidden');
+                backArrow?.classList.add('hidden');
+                brandTitle?.classList.remove('hidden');
+                docInput?.classList.add('hidden');
+                newFolderBtn?.classList.remove('hidden');
+                [qWordBtn, qRotateBtn, qSearchBtn, qSaveBtn].forEach(b => {
+                    b?.classList.add('hidden');
+                    b?.classList.remove('flex');
+                });
+                document.getElementById('inDocSearchBar')?.classList.add('hidden');
+            }
+        }
+
+        function renderContinuousReader(highlightTerm = '') {
+            const container = document.getElementById('continuousPagesContainer');
+            const badge = document.getElementById('floatingPageCounterBadge');
+            if (!container) return;
+
+            if (badge) {
+                badge.textContent = `${Math.max(1, activePageIndex + 1)} / ${pages.length}`;
+            }
+
+            container.innerHTML = pages.map((p, idx) => {
+                const hasMatch = highlightTerm && (p.ocrText || '').toLowerCase().includes(highlightTerm.toLowerCase());
+                return `
+                    <div data-reader-page="${idx}" class="relative bg-white dark:bg-zinc-900 shadow-md overflow-hidden transition ${hasMatch ? 'ring-4 ring-scan-mint' : ''}">
+                        <img src="${p.processedDataUrl}" alt="Sayfa ${idx + 1}" class="w-full h-auto block select-none">
+                        ${hasMatch ? `<div class="absolute top-2 right-2 bg-scan-mint text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">Eşleşme bulundu</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-reader-page]').forEach(card => {
+                card.addEventListener('dblclick', () => {
+                    activePageIndex = parseInt(card.dataset.readerPage, 10);
+                    setEditorViewMode('edit');
+                });
+            });
+        }
+
+        const continuousReaderEl = document.getElementById('continuousReaderView');
+        continuousReaderEl?.addEventListener('scroll', () => {
+            if (pages.length === 0) return;
+            const cards = document.querySelectorAll('[data-reader-page]');
+            const viewTop = continuousReaderEl.getBoundingClientRect().top + 80;
+            let closestIdx = activePageIndex;
+            let bestDist = Infinity;
+
+            cards.forEach(c => {
+                const dist = Math.abs(c.getBoundingClientRect().top - viewTop);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    closestIdx = parseInt(c.dataset.readerPage, 10);
+                }
+            });
+
+            if (closestIdx !== activePageIndex && closestIdx >= 0) {
+                activePageIndex = closestIdx;
+                const badge = document.getElementById('floatingPageCounterBadge');
+                if (badge) badge.textContent = `${activePageIndex + 1} / ${pages.length}`;
+            }
+        });
+
+        async function returnToHomeDashboard() {
+            if (pages.length > 0) {
+                const title = document.getElementById('docTitleInput').value.trim() || 'Belge';
+                lastClosedDocSnapshot = {
+                    id: currentDocId || Date.now(),
+                    title,
+                    folder: currentDocFolder || 'Genel',
+                    pages: pages.map(p => ({ dataUrl: p.processedDataUrl, ocrText: p.ocrText || '' }))
+                };
+                if (isCurrentDocSaved) {
+                    await saveCurrentDocumentToArchive(currentDocFolder);
+                }
+            }
+            pages = [];
+            activePageIndex = -1;
+            editorViewMode = 'reader';
             closeAllDrawers();
             renderPageThumbnails();
         }
 
-        document.getElementById('homeLogoBtn')?.addEventListener('click', returnToHomeScreen);
+        document.getElementById('homeLogoBtn')?.addEventListener('click', () => {
+            if (pages.length > 0) returnToHomeDashboard();
+        });
         document.getElementById('newDocBtn')?.addEventListener('click', () => {
             document.getElementById('moreDropdownMenu')?.classList.add('hidden');
-            returnToHomeScreen();
+            returnToHomeDashboard();
         });
 
         document.getElementById('quickSaveDocBtn')?.addEventListener('click', async () => {
-            if (pages.length === 0) return;
             const ok = await saveCurrentDocumentToArchive();
-            if (ok) {
-                showToast(`Belge "${currentDocFolder || 'Genel'}" klasörüne kaydedildi.`);
-                pages = [];
-                activePageIndex = -1;
-                cachedBaseState = { key: '', canvas: null };
-                closeAllDrawers();
-                renderPageThumbnails();
+            if (ok) showToast('Belge arşive kaydedildi.');
+        });
+
+        document.getElementById('readerQuickWordBtn')?.addEventListener('click', async () => {
+            if (pages.length === 0) return;
+            const title = document.getElementById('docTitleInput').value.trim() || 'SmartScan_Belge';
+            const combined = pages.map((p, i) => `<h3>Sayfa ${i + 1}</h3><p>${(p.ocrText || '(Metin çıkarmak için Menü > OCR kullanın)').replace(/\n/g, '<br>')}</p>`).join('<hr>');
+            const htmlDoc = `<html><head><meta charset="utf-8"></head><body>${combined}</body></html>`;
+            const blob = new Blob([htmlDoc], { type: 'application/msword' });
+            await deliverGeneratedFile(blob, `${title}.doc`, 'application/msword');
+        });
+
+        document.getElementById('readerQuickRotateBtn')?.addEventListener('click', async () => {
+            if (activePageIndex < 0) return;
+            await rotateActivePage(90);
+            if (editorViewMode === 'reader') renderContinuousReader();
+        });
+
+        document.getElementById('readerQuickSearchBtn')?.addEventListener('click', () => {
+            const bar = document.getElementById('inDocSearchBar');
+            bar?.classList.toggle('hidden');
+            if (!bar?.classList.contains('hidden')) {
+                document.getElementById('inDocSearchInput')?.focus();
+            } else {
+                renderContinuousReader('');
             }
         });
 
-        // --- MOBİL / WEBAPK DOSYA PAYLAŞIM & KAYDETME SİSTEMİ ---
-        let pendingReadyFile = null;
+        document.getElementById('closeInDocSearchBtn')?.addEventListener('click', () => {
+            document.getElementById('inDocSearchBar')?.classList.add('hidden');
+            document.getElementById('inDocSearchInput').value = '';
+            renderContinuousReader('');
+        });
 
-        function blobToDataUrl(blob) {
-            return new Promise((resolve) => {
+        document.getElementById('inDocSearchInput')?.addEventListener('input', (e) => {
+            const q = e.target.value.trim();
+            if (!q) {
+                document.getElementById('inDocSearchCount').textContent = '0';
+                renderContinuousReader('');
+                return;
+            }
+            const matches = pages.filter(p => (p.ocrText || '').toLowerCase().includes(q.toLowerCase()));
+            document.getElementById('inDocSearchCount').textContent = String(matches.length);
+            renderContinuousReader(q);
+            const firstMatchIdx = pages.findIndex(p => (p.ocrText || '').toLowerCase().includes(q.toLowerCase()));
+            if (firstMatchIdx >= 0) {
+                document.querySelector(`[data-reader-page="${firstMatchIdx}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        document.getElementById('bottomTabViewBtn')?.addEventListener('click', () => setEditorViewMode('reader'));
+        document.getElementById('bottomTabEditBtn')?.addEventListener('click', () => setEditorViewMode('edit'));
+        document.getElementById('bottomTabShareBtn')?.addEventListener('click', () => {
+            if (pages.length === 0) return;
+            document.getElementById('exportModal').classList.remove('hidden');
+        });
+
+        // --- DOSYA TESLİMATI (ANDROID APK BRIDGE + WEB DOWNLOAD + PAYLAŞIM) ---
+        function blobToBase64Raw(blob) {
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result);
-                reader.onerror = () => resolve(null);
+                reader.onloadend = () => {
+                    const dataUrl = reader.result || '';
+                    resolve(String(dataUrl).split(',')[1] || '');
+                };
+                reader.onerror = reject;
                 reader.readAsDataURL(blob);
             });
         }
 
-        function formatFileSize(bytes) {
-            if (!bytes) return '';
-            if (bytes < 1024) return `${bytes} B`;
-            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-        }
-
         async function deliverGeneratedFile(blob, filename, mimeType) {
-            const file = new File([blob], filename, { type: mimeType });
-            const blobUrl = URL.createObjectURL(blob);
-            const dataUrl = await blobToDataUrl(blob);
+            const sizeKb = Math.max(1, Math.round(blob.size / 1024));
+            const base64Raw = await blobToBase64Raw(blob);
+            lastPendingFileData = { blob, filename, mimeType, base64Raw };
 
-            // Doğrudan Android APK (JavaScript Bridge) üzerinden İndirilenler klasörüne kaydet
-            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function' && dataUrl) {
-                const base64Only = dataUrl.substring(dataUrl.indexOf(',') + 1);
-                window.AndroidApp.saveBase64File(base64Only, filename, mimeType);
-                showToast(`${filename} İndirilenler klasörüne kaydedildi!`);
-                return;
+            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function') {
+                window.AndroidApp.saveBase64File(base64Raw, filename, mimeType);
             }
 
-            const isMobileOrStandalone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-                window.matchMedia('(display-mode: standalone)').matches;
-
-            if (!isMobileOrStandalone) {
-                const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
-                showToast(`${filename} indirildi.`);
-                return;
-            }
-
-            pendingReadyFile = { file, blob, blobUrl, dataUrl, filename, mimeType };
             document.getElementById('readyFileNameText').textContent = filename;
-            document.getElementById('readyFileSizeText').textContent = `${pages.length} Sayfa · ${formatFileSize(blob.size)}`;
+            document.getElementById('readyFileSizeText').textContent = `Boyut: ${sizeKb} KB · ${pages.length} Sayfa`;
             document.getElementById('fileReadyModal').classList.remove('hidden');
-            lucide.createIcons();
         }
 
-        document.getElementById('readyPrintSavePdfBtn').addEventListener('click', () => {
-            if (!pendingReadyFile) return;
-            const { dataUrl, blobUrl, filename, mimeType } = pendingReadyFile;
+        document.getElementById('readyPrintSavePdfBtn')?.addEventListener('click', () => {
+            if (!lastPendingFileData) return;
+            const { blob, filename, mimeType, base64Raw } = lastPendingFileData;
 
-            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function' && dataUrl) {
-                const base64Only = dataUrl.substring(dataUrl.indexOf(',') + 1);
-                window.AndroidApp.saveBase64File(base64Only, filename, mimeType);
-                document.getElementById('fileReadyModal').classList.add('hidden');
+            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function') {
+                window.AndroidApp.saveBase64File(base64Raw, filename, mimeType);
                 return;
             }
 
-            if (dataUrl) {
-                const a = document.createElement('a');
-                a.href = dataUrl;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                document.getElementById('fileReadyModal').classList.add('hidden');
-                showToast('İndirme başlatıldı.');
-            } else {
-                window.open(blobUrl, '_blank');
-            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast(`"${filename}" indirildi.`);
         });
 
-        document.getElementById('closeFileReadyModalBtn').addEventListener('click', () => {
+        document.getElementById('readyShareSaveBtn')?.addEventListener('click', async () => {
+            if (!lastPendingFileData) return;
+            const { blob, filename, mimeType } = lastPendingFileData;
+            const file = new File([blob], filename, { type: mimeType });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: filename });
+                    return;
+                } catch (_) {}
+            }
+            document.getElementById('readyPrintSavePdfBtn')?.click();
+        });
+
+        document.getElementById('closeFileReadyModalBtn')?.addEventListener('click', () => {
             document.getElementById('fileReadyModal').classList.add('hidden');
         });
 
-        // --- TEMEL ÇEKİRDEK FONKSİYONLAR ---
-        function syncHeaderMode(isEditorOpen) {
-            const brand = document.getElementById('headerAppBrand');
-            const titleInput = document.getElementById('docTitleInput');
-            const newFolderBtn = document.getElementById('headerNewFolderBtn');
-            const saveBtn = document.getElementById('quickSaveDocBtn');
-            const exportBtn = document.getElementById('exportPdfBtn');
-
-            if (isEditorOpen) {
-                brand?.classList.add('hidden');
-                titleInput?.classList.remove('hidden');
-                newFolderBtn?.classList.add('hidden');
-                saveBtn?.classList.remove('hidden');
-                saveBtn?.classList.add('flex');
-                exportBtn?.classList.remove('hidden');
-                exportBtn?.classList.add('flex');
-            } else {
-                brand?.classList.remove('hidden');
-                titleInput?.classList.add('hidden');
-                newFolderBtn?.classList.remove('hidden');
-                saveBtn?.classList.add('hidden');
-                saveBtn?.classList.remove('flex');
-                exportBtn?.classList.add('hidden');
-                exportBtn?.classList.remove('flex');
-            }
-        }
-
+        // --- TEMEL ÇEKİRDEK GÖRÜNTÜ İŞLEME & SAYFA YÖNETİMİ ---
         function loadImageFromSrc(src) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
                 img.onload = () => resolve(img);
-                img.onerror = (err) => reject(err);
+                img.onerror = reject;
                 img.src = src;
             });
         }
 
         function detectDocumentEdges(img) {
             try {
-                const sampleW = 160;
-                const sampleH = Math.max(80, Math.round((img.height / img.width) * sampleW));
+                const sampleSize = 180;
+                const scale = Math.min(1, sampleSize / Math.max(img.width, img.height));
+                const w = Math.max(20, Math.round(img.width * scale));
+                const h = Math.max(20, Math.round(img.height * scale));
                 const c = document.createElement('canvas');
-                c.width = sampleW;
-                c.height = sampleH;
+                c.width = w;
+                c.height = h;
                 const sCtx = c.getContext('2d');
-                sCtx.drawImage(img, 0, 0, sampleW, sampleH);
-                const data = sCtx.getImageData(0, 0, sampleW, sampleH).data;
+                sCtx.drawImage(img, 0, 0, w, h);
+                const data = sCtx.getImageData(0, 0, w, h).data;
 
-                let minX = sampleW, minY = sampleH, maxX = 0, maxY = 0;
-                let foundBright = 0;
-                for (let y = 4; y < sampleH - 4; y++) {
-                    for (let x = 4; x < sampleW - 4; x++) {
-                        const idx = (y * sampleW + x) * 4;
-                        const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-                        if (lum > 145) {
-                            foundBright++;
+                let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+                for (let y = 2; y < h - 2; y++) {
+                    for (let x = 2; x < w - 2; x++) {
+                        const i = (y * w + x) * 4;
+                        const ir = (y * w + (x + 1)) * 4;
+                        const id = ((y + 1) * w + x) * 4;
+                        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        const lumR = 0.299 * data[ir] + 0.587 * data[ir + 1] + 0.114 * data[ir + 2];
+                        const lumD = 0.299 * data[id] + 0.587 * data[id + 1] + 0.114 * data[id + 2];
+                        if (Math.abs(lum - lumR) + Math.abs(lum - lumD) > 48) {
+                            found = true;
                             if (x < minX) minX = x;
                             if (x > maxX) maxX = x;
                             if (y < minY) minY = y;
@@ -1275,35 +1505,36 @@
                         }
                     }
                 }
-                if (foundBright > (sampleW * sampleH) * 0.15 && (maxX - minX) > sampleW * 0.35 && (maxY - minY) > sampleH * 0.35) {
-                    const padX = 0.02;
-                    const padY = 0.02;
-                    const x1 = Math.max(0.03, (minX / sampleW) - padX);
-                    const y1 = Math.max(0.03, (minY / sampleH) - padY);
-                    const x2 = Math.min(0.97, (maxX / sampleW) + padX);
-                    const y2 = Math.min(0.97, (maxY / sampleH) + padY);
+                if (found && (maxX - minX) > w * 0.35 && (maxY - minY) > h * 0.35) {
+                    const padX = 0.03;
+                    const padY = 0.03;
+                    const x1 = Math.max(0, minX / w - padX);
+                    const y1 = Math.max(0, minY / h - padY);
+                    const x2 = Math.min(1, maxX / w + padX);
+                    const y2 = Math.min(1, maxY / h + padY);
                     return [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }];
                 }
             } catch (_) {}
-            return [{ x: 0.04, y: 0.04 }, { x: 0.96, y: 0.04 }, { x: 0.96, y: 0.96 }, { x: 0.04, y: 0.96 }];
+            return [{ x: 0.05, y: 0.05 }, { x: 0.95, y: 0.05 }, { x: 0.95, y: 0.95 }, { x: 0.05, y: 0.95 }];
         }
 
-        function addImageAsPage(img, fullFrame = false) {
-            const c = document.createElement('canvas');
-            c.width = img.width;
-            c.height = img.height;
-            c.getContext('2d').drawImage(img, 0, 0);
-            const initialUrl = c.toDataURL('image/jpeg', 0.9);
-
-            const corners = fullFrame
+        function addImageAsPage(img, skipAutoEdge = false) {
+            const corners = skipAutoEdge
                 ? [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]
                 : detectDocumentEdges(img);
 
+            const tempC = document.createElement('canvas');
+            tempC.width = img.width;
+            tempC.height = img.height;
+            tempC.getContext('2d').drawImage(img, 0, 0);
+            const initialDataUrl = tempC.toDataURL('image/jpeg', 0.92);
+
             pages.push({
+                id: Date.now() + Math.random(),
                 originalImg: img,
-                processedDataUrl: initialUrl,
+                processedDataUrl: initialDataUrl,
                 corners,
-                isCropped: fullFrame,
+                isCropped: skipAutoEdge,
                 filter: 'original',
                 shadowRemoval: false,
                 brightness: 0,
@@ -1311,63 +1542,74 @@
                 signatures: [],
                 annotations: [],
                 watermark: '',
-                watermarkPos: { x: 0.5, y: 0.5 },
                 ocrText: ''
             });
-
             activePageIndex = pages.length - 1;
-            isCurrentDocSaved = false;
+            cachedBaseState = { key: '', canvas: null };
             renderPageThumbnails();
             loadActivePageToEditor();
         }
 
         function renderPageThumbnails() {
             pageCountBadge.textContent = pages.length;
+
             if (pages.length === 0) {
                 emptyState.classList.remove('hidden');
                 canvasContainer.classList.add('hidden');
                 mobileRightRail.classList.add('hidden');
                 mobileRightRail.classList.remove('flex');
-                leftPagesAside.classList.add('hidden');
-                leftPagesAside.classList.remove('flex');
-                rightPanel.classList.add('hidden');
-                rightPanel.classList.remove('flex');
-                pagesList.innerHTML = '';
+                if (window.innerWidth < 1024) {
+                    leftPagesAside.classList.add('hidden');
+                    leftPagesAside.classList.remove('flex');
+                }
                 syncHeaderMode(false);
                 renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
+                pagesList.innerHTML = '';
                 return;
             }
 
             emptyState.classList.add('hidden');
             canvasContainer.classList.remove('hidden');
-            mobileRightRail.classList.remove('hidden');
-            mobileRightRail.classList.add('flex');
+            if (editorViewMode === 'edit') {
+                mobileRightRail.classList.remove('hidden');
+                mobileRightRail.classList.add('flex');
+            } else {
+                mobileRightRail.classList.add('hidden');
+                mobileRightRail.classList.remove('flex');
+            }
             if (window.innerWidth >= 1024) {
                 leftPagesAside.classList.remove('hidden');
                 leftPagesAside.classList.add('flex');
             }
             syncHeaderMode(true);
+            if (editorViewMode === 'reader') {
+                renderContinuousReader();
+            }
 
             pagesList.innerHTML = pages.map((p, idx) => `
-                <div data-page-idx="${idx}" class="page-thumb-item relative group rounded-2xl p-1.5 border transition cursor-pointer ${idx === activePageIndex ? 'border-2 border-scan-mint bg-emerald-500/5' : 'border-slate-200 dark:border-zinc-800 hover:border-slate-400'}">
-                    <img src="${p.processedDataUrl}" class="w-full aspect-[3/4] object-cover rounded-xl bg-white">
-                    <div class="flex items-center justify-between mt-1.5 px-1">
-                        <span class="text-[11px] font-bold ${idx === activePageIndex ? 'text-scan-mint' : 'text-slate-500'}">Sayfa ${idx + 1}</span>
-                        <div class="flex items-center gap-1">
-                            ${idx > 0 ? `<button type="button" data-move-up="${idx}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500" title="Yukarı"><i data-lucide="chevron-up" class="w-3 h-3"></i></button>` : ''}
-                            ${idx < pages.length - 1 ? `<button type="button" data-move-down="${idx}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500" title="Aşağı"><i data-lucide="chevron-down" class="w-3 h-3"></i></button>` : ''}
-                            <button type="button" data-del-page="${idx}" class="p-1 rounded hover:bg-rose-500/15 text-rose-500" title="Sil"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
-                        </div>
+                <div data-select-page="${idx}" class="group relative flex items-center gap-2.5 p-2 rounded-2xl border cursor-pointer transition ${idx === activePageIndex ? 'border-2 border-scan-mint bg-emerald-500/5' : 'border-slate-200/80 dark:border-zinc-800 hover:border-slate-300'}">
+                    <img src="${p.processedDataUrl}" class="w-11 h-14 rounded-lg object-cover bg-white border border-slate-200/70 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-800 dark:text-zinc-100">Sayfa ${idx + 1}</div>
+                        <div class="text-[10px] text-slate-400 truncate">${p.filter !== 'original' ? p.filter.toUpperCase() : 'Standart'}</div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        ${idx > 0 ? `<button type="button" data-move-up="${idx}" class="p-1 rounded-md hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500" title="Yukarı Taşı"><i data-lucide="chevron-up" class="w-3 h-3"></i></button>` : ''}
+                        ${pages.length > 1 ? `<button type="button" data-del-page="${idx}" class="p-1 rounded-md hover:bg-rose-500/15 text-rose-500" title="Sayfayı Sil"><i data-lucide="trash-2" class="w-3 h-3"></i></button>` : ''}
                     </div>
                 </div>
             `).join('');
 
-            pagesList.querySelectorAll('.page-thumb-item').forEach(item => {
-                item.addEventListener('click', (e) => {
-                    if (e.target.closest('button')) return;
-                    activePageIndex = parseInt(item.dataset.pageIdx, 10);
+            pagesList.querySelectorAll('[data-select-page]').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-move-up]') || e.target.closest('[data-del-page]')) return;
+                    activePageIndex = parseInt(el.dataset.selectPage, 10);
                     renderPageThumbnails();
                     loadActivePageToEditor();
+                    if (editorViewMode === 'reader') {
+                        const targetCard = document.querySelector(`[data-reader-page="${activePageIndex}"]`);
+                        targetCard?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
                 });
             });
 
@@ -1375,21 +1617,14 @@
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const i = parseInt(btn.dataset.moveUp, 10);
-                    [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]];
-                    activePageIndex = i - 1;
-                    renderPageThumbnails();
-                    loadActivePageToEditor();
-                });
-            });
-
-            pagesList.querySelectorAll('[data-move-down]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const i = parseInt(btn.dataset.moveDown, 10);
-                    [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]];
-                    activePageIndex = i + 1;
-                    renderPageThumbnails();
-                    loadActivePageToEditor();
+                    if (i > 0) {
+                        const tmp = pages[i - 1];
+                        pages[i - 1] = pages[i];
+                        pages[i] = tmp;
+                        activePageIndex = i - 1;
+                        renderPageThumbnails();
+                        loadActivePageToEditor();
+                    }
                 });
             });
 
@@ -1399,6 +1634,7 @@
                     const i = parseInt(btn.dataset.delPage, 10);
                     pages.splice(i, 1);
                     activePageIndex = Math.min(activePageIndex, pages.length - 1);
+                    cachedBaseState = { key: '', canvas: null };
                     renderPageThumbnails();
                     if (activePageIndex >= 0) loadActivePageToEditor();
                 });
@@ -1421,217 +1657,180 @@
                 }
             });
 
-            document.getElementById('shadowRemovalToggle').checked = !!page.shadowRemoval;
-            document.getElementById('brightnessSlider').value = page.brightness || 0;
-            document.getElementById('brightnessVal').textContent = page.brightness || 0;
-            document.getElementById('contrastSlider').value = page.contrast || 0;
-            document.getElementById('contrastVal').textContent = page.contrast || 0;
-            document.getElementById('watermarkInput').value = page.watermark || '';
+            const shadowEl = document.getElementById('shadowRemovalToggle');
+            if (shadowEl) shadowEl.checked = !!page.shadowRemoval;
+
+            const bSlider = document.getElementById('brightnessSlider');
+            const cSlider = document.getElementById('contrastSlider');
+            if (bSlider) {
+                bSlider.value = page.brightness || 0;
+                document.getElementById('brightnessVal').textContent = page.brightness || 0;
+            }
+            if (cSlider) {
+                cSlider.value = page.contrast || 0;
+                document.getElementById('contrastVal').textContent = page.contrast || 0;
+            }
+
+            const wmEl = document.getElementById('watermarkInput');
+            if (wmEl) wmEl.value = page.watermark || '';
 
             renderProcessedCanvas(false);
         }
 
-        function scheduleFastRender(isPreview = true) {
+        function scheduleFastRender(isDragging = true) {
             if (renderRafId) cancelAnimationFrame(renderRafId);
-            renderRafId = requestAnimationFrame(() => renderProcessedCanvas(isPreview));
+            renderRafId = requestAnimationFrame(() => {
+                renderProcessedCanvas(isDragging);
+            });
         }
 
-        function computeWarpPerspective(srcCanvas, corners, outW, outH) {
-            const dst = document.createElement('canvas');
-            dst.width = outW;
-            dst.height = outH;
-            const dCtx = dst.getContext('2d');
-            const sCtx = srcCanvas.getContext('2d');
-            const srcData = sCtx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
-            const dstData = dCtx.createImageData(outW, outH);
-            const sPx = srcData.data;
-            const dPx = dstData.data;
-            const sw = srcCanvas.width;
-            const sh = srcCanvas.height;
-
-            const p0 = { x: corners[0].x * sw, y: corners[0].y * sh };
-            const p1 = { x: corners[1].x * sw, y: corners[1].y * sh };
-            const p2 = { x: corners[2].x * sw, y: corners[2].y * sh };
-            const p3 = { x: corners[3].x * sw, y: corners[3].y * sh };
-
-            for (let y = 0; y < outH; y++) {
-                const v = y / (outH - 1 || 1);
-                const topX = p0.x + (p3.x - p0.x) * v;
-                const topY = p0.y + (p3.y - p0.y) * v;
-                const botX = p1.x + (p2.x - p1.x) * v;
-                const botY = p1.y + (p2.y - p1.y) * v;
-
-                for (let x = 0; x < outW; x++) {
-                    const u = x / (outW - 1 || 1);
-                    const sx = Math.min(sw - 1, Math.max(0, Math.round(topX + (botX - topX) * u)));
-                    const sy = Math.min(sh - 1, Math.max(0, Math.round(topY + (botY - topY) * u)));
-                    const sIdx = (sy * sw + sx) * 4;
-                    const dIdx = (y * outW + x) * 4;
-                    dPx[dIdx] = sPx[sIdx];
-                    dPx[dIdx + 1] = sPx[sIdx + 1];
-                    dPx[dIdx + 2] = sPx[sIdx + 2];
-                    dPx[dIdx + 3] = 255;
-                }
-            }
-            dCtx.putImageData(dstData, 0, 0);
-            return dst;
-        }
-
-        function renderProcessedCanvas(isFastPreview = false) {
+        function renderProcessedCanvas(isDragging = false) {
             if (activePageIndex < 0 || !pages[activePageIndex]) return;
             const page = pages[activePageIndex];
             const img = page.originalImg;
 
-            const maxDim = isFastPreview ? 900 : 1650;
-            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const baseW = Math.max(200, Math.round(img.width * scale));
-            const baseH = Math.max(200, Math.round(img.height * scale));
-
-            const stateKey = `${activePageIndex}_${page.isCropped}_${JSON.stringify(page.corners)}_${page.filter}_${page.shadowRemoval}_${page.brightness}_${page.contrast}_${baseW}`;
-            let workCanvas = cachedBaseState.canvas;
-
-            if (cachedBaseState.key !== stateKey || !workCanvas) {
-                const rawC = document.createElement('canvas');
-                rawC.width = baseW;
-                rawC.height = baseH;
-                rawC.getContext('2d').drawImage(img, 0, 0, baseW, baseH);
-
-                if (page.isCropped) {
-                    const c = page.corners;
-                    const topW = Math.hypot((c[1].x - c[0].x) * baseW, (c[1].y - c[0].y) * baseH);
-                    const botW = Math.hypot((c[2].x - c[3].x) * baseW, (c[2].y - c[3].y) * baseH);
-                    const leftH = Math.hypot((c[3].x - c[0].x) * baseW, (c[3].y - c[0].y) * baseH);
-                    const rightH = Math.hypot((c[2].x - c[1].x) * baseW, (c[2].y - c[1].y) * baseH);
-                    const outW = Math.max(180, Math.round((topW + botW) / 2));
-                    const outH = Math.max(180, Math.round((leftH + rightH) / 2));
-                    workCanvas = computeWarpPerspective(rawC, c, outW, outH);
-                } else {
-                    workCanvas = rawC;
+            let srcX = 0, srcY = 0, srcW = img.width, srcH = img.height;
+            if (page.isCropped && page.corners && page.corners.length === 4) {
+                const xs = page.corners.map(c => c.x);
+                const ys = page.corners.map(c => c.y);
+                const minX = Math.max(0, Math.min(...xs));
+                const maxX = Math.min(1, Math.max(...xs));
+                const minY = Math.max(0, Math.min(...ys));
+                const maxY = Math.min(1, Math.max(...ys));
+                if (maxX - minX > 0.05 && maxY - minY > 0.05) {
+                    srcX = Math.round(minX * img.width);
+                    srcY = Math.round(minY * img.height);
+                    srcW = Math.round((maxX - minX) * img.width);
+                    srcH = Math.round((maxY - minY) * img.height);
                 }
+            }
 
-                const wCtx = workCanvas.getContext('2d');
-                const imgData = wCtx.getImageData(0, 0, workCanvas.width, workCanvas.height);
+            const maxDim = isDragging ? 900 : 1600;
+            const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+            const outW = Math.max(40, Math.round(srcW * scale));
+            const outH = Math.max(40, Math.round(srcH * scale));
+
+            editorCanvas.width = outW;
+            editorCanvas.height = outH;
+            ctx.clearRect(0, 0, outW, outH);
+            ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
+
+            if (page.filter !== 'original' || page.shadowRemoval || page.brightness !== 0 || page.contrast !== 0) {
+                const imgData = ctx.getImageData(0, 0, outW, outH);
                 const d = imgData.data;
-                const bOffset = (page.brightness || 0) * 1.6;
-                const cFactor = (259 * ((page.contrast || 0) + 255)) / (255 * (259 - (page.contrast || 0)));
+                const bOffset = (page.brightness || 0) * 1.4;
+                const cVal = (page.contrast || 0) * 1.5;
+                const cFactor = (259 * (cVal + 255)) / (255 * (259 - cVal));
 
                 for (let i = 0; i < d.length; i += 4) {
                     let r = d[i], g = d[i + 1], b = d[i + 2];
 
                     if (page.shadowRemoval) {
-                        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                        if (lum > 155) {
-                            const boost = Math.min(255, lum + (255 - lum) * 0.72);
-                            const ratio = boost / (lum || 1);
-                            r = Math.min(255, r * ratio);
-                            g = Math.min(255, g * ratio);
-                            b = Math.min(255, b * ratio);
+                        const maxC = Math.max(r, g, b);
+                        if (maxC > 135) {
+                            const boost = (255 - maxC) * 0.68;
+                            r += boost; g += boost; b += boost;
                         }
                     }
 
-                    if (page.filter === 'grayscale') {
+                    if (page.filter === 'magic') {
+                        r = (r - 128) * 1.25 + 138;
+                        g = (g - 128) * 1.25 + 138;
+                        b = (b - 128) * 1.25 + 138;
+                    } else if (page.filter === 'grayscale') {
                         const gray = 0.299 * r + 0.587 * g + 0.114 * b;
                         r = g = b = gray;
                     } else if (page.filter === 'bw') {
                         const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                        const bw = gray > 138 ? 255 : (gray < 95 ? 0 : (gray - 95) * (255 / 43));
-                        r = g = b = bw;
-                    } else if (page.filter === 'magic') {
-                        r = Math.min(255, Math.max(0, (r - 128) * 1.28 + 142));
-                        g = Math.min(255, Math.max(0, (g - 128) * 1.28 + 142));
-                        b = Math.min(255, Math.max(0, (b - 128) * 1.28 + 142));
+                        const bin = gray > 142 ? 255 : 0;
+                        r = g = b = bin;
                     }
 
-                    r = Math.min(255, Math.max(0, cFactor * (r - 128) + 128 + bOffset));
-                    g = Math.min(255, Math.max(0, cFactor * (g - 128) + 128 + bOffset));
-                    b = Math.min(255, Math.max(0, cFactor * (b - 128) + 128 + bOffset));
+                    r = cFactor * (r + bOffset - 128) + 128;
+                    g = cFactor * (g + bOffset - 128) + 128;
+                    b = cFactor * (b + bOffset - 128) + 128;
 
-                    d[i] = r;
-                    d[i + 1] = g;
-                    d[i + 2] = b;
+                    d[i] = Math.max(0, Math.min(255, r));
+                    d[i + 1] = Math.max(0, Math.min(255, g));
+                    d[i + 2] = Math.max(0, Math.min(255, b));
                 }
-                wCtx.putImageData(imgData, 0, 0);
-                cachedBaseState = { key: stateKey, canvas: workCanvas };
+                ctx.putImageData(imgData, 0, 0);
             }
 
-            const cleanOut = document.createElement('canvas');
-            cleanOut.width = workCanvas.width;
-            cleanOut.height = workCanvas.height;
-            const outCtx = cleanOut.getContext('2d');
-            outCtx.drawImage(workCanvas, 0, 0);
-
+            // İmzaları çiz
             (page.signatures || []).forEach(sig => {
                 if (sig.img) {
-                    outCtx.drawImage(sig.img, sig.x * cleanOut.width, sig.y * cleanOut.height, sig.w * cleanOut.width, sig.h * cleanOut.height);
+                    ctx.drawImage(sig.img, sig.x * outW, sig.y * outH, sig.w * outW, sig.h * outH);
                 }
             });
 
-            const fontSize = Math.max(14, Math.round(cleanOut.width * 0.024));
-            outCtx.font = `bold ${fontSize}px Inter, sans-serif`;
+            // Notları çiz
             (page.annotations || []).forEach(ann => {
-                const ax = ann.x * cleanOut.width;
-                const ay = ann.y * cleanOut.height;
-                const textW = outCtx.measureText(ann.text).width;
-                const pad = fontSize * 0.45;
+                const ax = ann.x * outW;
+                const ay = ann.y * outH;
+                const fontSize = Math.max(14, Math.round(outW * 0.022));
+                ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+                const textW = ctx.measureText(ann.text).width;
+
                 if (ann.type === 'sticky') {
-                    outCtx.fillStyle = '#FEF08A';
-                    outCtx.fillRect(ax - pad, ay - fontSize, textW + pad * 2, fontSize + pad * 1.4);
-                    outCtx.fillStyle = '#1E293B';
-                    outCtx.fillText(ann.text, ax, ay);
+                    ctx.fillStyle = '#FEF08A';
+                    ctx.fillRect(ax - 8, ay - fontSize, textW + 16, fontSize + 12);
+                    ctx.fillStyle = '#854D0E';
+                    ctx.fillText(ann.text, ax, ay);
                 } else if (ann.type === 'highlight') {
-                    outCtx.fillStyle = 'rgba(16, 185, 129, 0.32)';
-                    outCtx.fillRect(ax - pad * 0.5, ay - fontSize * 0.85, textW + pad, fontSize * 1.15);
-                    outCtx.fillStyle = '#0F172A';
-                    outCtx.fillText(ann.text, ax, ay);
+                    ctx.fillStyle = 'rgba(16, 163, 127, 0.28)';
+                    ctx.fillRect(ax - 4, ay - fontSize + 2, textW + 8, fontSize + 4);
+                    ctx.fillStyle = '#0F172A';
+                    ctx.fillText(ann.text, ax, ay);
                 } else {
-                    outCtx.fillStyle = '#DC2626';
-                    outCtx.fillText(ann.text, ax, ay);
+                    ctx.fillStyle = '#DC2626';
+                    ctx.fillText(ann.text, ax, ay);
                 }
             });
 
+            // Filigran çiz
             if (page.watermark) {
-                const wPos = page.watermarkPos || { x: 0.5, y: 0.5 };
-                outCtx.save();
-                outCtx.translate(wPos.x * cleanOut.width, wPos.y * cleanOut.height);
-                outCtx.rotate(-Math.PI / 6);
-                outCtx.font = `800 ${Math.max(24, Math.round(cleanOut.width * 0.06))}px Plus Jakarta Sans, sans-serif`;
-                outCtx.fillStyle = 'rgba(225, 29, 72, 0.24)';
-                outCtx.textAlign = 'center';
-                outCtx.fillText(page.watermark, 0, 0);
-                outCtx.restore();
+                ctx.save();
+                ctx.translate(outW / 2, outH / 2);
+                ctx.rotate(-Math.PI / 6);
+                ctx.font = `800 ${Math.max(24, Math.round(outW * 0.065))}px Plus Jakarta Sans, sans-serif`;
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+                ctx.textAlign = 'center';
+                ctx.fillText(page.watermark.toUpperCase(), 0, 0);
+                ctx.restore();
             }
 
-            if (!isFastPreview) {
-                page.processedDataUrl = cleanOut.toDataURL('image/jpeg', 0.88);
+            if (!isDragging) {
+                page.processedDataUrl = editorCanvas.toDataURL('image/jpeg', 0.9);
                 clearTimeout(thumbSyncTimer);
                 thumbSyncTimer = setTimeout(() => {
-                    const activeThumbImg = pagesList.querySelector(`[data-page-idx="${activePageIndex}"] img`);
-                    if (activeThumbImg) activeThumbImg.src = page.processedDataUrl;
-                }, 180);
+                    const thumbImg = pagesList.querySelector(`[data-select-page="${activePageIndex}"] img`);
+                    if (thumbImg) thumbImg.src = page.processedDataUrl;
+                }, 120);
             }
 
-            editorCanvas.width = cleanOut.width;
-            editorCanvas.height = cleanOut.height;
-            ctx.drawImage(cleanOut, 0, 0);
-
-            if (!page.isCropped) {
-                const pts = page.corners.map(c => ({ x: c.x * editorCanvas.width, y: c.y * editorCanvas.height }));
+            // Kırpma çerçevesi henüz uygulanmadıysa 4 köşe tutamacını çiz
+            if (!page.isCropped && page.corners && page.corners.length === 4) {
                 ctx.save();
                 ctx.strokeStyle = '#10A37F';
-                ctx.lineWidth = Math.max(2.5, editorCanvas.width * 0.004);
+                ctx.lineWidth = Math.max(2, outW * 0.004);
                 ctx.beginPath();
-                ctx.moveTo(pts[0].x, pts[0].y);
-                for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                page.corners.forEach((pt, idx) => {
+                    const px = pt.x * outW;
+                    const py = pt.y * outH;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
                 ctx.closePath();
                 ctx.stroke();
 
-                const handleR = Math.max(10, editorCanvas.width * 0.016);
-                pts.forEach(pt => {
+                const r = Math.max(9, outW * 0.016);
+                page.corners.forEach(pt => {
                     ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, handleR, 0, Math.PI * 2);
+                    ctx.arc(pt.x * outW, pt.y * outH, r, 0, Math.PI * 2);
                     ctx.fillStyle = '#10A37F';
                     ctx.fill();
-                    ctx.lineWidth = 3;
+                    ctx.lineWidth = 2.5;
                     ctx.strokeStyle = '#FFFFFF';
                     ctx.stroke();
                 });
@@ -1639,12 +1838,11 @@
             }
         }
 
-        // --- CANVAS SÜRÜKLEME ETKİLEŞİMLERİ ---
         function getCanvasNormalizedCoords(e) {
             const rect = editorCanvas.getBoundingClientRect();
             return {
-                x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
-                y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
+                x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+                y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
             };
         }
 
@@ -1653,49 +1851,34 @@
             const page = pages[activePageIndex];
             const pos = getCanvasNormalizedCoords(e);
 
-            if (!page.isCropped) {
-                let nearestIdx = -1;
-                let minDist = 0.07;
-                page.corners.forEach((c, idx) => {
-                    const dist = Math.hypot(c.x - pos.x, c.y - pos.y);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        nearestIdx = idx;
+            if (!page.isCropped && page.corners) {
+                for (let i = 0; i < page.corners.length; i++) {
+                    const dist = Math.hypot(page.corners[i].x - pos.x, page.corners[i].y - pos.y);
+                    if (dist < 0.065) {
+                        draggingCornerIndex = i;
+                        editorCanvas.setPointerCapture(e.pointerId);
+                        return;
                     }
-                });
-                if (nearestIdx >= 0) {
-                    draggingCornerIndex = nearestIdx;
-                    editorCanvas.setPointerCapture?.(e.pointerId);
-                    return;
                 }
             }
 
             for (let i = (page.signatures || []).length - 1; i >= 0; i--) {
-                const sig = page.signatures[i];
-                if (pos.x >= sig.x && pos.x <= sig.x + sig.w && pos.y >= sig.y && pos.y <= sig.y + sig.h) {
-                    draggingItem = { type: 'signature', index: i };
-                    dragOffset = { x: pos.x - sig.x, y: pos.y - sig.y };
-                    editorCanvas.setPointerCapture?.(e.pointerId);
+                const s = page.signatures[i];
+                if (pos.x >= s.x && pos.x <= s.x + s.w && pos.y >= s.y && pos.y <= s.y + s.h) {
+                    draggingItem = s;
+                    dragOffset = { x: pos.x - s.x, y: pos.y - s.y };
+                    editorCanvas.setPointerCapture(e.pointerId);
                     return;
                 }
             }
 
             for (let i = (page.annotations || []).length - 1; i >= 0; i--) {
-                const ann = page.annotations[i];
-                if (Math.abs(pos.x - ann.x) < 0.25 && Math.abs(pos.y - ann.y) < 0.08) {
-                    draggingItem = { type: 'annotation', index: i };
-                    dragOffset = { x: pos.x - ann.x, y: pos.y - ann.y };
-                    editorCanvas.setPointerCapture?.(e.pointerId);
+                const a = page.annotations[i];
+                if (Math.abs(pos.x - a.x) < 0.25 && Math.abs(pos.y - a.y) < 0.06) {
+                    draggingItem = a;
+                    dragOffset = { x: pos.x - a.x, y: pos.y - a.y };
+                    editorCanvas.setPointerCapture(e.pointerId);
                     return;
-                }
-            }
-
-            if (page.watermark) {
-                const wp = page.watermarkPos || { x: 0.5, y: 0.5 };
-                if (Math.hypot(pos.x - wp.x, pos.y - wp.y) < 0.22) {
-                    draggingItem = { type: 'watermark' };
-                    dragOffset = { x: pos.x - wp.x, y: pos.y - wp.y };
-                    editorCanvas.setPointerCapture?.(e.pointerId);
                 }
             }
         });
@@ -1709,20 +1892,8 @@
                 page.corners[draggingCornerIndex] = { x: pos.x, y: pos.y };
                 scheduleFastRender(true);
             } else if (draggingItem) {
-                if (draggingItem.type === 'signature') {
-                    const sig = page.signatures[draggingItem.index];
-                    sig.x = Math.min(1 - sig.w, Math.max(0, pos.x - dragOffset.x));
-                    sig.y = Math.min(1 - sig.h, Math.max(0, pos.y - dragOffset.y));
-                } else if (draggingItem.type === 'annotation') {
-                    const ann = page.annotations[draggingItem.index];
-                    ann.x = Math.min(0.92, Math.max(0.02, pos.x - dragOffset.x));
-                    ann.y = Math.min(0.96, Math.max(0.04, pos.y - dragOffset.y));
-                } else if (draggingItem.type === 'watermark') {
-                    page.watermarkPos = {
-                        x: Math.min(0.9, Math.max(0.1, pos.x - dragOffset.x)),
-                        y: Math.min(0.9, Math.max(0.1, pos.y - dragOffset.y))
-                    };
-                }
+                draggingItem.x = Math.max(0, Math.min(0.92, pos.x - dragOffset.x));
+                draggingItem.y = Math.max(0.03, Math.min(0.96, pos.y - dragOffset.y));
                 scheduleFastRender(true);
             }
         });
@@ -2090,10 +2261,6 @@
         });
 
         // --- DIŞA AKTARMA (PDF, WORD, EXCEL, JPG) & PDF BÖLME ---
-        document.getElementById('exportPdfBtn').addEventListener('click', () => {
-            if (pages.length === 0) return;
-            document.getElementById('exportModal').classList.remove('hidden');
-        });
         document.getElementById('closeExportModalBtn').addEventListener('click', () => {
             document.getElementById('exportModal').classList.add('hidden');
         });
@@ -2173,16 +2340,13 @@
             }
         });
 
-        document.getElementById('shareDocBtn').addEventListener('click', async () => {
+        document.getElementById('shareDocBtn').addEventListener('click', () => {
             document.getElementById('moreDropdownMenu')?.classList.add('hidden');
             if (pages.length === 0) {
-                showToast('Paylaşmak için önce bir belge açın.', 'error');
+                showToast('Paylaşmak veya indirmek için önce bir belge açın.', 'error');
                 return;
             }
-            renderProcessedCanvas(false);
-            const title = document.getElementById('docTitleInput').value.trim() || 'SmartScan_Belge';
-            const pdfBlob = await buildPdfBlobFromPageIndices(pages.map((_, i) => i), 0.75, '');
-            await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf');
+            document.getElementById('exportModal').classList.remove('hidden');
         });
 
         // PDF Bölme Modalı
@@ -2498,6 +2662,69 @@
             document.getElementById('themeLabelText').textContent = isDark ? 'Açık Görünüm' : 'Koyu Görünüm';
             document.getElementById('themeIcon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
             lucide.createIcons();
+        });
+
+        // --- UYGULAMAYI PAYLAŞ & QR LİNK EKRANI KONTROLLERİ ---
+        const APP_SHARE_STORAGE_KEY = 'smartscan_custom_share_url_v1';
+
+        function updateAppShareQrCode(url) {
+            const qrImg = document.getElementById('appShareQrImg');
+            if (!qrImg) return;
+            const cleanUrl = (url || 'https://github.com/akyaz67/SmartScan-APK/actions').trim();
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(cleanUrl)}`;
+        }
+
+        function openShareAppModal() {
+            document.getElementById('moreDropdownMenu')?.classList.add('hidden');
+            const inputEl = document.getElementById('appShareLinkInput');
+            const savedUrl = localStorage.getItem(APP_SHARE_STORAGE_KEY);
+            const currentHref = window.location.href && window.location.href.startsWith('http')
+                ? window.location.href
+                : 'https://github.com/akyaz67/SmartScan-APK/actions';
+            inputEl.value = savedUrl || currentHref;
+            updateAppShareQrCode(inputEl.value);
+            document.getElementById('shareAppModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        document.getElementById('openShareAppModalBtn')?.addEventListener('click', openShareAppModal);
+        document.getElementById('closeShareAppModalBtn')?.addEventListener('click', () => {
+            document.getElementById('shareAppModal').classList.add('hidden');
+        });
+
+        document.getElementById('appShareLinkInput')?.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            localStorage.setItem(APP_SHARE_STORAGE_KEY, val);
+            updateAppShareQrCode(val);
+        });
+
+        document.getElementById('copyAppLinkBtn')?.addEventListener('click', () => {
+            const inputEl = document.getElementById('appShareLinkInput');
+            inputEl.select();
+            inputEl.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Uygulama linki panoya kopyalandı!');
+        });
+
+        document.getElementById('whatsappShareAppBtn')?.addEventListener('click', () => {
+            const link = document.getElementById('appShareLinkInput').value.trim();
+            const shareText = `SmartScan — Ücretsiz PDF Tarayıcı ve Belge Stüdyosu uygulamasını buradan indirebilirsin:\n${link}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+        });
+
+        document.getElementById('nativeShareAppBtn')?.addEventListener('click', async () => {
+            const link = document.getElementById('appShareLinkInput').value.trim();
+            const shareText = 'SmartScan — PDF Tarayıcı & Belge Stüdyosu';
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'SmartScan', text: shareText, url: link });
+                    return;
+                } catch (_) {}
+            }
+            const inputEl = document.getElementById('appShareLinkInput');
+            inputEl.select();
+            document.execCommand('copy');
+            showToast('Paylaşım linki panoya kopyalandı!');
         });
 
         // --- HARİCİ UYGULAMALARDAN "BİRLİKTE AÇ" / "PAYLAŞ" İLE GELEN DOSYALARI YAKALAMA ---
