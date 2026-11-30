@@ -17,9 +17,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Create Android Project
         run: |
           mkdir -p app/src/main/java/com/smartscan/app
@@ -218,9 +215,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
-          gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
