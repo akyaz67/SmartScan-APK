@@ -2500,6 +2500,25 @@
             lucide.createIcons();
         });
 
+        // --- HARİCİ UYGULAMALARDAN "BİRLİKTE AÇ" / "PAYLAŞ" İLE GELEN DOSYALARI YAKALAMA ---
+        window.importExternalBase64File = async function(base64Data, filename, mimeType) {
+            try {
+                if (!base64Data) return;
+                const byteChars = atob(base64Data);
+                const byteNumbers = new Array(byteChars.length);
+                for (let i = 0; i < byteChars.length; i++) {
+                    byteNumbers[i] = byteChars.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: mimeType || 'application/octet-stream' });
+                const fileObj = new File([blob], filename || 'Harici_Belge', { type: mimeType || 'application/octet-stream' });
+                await handleImportedFiles([fileObj]);
+            } catch (err) {
+                console.error('Harici dosya içe aktarma hatası:', err);
+                showToast('Harici dosya açılamadı.', 'error');
+            }
+        };
+
         syncHeaderMode(false);
         renderHomeDashboard();
         lucide.createIcons();
