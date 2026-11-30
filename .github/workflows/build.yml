@@ -59,8 +59,8 @@ jobs:
                   applicationId "com.smartscan.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -98,12 +98,16 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.content.ContentValues;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.net.Uri;
+          import android.os.Build;
           import android.os.Bundle;
           import android.os.Environment;
+          import android.provider.MediaStore;
           import android.util.Base64;
+          import android.webkit.JavascriptInterface;
           import android.webkit.PermissionRequest;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
@@ -113,10 +117,44 @@ jobs:
           import android.widget.Toast;
           import java.io.File;
           import java.io.FileOutputStream;
+          import java.io.OutputStream;
 
           public class MainActivity extends Activity {
               private ValueCallback<Uri[]> filePathCallback;
               private WebView webView;
+
+              public class AndroidBridge {
+                  @JavascriptInterface
+                  public void saveBase64File(String base64Data, String filename, String mimeType) {
+                      try {
+                          byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              ContentValues values = new ContentValues();
+                              values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                              values.put(MediaStore.Downloads.MIME_TYPE, mimeType != null ? mimeType : "application/pdf");
+                              values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                              Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                              if (uri != null) {
+                                  OutputStream os = getContentResolver().openOutputStream(uri);
+                                  if (os != null) {
+                                      os.write(bytes);
+                                      os.close();
+                                  }
+                              }
+                          } else {
+                              File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                              if (!dir.exists()) dir.mkdirs();
+                              File file = new File(dir, filename);
+                              FileOutputStream fos = new FileOutputStream(file);
+                              fos.write(bytes);
+                              fos.close();
+                          }
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "İndirilenler klasörüne kaydedildi: " + filename, Toast.LENGTH_LONG).show());
+                      } catch (Exception e) {
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Kaydetme hatası: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                      }
+                  }
+              }
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -136,6 +174,7 @@ jobs:
                   settings.setAllowContentAccess(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
+                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
                   webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
@@ -152,25 +191,6 @@ jobs:
                           intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                           startActivityForResult(Intent.createChooser(intent, "Belge Seç"), 200);
                           return true;
-                      }
-                  });
-
-                  webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
-                      try {
-                          if (url.startsWith("data:")) {
-                              String base64Data = url.substring(url.indexOf(",") + 1);
-                              byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
-                              String ext = (mimetype != null && mimetype.contains("pdf")) ? ".pdf" : ".jpg";
-                              File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                              if (!dir.exists()) dir.mkdirs();
-                              File file = new File(dir, "SmartScan_" + System.currentTimeMillis() + ext);
-                              FileOutputStream fos = new FileOutputStream(file);
-                              fos.write(bytes);
-                              fos.close();
-                              Toast.makeText(this, "İndirilenler klasörüne kaydedildi: " + file.getName(), Toast.LENGTH_LONG).show();
-                          }
-                      } catch (Exception e) {
-                          Toast.makeText(this, "Kaydetme hatası: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                       }
                   });
 
