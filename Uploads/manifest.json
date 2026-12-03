@@ -1,0 +1,38 @@
+<uploaded_files github_repo=akyaz67/SmartScan-APK>
+<file=manifest.json>
+{
+  "id": "./",
+  "name": "SmartScan — PDF Scanner & Belge Stüdyosu",
+  "short_name": "SmartScan",
+  "description": "Belgelerinizi çevrimdışı tarayın, düzenleyin, PDF ve Word (.docx) olarak dönüştürün.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#10A37F",
+  "background_color": "#F6F7F9",
+  "icons": [
+    {
+      "src": "./public/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./public/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./public/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
+
+</file>
+
+</uploaded_files>
