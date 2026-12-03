@@ -1,26 +1,26 @@
-const APP_CACHE = 'smartscan-app-v15';
+const APP_CACHE = 'smartscan-app-v16';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/firebase-applet-config.json',
-  '/public/icon.svg',
-  '/public/pwa-192x192.png',
-  '/public/pwa-512x512.png',
-  '/public/pwa-maskable-512x512.png',
-  '/public/apple-touch-icon.png',
-  '/public/vendor/tailwind.js',
-  '/public/vendor/lucide.min.js',
-  '/public/vendor/jspdf.umd.min.js',
-  '/public/vendor/pdf.min.js',
-  '/public/vendor/pdf.worker.min.js',
-  '/public/vendor/mammoth.browser.min.js',
-  '/public/vendor/jszip.min.js',
-  '/public/vendor/tesseract.min.js',
-  '/public/vendor/tesseract-worker.min.js',
-  '/public/vendor/firebase-sdk.js'
+  './',
+  './index.html',
+  './manifest.json',
+  './firebase-applet-config.json',
+  './public/icon.svg',
+  './public/pwa-192x192.png',
+  './public/pwa-512x512.png',
+  './public/pwa-maskable-512x512.png',
+  './public/apple-touch-icon.png',
+  './public/vendor/tailwind.js',
+  './public/vendor/lucide.min.js',
+  './public/vendor/jspdf.umd.min.js',
+  './public/vendor/pdf.min.js',
+  './public/vendor/pdf.worker.min.js',
+  './public/vendor/mammoth.browser.min.js',
+  './public/vendor/jszip.min.js',
+  './public/vendor/tesseract.min.js',
+  './public/vendor/tesseract-worker.min.js',
+  './public/vendor/firebase-sdk.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,30 +48,31 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // HTML sayfa gezinmeleri: Önce ağ, sunucu uyanıyorsa veya çevrimdışıysa önbellekten '/' veya '/index.html'
+  // HTML sayfa gezinmeleri: Önce ağ, sunucu uyanıyorsa veya çevrimdışıysa önbellekten './' veya './index.html'
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then(async (response) => {
-          const isRealApp = response && response.ok && response.headers.get('X-SmartScan-App') === '1';
+          const isRunApp = url.hostname.endsWith('.run.app');
+          const isRealApp = response && response.ok && (!isRunApp || response.headers.get('X-SmartScan-App') === '1');
           if (isRealApp) {
             const copy = response.clone();
-            caches.open(APP_CACHE).then((cache) => cache.put('/index.html', copy));
+            caches.open(APP_CACHE).then((cache) => cache.put('./index.html', copy));
             return response;
           }
-          const cached = (await caches.match('/index.html')) || (await caches.match('/'));
+          const cached = (await caches.match('./index.html')) || (await caches.match('./'));
           return cached || response;
         })
         .catch(async () => {
-          const cached = (await caches.match(request)) || (await caches.match('/index.html')) || (await caches.match('/'));
+          const cached = (await caches.match(request)) || (await caches.match('./index.html')) || (await caches.match('./'));
           return cached || Response.error();
         })
     );
     return;
   }
 
-  // Aynı kaynaklı uygulama varlıkları & yerel kütüphaneler: CacheFirst
-  if (url.origin === self.location.origin) {
+  // Aynı kaynaklı uygulama varlıkları & yerel kütüphaneler: CacheFirst (sw.js hariç)
+  if (url.origin === self.location.origin && !url.pathname.endsWith('/sw.js')) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;

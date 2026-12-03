@@ -12,14 +12,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="SmartScan">
     <title>SmartScan — PDF Scanner & Belge Stüdyosu</title>
-    <link rel="manifest" href="/manifest.json">
-    <link rel="icon" type="image/svg+xml" href="/public/icon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="/public/pwa-192x192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./public/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./public/pwa-192x192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./public/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <script src="/public/vendor/tailwind.js"></script>
+    <script src="./public/vendor/tailwind.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -44,13 +44,13 @@
             }
         };
     </script>
-    <script src="/public/vendor/lucide.min.js"></script>
-    <script src="/public/vendor/jspdf.umd.min.js"></script>
-    <script src="/public/vendor/pdf.min.js"></script>
-    <script src="/public/vendor/mammoth.browser.min.js"></script>
-    <script src="/public/vendor/jszip.min.js"></script>
-    <script src="/public/vendor/tesseract.min.js"></script>
-    <script src="/public/vendor/firebase-sdk.js"></script>
+    <script src="./public/vendor/lucide.min.js"></script>
+    <script src="./public/vendor/jspdf.umd.min.js"></script>
+    <script src="./public/vendor/pdf.min.js"></script>
+    <script src="./public/vendor/mammoth.browser.min.js"></script>
+    <script src="./public/vendor/jszip.min.js"></script>
+    <script src="./public/vendor/tesseract.min.js"></script>
+    <script src="./public/vendor/firebase-sdk.js"></script>
 
     <style>
         .studio-canvas-bg {
@@ -2441,12 +2441,12 @@
 
     <script>
         if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = '/public/vendor/pdf.worker.min.js';
+            pdfjsLib.GlobalWorkerOptions.workerSrc = './public/vendor/pdf.worker.min.js';
         }
         if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
             const origTesseractRecognize = window.Tesseract.recognize.bind(window.Tesseract);
             window.Tesseract.recognize = (image, langs, options = {}) =>
-                origTesseractRecognize(image, langs, { workerPath: '/public/vendor/tesseract-worker.min.js', ...options });
+                origTesseractRecognize(image, langs, { workerPath: './public/vendor/tesseract-worker.min.js', ...options });
         }
 
         // --- UYGULAMA DURUMU (STATE) ---
@@ -9293,8 +9293,8 @@
                 if (e.target.id === 'iosInstallGuideModal') closeIosGuide();
             });
 
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js').catch((err) => {
+            if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
                     console.warn('Service Worker kaydı başarısız:', err);
                 });
             }
@@ -10433,12 +10433,31 @@
             }
         }
 
+        async function loadFirebaseAppletConfig() {
+            try {
+                const res = await fetch('./firebase-applet-config.json');
+                if (res.ok) return await res.json();
+            } catch (_) {}
+            return await new Promise((resolve) => {
+                try {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('GET', './firebase-applet-config.json', true);
+                    xhr.onload = () => {
+                        try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); } catch (_) { resolve(null); }
+                    };
+                    xhr.onerror = () => resolve(null);
+                    xhr.send();
+                } catch (_) {
+                    resolve(null);
+                }
+            });
+        }
+
         async function initFirebaseCloudSystem() {
             if (!window.FirebaseSDK) return;
             try {
-                const res = await fetch('/firebase-applet-config.json');
-                if (!res.ok) return;
-                const firebaseConfig = await res.json();
+                const firebaseConfig = await loadFirebaseAppletConfig();
+                if (!firebaseConfig) return;
                 const { initializeApp, getApps, getApp, getAuth, onAuthStateChanged, getFirestore, initializeFirestore, doc, getDocFromServer } = window.FirebaseSDK;
 
                 fbApp = (getApps && getApps().some(a => a.name === '[DEFAULT]')) ? getApp() : initializeApp(firebaseConfig);
