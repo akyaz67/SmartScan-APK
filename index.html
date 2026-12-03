@@ -2223,7 +2223,7 @@
                 <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 shrink-0">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wide shrink-0">Yönetici</span>
-                        <span id="adminSignedInEmail" class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 truncate">emrahakyaz7@gmail.com</span>
+                        <span id="adminSignedInEmail" class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 truncate"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e2878f90838a83899b8398d5a2858f838b8ecc818d8f">[email&#160;protected]</a></span>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <span id="adminFeedbackCount" class="px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-[10px] font-bold">0</span>
@@ -2490,7 +2490,7 @@
     <!-- BİLDİRİM TOAST KUTUSU -->
     <div id="toastBox" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
 
-    <script>
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = './public/vendor/pdf.worker.min.js';
         }
@@ -11841,12 +11841,50 @@
                 document.getElementById('authSkipGuestBtn')?.addEventListener('click', handleSkipAuthOnboarding);
                 document.getElementById('authHeaderSkipBtn')?.addEventListener('click', handleSkipAuthOnboarding);
 
+                // --- Native (APK) Google Sign-In köprüsü ---
+                // Android WebView file:// altında Firebase popup/redirect çalışmaz ve Google
+                // gömülü WebView'de OAuth'u engeller. Bu yüzden APK içinde girişi Android'in
+                // yerel Google hesap seçicisiyle alır, dönen idToken'ı Firebase'e aktarırız.
+                function hasNativeGoogleBridge() {
+                    return typeof window.AndroidApp?.googleSignIn === 'function';
+                }
+                window.__ssGoogleSignInPending = null;
+                // Android tarafı giriş bitince bu fonksiyonu çağırır:
+                // onNativeGoogleSignInResult(idToken, errorMessage)
+                window.onNativeGoogleSignInResult = function (idToken, errorMessage) {
+                    const pending = window.__ssGoogleSignInPending;
+                    window.__ssGoogleSignInPending = null;
+                    if (!pending) return;
+                    if (errorMessage) { pending.reject(new Error(String(errorMessage))); return; }
+                    if (!idToken) { pending.reject(new Error('no-id-token')); return; }
+                    pending.resolve(String(idToken));
+                };
+                function requestNativeGoogleIdToken() {
+                    return new Promise((resolve, reject) => {
+                        window.__ssGoogleSignInPending = { resolve, reject };
+                        try {
+                            window.AndroidApp.googleSignIn();
+                        } catch (e) {
+                            window.__ssGoogleSignInPending = null;
+                            reject(e);
+                            return;
+                        }
+                        setTimeout(() => {
+                            if (window.__ssGoogleSignInPending) {
+                                window.__ssGoogleSignInPending = null;
+                                reject(new Error('native-google-timeout'));
+                            }
+                        }, 120000);
+                    });
+                }
+
                 document.getElementById('authWelcomeGoogleBtn')?.addEventListener('click', async () => {
-                    if (window.location.protocol === 'file:') {
-                        setAuthStatusMsg('Google ile giriş güvenlik nedeniyle APK içindeki yerel dosyada açılamaz. APK içinde E-posta/Şifre ile kayıt/giriş yapabilir veya misafir devam edebilirsiniz.');
+                    const nativeGoogle = hasNativeGoogleBridge();
+                    if (window.location.protocol === 'file:' && !nativeGoogle) {
+                        setAuthStatusMsg('Bu sürümde Google ile giriş kullanılamıyor. Lütfen E-posta/Şifre ile kayıt/giriş yapın veya misafir olarak devam edin.');
                         return;
                     }
-                    if (!fbAuth || !window.FirebaseSDK?.GoogleAuthProvider || !window.FirebaseSDK?.signInWithPopup) {
+                    if (!fbAuth || !window.FirebaseSDK?.GoogleAuthProvider) {
                         setAuthStatusMsg('Bulut kimlik doğrulama henüz hazır değil.');
                         return;
                     }
@@ -11854,36 +11892,86 @@
                     if (btn) btn.disabled = true;
                     setAuthStatusMsg('');
                     try {
-                        const provider = new window.FirebaseSDK.GoogleAuthProvider();
-                        provider.setCustomParameters({ prompt: 'select_account' });
-                        const shouldTryLink = authWelcomeSource === 'profile'
+                        const wantLink = authWelcomeSource === 'profile'
                             && !preferDirectGoogleSignIn
-                            && fbAuth.currentUser?.isAnonymous
-                            && typeof window.FirebaseSDK?.linkWithPopup === 'function';
-                        if (shouldTryLink) {
-                            const linkRes = await window.FirebaseSDK.linkWithPopup(fbAuth.currentUser, provider);
-                            const linkedUser = linkRes?.user || fbAuth.currentUser;
-                            if (linkedUser) {
-                                currentCloudUser = linkedUser;
-                                const gName = (linkedUser.displayName || '').trim().slice(0, 48);
-                                if (gName && (!currentCloudProfile?.displayName || currentCloudProfile.displayName === 'SmartScan Kullanıcısı')) {
-                                    await syncCloudProfileFields({ displayName: gName }).catch(() => {});
+                            && fbAuth.currentUser?.isAnonymous;
+
+                        if (nativeGoogle) {
+                            // 1) Android yerel Google hesap seçiciyi aç, idToken al
+                            setAuthStatusMsg('Google hesap seçici açılıyor...', true);
+                            const idToken = await requestNativeGoogleIdToken();
+                            setAuthStatusMsg('');
+                            // 2) idToken'ı Firebase kimlik bilgisine çevir
+                            const cred = window.FirebaseSDK.GoogleAuthProvider.credential(idToken);
+                            // 3) Anonim kullanıcıyı yükselt (link) veya doğrudan giriş yap
+                            const canLink = wantLink
+                                && typeof window.FirebaseSDK.linkWithCredential === 'function';
+                            if (canLink) {
+                                try {
+                                    const linkRes = await window.FirebaseSDK.linkWithCredential(fbAuth.currentUser, cred);
+                                    const linkedUser = linkRes?.user || fbAuth.currentUser;
+                                    if (linkedUser) {
+                                        currentCloudUser = linkedUser;
+                                        const gName = (linkedUser.displayName || '').trim().slice(0, 48);
+                                        if (gName && (!currentCloudProfile?.displayName || currentCloudProfile.displayName === 'SmartScan Kullanıcısı')) {
+                                            await syncCloudProfileFields({ displayName: gName }).catch(() => {});
+                                        }
+                                        syncProfileSectionUI();
+                                        syncLocalAndCloudDocuments(false).catch(() => {});
+                                    }
+                                } catch (linkErr) {
+                                    if (linkErr?.code === 'auth/credential-already-in-use') {
+                                        // Bu Google hesabı zaten var: doğrudan o hesaba giriş yap
+                                        await window.FirebaseSDK.signInWithCredential(fbAuth, cred);
+                                    } else {
+                                        throw linkErr;
+                                    }
                                 }
-                                syncProfileSectionUI();
-                                syncLocalAndCloudDocuments(false).catch(() => {});
+                            } else {
+                                await window.FirebaseSDK.signInWithCredential(fbAuth, cred);
                             }
                         } else {
-                            await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
+                            // Web / PWA: klasik popup akışı
+                            if (!window.FirebaseSDK?.signInWithPopup) {
+                                setAuthStatusMsg('Bulut kimlik doğrulama henüz hazır değil.');
+                                return;
+                            }
+                            const provider = new window.FirebaseSDK.GoogleAuthProvider();
+                            provider.setCustomParameters({ prompt: 'select_account' });
+                            const shouldTryLink = wantLink
+                                && typeof window.FirebaseSDK?.linkWithPopup === 'function';
+                            if (shouldTryLink) {
+                                const linkRes = await window.FirebaseSDK.linkWithPopup(fbAuth.currentUser, provider);
+                                const linkedUser = linkRes?.user || fbAuth.currentUser;
+                                if (linkedUser) {
+                                    currentCloudUser = linkedUser;
+                                    const gName = (linkedUser.displayName || '').trim().slice(0, 48);
+                                    if (gName && (!currentCloudProfile?.displayName || currentCloudProfile.displayName === 'SmartScan Kullanıcısı')) {
+                                        await syncCloudProfileFields({ displayName: gName }).catch(() => {});
+                                    }
+                                    syncProfileSectionUI();
+                                    syncLocalAndCloudDocuments(false).catch(() => {});
+                                }
+                            } else {
+                                await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
+                            }
                         }
                         preferDirectGoogleSignIn = false;
                         closeAuthWelcomeModal(true);
                         showToast('Google hesabınızla giriş yapıldı!');
                     } catch (err) {
                         const code = err?.code || '';
+                        const msg = String(err?.message || '');
                         if (code === 'auth/credential-already-in-use') {
                             preferDirectGoogleSignIn = true;
                             setAuthStatusMsg('Bu Google hesabı daha önce açılmış. Mevcut hesabınıza geçmek için tekrar "Google ile Devam Et"e dokunun.');
-                        } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                        } else if (msg === 'native-google-cancelled' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+                            // kullanıcı iptal etti: sessizce geç
+                        } else if (msg === 'native-google-timeout') {
+                            setAuthStatusMsg('Google girişi zaman aşımına uğradı. Lütfen tekrar deneyin.');
+                        } else if (msg.startsWith('native-google:')) {
+                            setAuthStatusMsg('Google ile giriş yapılamadı: ' + msg.replace('native-google:', '').trim());
+                        } else {
                             setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
                         }
                     } finally {
@@ -12225,5 +12313,6 @@
 
         initSmartScanApp();
     </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f0f03d0605bf45f1a3b17cf7d5e6861f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
