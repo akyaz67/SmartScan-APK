@@ -305,6 +305,97 @@
         }
       },
       "required": ["feedbackId", "authorUid", "authorName", "authorCode", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "UserDocument": {
+      "title": "UserDocument",
+      "description": "Cloud-synced scanned document metadata owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "localId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array"
+        },
+        "pageCount": {
+          "type": "integer"
+        },
+        "clientUpdatedAt": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["docId", "ownerUid", "localId", "title", "folder", "date", "isFavorite", "tags", "pageCount", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserDocumentPage": {
+      "title": "UserDocumentPage",
+      "description": "Individual compressed page payload belonging to a user's cloud-synced document.",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pageIndex": {
+          "type": "integer"
+        },
+        "imageData": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 900000
+        },
+        "ocrText": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["docId", "ownerUid", "pageIndex", "imageData", "ocrText", "createdAt"]
     }
   },
   "firestore": {
@@ -315,6 +406,14 @@
     "/users/{userId}/friends/{friendUid}": {
       "schema": { "$ref": "#/entities/FriendLink" },
       "description": "Friend relationships added by the user via friend code."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/UserDocument" },
+      "description": "Private cloud-backed documents belonging to the user."
+    },
+    "/users/{userId}/documents/{docId}/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/UserDocumentPage" },
+      "description": "Individual pages belonging to a user's cloud-backed document."
     },
     "/profileCodes/{code}": {
       "schema": { "$ref": "#/entities/ProfileCodeCard" },

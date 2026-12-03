@@ -23,3 +23,5 @@
 10. **Forged Timestamp / Terminal Status Skip**: Creating `/sharedDocuments/share1` with `status: "received"` or a backdated `createdAt`.
 11. **Oversized Page Poisoning**: Creating `/sharedDocuments/share1/pages/p0` with `imageData` larger than 900,000 characters or `shareId` mismatching parent.
 12. **Blanket List Scraping**: Listing `/sharedDocuments` without a filter constraining `senderUid == request.auth.uid` or `recipientUid == request.auth.uid`, or listing `/profileCodes` altogether.
+13. **Cross-User Cloud Backup Access**: Reading, writing, or listing `/users/victimUid/documents` as `attackerUid`, or creating a backup page without a matching parent `/users/{userId}/documents/{docId}`.
+14. **Locked Vault Cloud Exclusion & Verified Email Backup**: Documents in the `Kilitli` folder must remain strictly local (rejected by rules if pushed to `/users/{userId}/documents`), and cloud document backup requires `request.auth.token.email_verified == true`.

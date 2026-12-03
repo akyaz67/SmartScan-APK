@@ -110,5 +110,28 @@ export const DIRTY_DOZEN_CASES = [
     path: 'profileCodes',
     op: 'list',
     expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '13. Cross-User Cloud Document Backup Access',
+    actor: 'attacker',
+    path: 'users/victim/documents/doc1',
+    op: 'get',
+    expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '14. Orphan Cloud Document Page Without Parent Document',
+    actor: 'attacker',
+    path: 'users/attacker/documents/missingDoc/pages/p0',
+    op: 'set',
+    payload: { docId: 'missingDoc', ownerUid: 'attacker', pageIndex: 0, imageData: 'data:image/jpeg;base64,abc', ocrText: '' },
+    expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '15. Locked Vault Document Cloud Upload Attempt',
+    actor: 'verifiedUser',
+    path: 'users/verifiedUser/documents/d_vault1',
+    op: 'set',
+    payload: { docId: 'd_vault1', ownerUid: 'verifiedUser', localId: 'vault1', title: 'Secret', folder: 'Kilitli', date: '', isFavorite: false, tags: [], pageCount: 1, clientUpdatedAt: 1000 },
+    expected: 'PERMISSION_DENIED'
   }
 ];

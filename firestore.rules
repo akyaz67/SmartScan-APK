@@ -32,6 +32,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function isAdmin() {
       return isSignedIn() && (
         (request.auth.token.email == 'emrahakyaz7@gmail.com' && request.auth.token.email_verified == true) ||
@@ -77,6 +81,37 @@ service cloud.firestore {
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48
         && data.avatarInitial is string && data.avatarInitial.size() >= 1 && data.avatarInitial.size() <= 4
         && data.addedAt is timestamp;
+    }
+
+    function isValidUserDocument(data) {
+      return data.keys().hasAll(['docId', 'ownerUid', 'localId', 'title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['docId', 'ownerUid', 'localId', 'title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.docId)
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.localId is string && data.localId.size() >= 1 && data.localId.size() <= 48
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.folder is string && data.folder.size() >= 1 && data.folder.size() <= 48 && data.folder != 'Kilitli'
+        && data.date is string && data.date.size() <= 40
+        && data.isFavorite is bool
+        && data.tags is list && data.tags.size() <= 10
+        && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() >= 1 && data.tags[0].size() <= 24))
+        && data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 50
+        && data.clientUpdatedAt is int && data.clientUpdatedAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserDocumentPage(data) {
+      return data.keys().hasAll(['docId', 'ownerUid', 'pageIndex', 'imageData', 'ocrText', 'createdAt'])
+        && data.keys().hasOnly(['docId', 'ownerUid', 'pageIndex', 'imageData', 'ocrText', 'createdAt'])
+        && isValidId(data.docId)
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.pageIndex is int && data.pageIndex >= 0 && data.pageIndex < 50
+        && data.imageData is string && data.imageData.size() >= 20 && data.imageData.size() <= 900000
+        && data.ocrText is string && data.ocrText.size() <= 60000
+        && data.createdAt is timestamp;
     }
 
     function isValidSharedDocument(data) {
@@ -170,6 +205,66 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/profileCodes/$(incoming().friendCode)).data.ownerUid == friendUid;
         allow update: if false;
         allow delete: if isOwner(userId) && isValidId(userId) && isValidId(friendUid);
+      }
+
+      // --- Cloud-Backed Private Documents Subcollection (Verified Email Only, Vault Excluded) ---
+      match /documents/{docId} {
+        allow get: if isOwner(userId) && isEmailVerified() && isValidId(userId) && isValidId(docId);
+        allow list: if isOwner(userId) && isEmailVerified() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidUserDocument(incoming())
+          && incoming().docId == docId
+          && incoming().ownerUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidUserDocument(incoming())
+          && incoming().docId == existing().docId
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().localId == existing().localId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && existing().ownerUid == request.auth.uid;
+
+        match /pages/{pageId} {
+          allow get: if isOwner(userId)
+            && isEmailVerified()
+            && isValidId(userId)
+            && isValidId(docId)
+            && isValidId(pageId)
+            && exists(/databases/$(database)/documents/users/$(userId)/documents/$(docId))
+            && get(/databases/$(database)/documents/users/$(userId)/documents/$(docId)).data.ownerUid == request.auth.uid;
+          allow list: if isOwner(userId) && isEmailVerified() && resource.data.ownerUid == request.auth.uid;
+          allow create: if isOwner(userId)
+            && isEmailVerified()
+            && isValidId(userId)
+            && isValidId(docId)
+            && isValidId(pageId)
+            && isValidUserDocumentPage(incoming())
+            && incoming().docId == docId
+            && incoming().ownerUid == request.auth.uid
+            && incoming().createdAt == request.time
+            && existsAfter(/databases/$(database)/documents/users/$(userId)/documents/$(docId))
+            && getAfter(/databases/$(database)/documents/users/$(userId)/documents/$(docId)).data.ownerUid == request.auth.uid;
+          allow update: if false;
+          allow delete: if isOwner(userId)
+            && isEmailVerified()
+            && isValidId(userId)
+            && isValidId(docId)
+            && isValidId(pageId)
+            && existing().ownerUid == request.auth.uid;
+        }
       }
     }
 

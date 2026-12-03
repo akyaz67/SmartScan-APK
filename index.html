@@ -533,6 +533,40 @@
                                 <button id="profileSignOutBtn" type="button" class="hidden h-9 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition">Çıkış Yap</button>
                             </div>
                         </div>
+
+                        <div id="profileEmailVerifyBar" class="hidden pt-3 border-t border-slate-100 dark:border-white/[0.06]">
+                            <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300/70 dark:border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                                        <i data-lucide="mail-warning" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-amber-900 dark:text-amber-200">E-posta Doğrulaması Bekleniyor</div>
+                                        <p id="profileEmailVerifyDesc" class="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed mt-0.5">Bulut belge yedeklemesini etkinleştirmek için e-posta adresinize gönderilen doğrulama bağlantısına tıklayın.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button id="profileVerifyResendBtn" type="button" class="h-8 px-3 rounded-xl bg-white dark:bg-white/10 border border-amber-300/80 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100/80 dark:hover:bg-white/15 text-[11px] font-bold transition">Tekrar Gönder</button>
+                                    <button id="profileVerifyCheckBtn" type="button" class="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition">Doğruladım / Yenile</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="profileCloudSyncBar" class="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div id="profileCloudSyncIconBox" class="w-8 h-8 rounded-xl bg-emerald-500/10 text-scan-mint flex items-center justify-center shrink-0">
+                                    <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">Bulut Belge Yedekleme</div>
+                                    <div id="profileCloudSyncStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Otomatik yedekleme için Google veya E-posta hesabı bağlayın</div>
+                                </div>
+                            </div>
+                            <button id="profileCloudSyncNowBtn" type="button" class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] text-slate-800 dark:text-zinc-100 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Şimdi Eşitle</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Bulut Profil Kodu & Arkadaş Sistemi -->
@@ -664,6 +698,17 @@
                                 <option value="spa">İspanyolca</option>
                                 <option value="ara">Arapça</option>
                             </select>
+                        </div>
+
+                        <div class="px-5 py-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <i data-lucide="download-cloud" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Çevrimdışı OCR Dil Paketi</div>
+                                    <div id="profileOfflineOcrStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Seçili dil paketi çevrimdışı kullanım için indirilebilir</div>
+                                </div>
+                            </div>
+                            <button id="downloadOfflineOcrBtn" type="button" class="h-9 px-3 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 text-xs font-bold transition shrink-0 whitespace-nowrap">Paketi İndir</button>
                         </div>
 
                         <button id="profileVaultPinBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
@@ -1350,12 +1395,16 @@
 
     <!-- MODAL 1: KAMERA & TOPLU SERİ TARAMA -->
     <div id="cameraModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-between p-4">
-        <div class="w-full max-w-2xl flex items-center justify-between text-white">
-            <div class="flex items-center gap-3">
-                <span class="font-display font-bold text-sm">Belge Kamerası</span>
-                <label class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-xl cursor-pointer">
+        <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 text-white">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="font-display font-bold text-sm mr-1">Belge Kamerası</span>
+                <label class="flex items-center gap-1.5 text-xs bg-white/10 px-2.5 py-1.5 rounded-xl cursor-pointer">
                     <input type="checkbox" id="batchScanToggle" class="accent-emerald-400">
                     <span>Seri Çekim (<span id="batchCountBadge" class="font-mono tabular-nums">0</span>)</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-xs bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl cursor-pointer">
+                    <input type="checkbox" id="autoCaptureScanToggle" class="accent-emerald-400" checked>
+                    <span>Oto Yakala</span>
                 </label>
             </div>
             <button id="closeCameraBtn" type="button" class="h-9 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Tamamla</button>
@@ -1363,8 +1412,10 @@
 
         <div class="relative w-full max-w-2xl flex-1 my-3 rounded-2xl overflow-hidden bg-zinc-900 flex items-center justify-center">
             <video id="cameraVideo" autoplay playsinline class="w-full h-full object-contain"></video>
-            <div class="absolute inset-8 border border-white/40 rounded-xl pointer-events-none flex items-end justify-center pb-3">
-                <span class="text-[11px] bg-black/70 text-zinc-200 px-3 py-1 rounded-lg">Belgeyi kadraja hizalayın</span>
+            <canvas id="cameraEdgeOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <div id="cameraFlashOverlay" class="hidden absolute inset-0 bg-white/75 pointer-events-none"></div>
+            <div class="absolute inset-x-4 bottom-3 pointer-events-none flex items-center justify-center">
+                <span id="cameraStatusHint" class="text-[11px] bg-black/75 text-zinc-100 px-3 py-1 rounded-lg border border-white/10">Belgeyi kadraja hizalayın</span>
             </div>
         </div>
 
@@ -2498,6 +2549,7 @@
         let vaultSecurityAnswerHash = null;
         let vaultModalLockMethod = 'pin';
         let isVaultUnlocked = false;
+        let activeVaultCryptoKey = null;
         let vaultPinMode = 'unlock';
         let vaultUnlockCallback = null;
         let confirmCallback = null;
@@ -2509,6 +2561,9 @@
         const VAULT_LOCK_TYPE_KEY = 'smartscan_vault_lock_type_v1';
         const VAULT_SEC_QUESTION_KEY = 'smartscan_vault_sec_question_v1';
         const VAULT_SEC_ANSWER_HASH_KEY = 'smartscan_vault_sec_answer_hash_v1';
+        const VAULT_WRAPPED_KEY_PIN = 'smartscan_vault_wkey_pin_v1';
+        const VAULT_WRAPPED_KEY_PATTERN = 'smartscan_vault_wkey_pattern_v1';
+        const VAULT_WRAPPED_KEY_SEC = 'smartscan_vault_wkey_sec_v1';
         const THEME_STORAGE_KEY = 'smartscan_theme_v1';
         const CUSTOM_FOLDERS_KEY = 'smartscan_custom_folders_v1';
         const SAVED_SIGNATURES_KEY = 'smartscan_saved_signatures_v1';
@@ -2626,35 +2681,63 @@
                 });
             },
             async putDoc(record) {
+                let recordToStore = record;
+                if ((record?.folder || 'Genel') === 'Kilitli' && vaultPinHash && activeVaultCryptoKey && !record.isVaultEncrypted) {
+                    recordToStore = await encryptVaultDocRecordForStorage(record);
+                }
                 const db = await this.open();
-                if (!db) return false;
-                return new Promise((resolve) => {
-                    const tx = db.transaction('docs', 'readwrite');
-                    tx.objectStore('docs').put(record);
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
-                });
+                let ok = false;
+                if (db) {
+                    ok = await new Promise((resolve) => {
+                        const tx = db.transaction('docs', 'readwrite');
+                        tx.objectStore('docs').put(recordToStore);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                }
+                if ((record?.folder || 'Genel') === 'Kilitli') {
+                    if (typeof window.scheduleCloudDocDelete === 'function' && record?.id) {
+                        window.scheduleCloudDocDelete(record.id);
+                    }
+                } else if (typeof window.scheduleCloudDocUpload === 'function') {
+                    window.scheduleCloudDocUpload(record);
+                }
+                return ok;
             },
             async deleteDoc(docId) {
                 const db = await this.open();
-                if (!db) return false;
-                return new Promise((resolve) => {
-                    const tx = db.transaction('docs', 'readwrite');
-                    tx.objectStore('docs').delete(docId);
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
-                });
+                let ok = false;
+                if (db) {
+                    ok = await new Promise((resolve) => {
+                        const tx = db.transaction('docs', 'readwrite');
+                        tx.objectStore('docs').delete(docId);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                }
+                if (typeof window.scheduleCloudDocDelete === 'function') {
+                    window.scheduleCloudDocDelete(docId);
+                }
+                return ok;
             },
             async saveAllDocs(docs) {
+                const docsToStore = [];
+                for (const d of (docs || [])) {
+                    if ((d?.folder || 'Genel') === 'Kilitli' && vaultPinHash && activeVaultCryptoKey && !d.isVaultEncrypted) {
+                        docsToStore.push(await encryptVaultDocRecordForStorage(d));
+                    } else {
+                        docsToStore.push(d);
+                    }
+                }
                 const db = await this.open();
                 if (!db) {
-                    try { localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(docs)); return true; } catch (_) { return false; }
+                    try { localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(docsToStore)); return true; } catch (_) { return false; }
                 }
                 return new Promise((resolve) => {
                     const tx = db.transaction('docs', 'readwrite');
                     const store = tx.objectStore('docs');
                     store.clear();
-                    docs.forEach(d => store.put(d));
+                    docsToStore.forEach(d => store.put(d));
                     tx.oncomplete = () => resolve(true);
                     tx.onerror = () => resolve(false);
                 });
@@ -2808,10 +2891,22 @@
 
         async function saveCurrentDocumentToArchive(targetFolderOverride = null) {
             if (pages.length === 0) return false;
+            const folder = targetFolderOverride || currentDocFolder || (selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel');
+            if (folder === 'Kilitli' && vaultPinHash && !isVaultUnlocked) {
+                openVaultPinModal('unlock', async () => {
+                    const ok = await saveCurrentDocumentToArchive('Kilitli');
+                    if (ok) {
+                        renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
+                        renderCloudDocs();
+                        showToast('Belge şifrelenerek Kilitli Kasa klasörüne kaydedildi.');
+                    }
+                });
+                return false;
+            }
+
             renderProcessedCanvas(false);
 
             const title = (document.getElementById('docTitleInput').value.trim() || 'Yeni_Tarama_Belgesi');
-            const folder = targetFolderOverride || currentDocFolder || (selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel');
             const nowStr = new Date().toLocaleString('tr-TR', {
                 year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
             });
@@ -2858,11 +2953,23 @@
         }
 
         async function openArchivedDocument(docRecord) {
-            if (!docRecord || !docRecord.pages || docRecord.pages.length === 0) return;
+            if (!docRecord) return;
             if ((docRecord.folder || 'Genel') === 'Kilitli' && vaultPinHash && !isVaultUnlocked) {
-                openVaultPinModal('unlock', () => openArchivedDocument(docRecord));
+                openVaultPinModal('unlock', () => {
+                    const unlockedRecord = archiveDocsCache.find(d => d.id === docRecord.id) || docRecord;
+                    openArchivedDocument(unlockedRecord);
+                });
                 return;
             }
+            if (docRecord.isVaultEncrypted && (!Array.isArray(docRecord.pages) || docRecord.pages.length === 0)) {
+                const decrypted = await decryptVaultDocRecord(docRecord);
+                if (!decrypted || !Array.isArray(decrypted.pages) || decrypted.pages.length === 0) {
+                    showToast('Şifreli kasa belgesi açılamadı. Lütfen kasa kilidinizi doğrulayın.', 'error');
+                    return;
+                }
+                docRecord = decrypted;
+            }
+            if (!docRecord.pages || docRecord.pages.length === 0) return;
             pages = [];
             activePageIndex = -1;
             selectedItem = null;
@@ -2900,7 +3007,7 @@
                 const methodLabel = vaultPinCodeHash && vaultPatternHash
                     ? 'Desen + PIN'
                     : (vaultPatternHash ? 'Desen' : 'PIN');
-                pinStatus.textContent = vaultPinHash ? `${methodLabel} · ${isVaultUnlocked ? 'Açık' : 'Kilitli'}` : 'Kapalı';
+                pinStatus.textContent = vaultPinHash ? `${methodLabel} · AES-256 · ${isVaultUnlocked ? 'Açık' : 'Kilitli'}` : 'Kapalı';
                 pinStatus.className = vaultPinHash
                     ? 'text-xs font-semibold text-emerald-600 dark:text-emerald-400'
                     : 'text-xs font-semibold text-slate-400 dark:text-zinc-400';
@@ -2917,7 +3024,11 @@
             if (!docRecord) return;
             archiveDocsCache = archiveDocsCache.filter(d => d.id !== docRecord.id);
             await SmartScanDB.deleteDoc(docRecord.id);
-            trashDocsCache = [{ ...docRecord, deletedAt: Date.now() }, ...trashDocsCache.filter(t => t.id !== docRecord.id)].slice(0, 50);
+            let trashRecord = docRecord;
+            if ((docRecord.folder || 'Genel') === 'Kilitli' && vaultPinHash && activeVaultCryptoKey && !docRecord.isVaultEncrypted) {
+                trashRecord = await encryptVaultDocRecordForStorage(docRecord);
+            }
+            trashDocsCache = [{ ...trashRecord, deletedAt: Date.now() }, ...trashDocsCache.filter(t => t.id !== docRecord.id)].slice(0, 50);
             await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
             syncTrashAndVaultBadges();
         }
@@ -3082,7 +3193,12 @@
             syncTrashAndVaultBadges();
 
             const resumeBanner = document.getElementById('resumeLastDocBanner');
-            if (lastClosedDocSnapshot && lastClosedDocSnapshot.pages && lastClosedDocSnapshot.pages.length > 0 && !isHomeMultiSelectMode) {
+            const canShowResumeBanner = lastClosedDocSnapshot
+                && lastClosedDocSnapshot.pages
+                && lastClosedDocSnapshot.pages.length > 0
+                && !isHomeMultiSelectMode
+                && !((lastClosedDocSnapshot.folder || 'Genel') === 'Kilitli' && vaultPinHash && !isVaultUnlocked);
+            if (canShowResumeBanner) {
                 resumeBanner?.classList.remove('hidden');
                 document.getElementById('resumeLastDocTitle').textContent = `${lastClosedDocSnapshot.title} · ${lastClosedDocSnapshot.pages.length} Sayfa`;
             } else {
@@ -4862,6 +4978,83 @@
             });
         }
 
+        function detectQuadFromPixels(data, w, h) {
+            try {
+                const edges = new Uint8Array(w * h);
+                let edgeCount = 0;
+                for (let y = 2; y < h - 2; y++) {
+                    for (let x = 2; x < w - 2; x++) {
+                        const i = (y * w + x) * 4;
+                        const ir = (y * w + (x + 1)) * 4;
+                        const id = ((y + 1) * w + x) * 4;
+                        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                        const lumR = 0.299 * data[ir] + 0.587 * data[ir + 1] + 0.114 * data[ir + 2];
+                        const lumD = 0.299 * data[id] + 0.587 * data[id + 1] + 0.114 * data[id + 2];
+                        if (Math.abs(lum - lumR) + Math.abs(lum - lumD) > 46) {
+                            edges[y * w + x] = 1;
+                            edgeCount++;
+                        }
+                    }
+                }
+                if (edgeCount < 35 || edgeCount > w * h * 0.48) return null;
+
+                // 3x3 destekli kenar filtresi ile gürültüyü temizle ve 4 gerçek köşe bul
+                let minSum = Infinity, maxSum = -Infinity;
+                let minDiff = Infinity, maxDiff = -Infinity;
+                let tl = null, tr = null, br = null, bl = null;
+                let minX = w, minY = h, maxX = 0, maxY = 0, validCount = 0;
+
+                for (let y = 3; y < h - 3; y++) {
+                    for (let x = 3; x < w - 3; x++) {
+                        if (!edges[y * w + x]) continue;
+                        const nb =
+                            edges[(y - 1) * w + (x - 1)] + edges[(y - 1) * w + x] + edges[(y - 1) * w + (x + 1)] +
+                            edges[y * w + (x - 1)] + edges[y * w + (x + 1)] +
+                            edges[(y + 1) * w + (x - 1)] + edges[(y + 1) * w + x] + edges[(y + 1) * w + (x + 1)];
+                        if (nb < 2) continue;
+                        validCount++;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+
+                        const sum = x + y;
+                        const diff = x - y;
+                        if (sum < minSum) { minSum = sum; tl = { x, y }; }
+                        if (sum > maxSum) { maxSum = sum; br = { x, y }; }
+                        if (diff > maxDiff) { maxDiff = diff; tr = { x, y }; }
+                        if (diff < minDiff) { minDiff = diff; bl = { x, y }; }
+                    }
+                }
+
+                if (validCount < 28 || !tl || !tr || !br || !bl) return null;
+                const boxAreaRatio = ((maxX - minX) * (maxY - minY)) / (w * h);
+                if ((maxX - minX) < w * 0.32 || (maxY - minY) < h * 0.32 || boxAreaRatio < 0.16) return null;
+
+                const quad = [tl, tr, br, bl].map(pt => ({
+                    x: Math.max(0, Math.min(1, pt.x / w)),
+                    y: Math.max(0, Math.min(1, pt.y / h))
+                }));
+                let area = 0;
+                for (let i = 0; i < 4; i++) {
+                    const j = (i + 1) % 4;
+                    area += quad[i].x * quad[j].y - quad[j].x * quad[i].y;
+                }
+                area = Math.abs(area) / 2;
+                if (area < 0.15 || area > 0.94) {
+                    return [
+                        { x: Math.max(0, minX / w - 0.02), y: Math.max(0, minY / h - 0.02) },
+                        { x: Math.min(1, maxX / w + 0.02), y: Math.max(0, minY / h - 0.02) },
+                        { x: Math.min(1, maxX / w + 0.02), y: Math.min(1, maxY / h + 0.02) },
+                        { x: Math.max(0, minX / w - 0.02), y: Math.min(1, maxY / h + 0.02) }
+                    ];
+                }
+                return quad;
+            } catch (_) {
+                return null;
+            }
+        }
+
         function detectDocumentEdges(img) {
             try {
                 const sampleSize = 180;
@@ -4874,34 +5067,8 @@
                 const sCtx = c.getContext('2d');
                 sCtx.drawImage(img, 0, 0, w, h);
                 const data = sCtx.getImageData(0, 0, w, h).data;
-
-                let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
-                for (let y = 2; y < h - 2; y++) {
-                    for (let x = 2; x < w - 2; x++) {
-                        const i = (y * w + x) * 4;
-                        const ir = (y * w + (x + 1)) * 4;
-                        const id = ((y + 1) * w + x) * 4;
-                        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-                        const lumR = 0.299 * data[ir] + 0.587 * data[ir + 1] + 0.114 * data[ir + 2];
-                        const lumD = 0.299 * data[id] + 0.587 * data[id + 1] + 0.114 * data[id + 2];
-                        if (Math.abs(lum - lumR) + Math.abs(lum - lumD) > 48) {
-                            found = true;
-                            if (x < minX) minX = x;
-                            if (x > maxX) maxX = x;
-                            if (y < minY) minY = y;
-                            if (y > maxY) maxY = y;
-                        }
-                    }
-                }
-                if (found && (maxX - minX) > w * 0.35 && (maxY - minY) > h * 0.35) {
-                    const padX = 0.03;
-                    const padY = 0.03;
-                    const x1 = Math.max(0, minX / w - padX);
-                    const y1 = Math.max(0, minY / h - padY);
-                    const x2 = Math.min(1, maxX / w + padX);
-                    const y2 = Math.min(1, maxY / h + padY);
-                    return [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }];
-                }
+                const quad = detectQuadFromPixels(data, w, h);
+                if (quad) return quad;
             } catch (_) {}
             return [{ x: 0.05, y: 0.05 }, { x: 0.95, y: 0.05 }, { x: 0.95, y: 0.95 }, { x: 0.05, y: 0.95 }];
         }
@@ -6093,15 +6260,29 @@
 
         document.getElementById('editorDocFolderSelect')?.addEventListener('change', async (e) => {
             const newFolder = e.target.value || 'Genel';
-            currentDocFolder = newFolder;
-            if (currentDocId) {
-                const idx = archiveDocsCache.findIndex(d => d.id === currentDocId);
-                if (idx >= 0) {
-                    archiveDocsCache[idx] = { ...archiveDocsCache[idx], folder: newFolder, updatedAt: Date.now() };
-                    await SmartScanDB.putDoc(archiveDocsCache[idx]);
+            const applyFolderChange = async () => {
+                currentDocFolder = newFolder;
+                if (currentDocId) {
+                    const idx = archiveDocsCache.findIndex(d => d.id === currentDocId);
+                    if (idx >= 0) {
+                        archiveDocsCache[idx] = { ...archiveDocsCache[idx], folder: newFolder, updatedAt: Date.now() };
+                        await SmartScanDB.putDoc(archiveDocsCache[idx]);
+                    }
                 }
+                showToast(newFolder === 'Kilitli'
+                    ? 'Belge Kilitli Kasa klasörüne taşındı (yalnızca bu cihazda saklanır).'
+                    : `Belge klasörü "${newFolder}" olarak güncellendi.`);
+            };
+
+            if (newFolder === 'Kilitli' && vaultPinHash && !isVaultUnlocked) {
+                e.target.value = currentDocFolder || 'Genel';
+                openVaultPinModal('unlock', async () => {
+                    e.target.value = 'Kilitli';
+                    await applyFolderChange();
+                });
+                return;
             }
-            showToast(`Belge klasörü "${newFolder}" olarak güncellendi.`);
+            await applyFolderChange();
         });
 
         const signCanvas = document.getElementById('signatureCanvas');
@@ -6325,7 +6506,200 @@
             }
         });
 
-        // --- KAMERA & TOPLU SERİ TARAMA ---
+        // --- KAMERA & TOPLU SERİ TARAMA (CANLI KENAR ALGILAMA + OTO YAKALAMA) ---
+        let cameraEdgeRafId = null;
+        let lastEdgeSampleAt = 0;
+        let lastDetectedCameraQuad = null;
+        let steadyQuadFrames = 0;
+        let lastAutoCaptureAt = 0;
+        let isCapturingFrame = false;
+        const cameraProbeCanvas = document.createElement('canvas');
+        const cameraProbeCtx = cameraProbeCanvas.getContext('2d', { willReadFrequently: true });
+
+        function stopCameraEdgeDetectionLoop() {
+            if (cameraEdgeRafId !== null) {
+                cancelAnimationFrame(cameraEdgeRafId);
+                cameraEdgeRafId = null;
+            }
+            lastDetectedCameraQuad = null;
+            steadyQuadFrames = 0;
+            const overlay = document.getElementById('cameraEdgeOverlay');
+            if (overlay) {
+                const oCtx = overlay.getContext('2d');
+                oCtx?.clearRect(0, 0, overlay.width, overlay.height);
+            }
+        }
+
+        function drawCameraQuadOverlay(quad, steadyRatio = 0) {
+            const overlay = document.getElementById('cameraEdgeOverlay');
+            const videoEl = document.getElementById('cameraVideo');
+            const hintEl = document.getElementById('cameraStatusHint');
+            if (!overlay || !videoEl) return;
+
+            const cw = overlay.clientWidth || 1;
+            const ch = overlay.clientHeight || 1;
+            if (overlay.width !== cw || overlay.height !== ch) {
+                overlay.width = cw;
+                overlay.height = ch;
+            }
+            const oCtx = overlay.getContext('2d');
+            oCtx.clearRect(0, 0, cw, ch);
+
+            const vw = videoEl.videoWidth || cw;
+            const vh = videoEl.videoHeight || ch;
+            const scale = Math.min(cw / vw, ch / vh);
+            const drawW = vw * scale;
+            const drawH = vh * scale;
+            const offX = (cw - drawW) / 2;
+            const offY = (ch - drawH) / 2;
+
+            if (!quad) {
+                oCtx.strokeStyle = 'rgba(255,255,255,0.35)';
+                oCtx.lineWidth = 1.5;
+                oCtx.setLineDash([8, 6]);
+                oCtx.strokeRect(offX + drawW * 0.08, offY + drawH * 0.08, drawW * 0.84, drawH * 0.84);
+                oCtx.setLineDash([]);
+                if (hintEl) hintEl.textContent = 'Belgeyi kadraja hizalayın';
+                return;
+            }
+
+            const pts = quad.map(pt => ({
+                x: offX + pt.x * drawW,
+                y: offY + pt.y * drawH
+            }));
+
+            oCtx.beginPath();
+            oCtx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) oCtx.lineTo(pts[i].x, pts[i].y);
+            oCtx.closePath();
+            oCtx.fillStyle = steadyRatio >= 0.75 ? 'rgba(16, 163, 127, 0.22)' : 'rgba(16, 163, 127, 0.12)';
+            oCtx.fill();
+            oCtx.strokeStyle = '#10A37F';
+            oCtx.lineWidth = 3;
+            oCtx.stroke();
+
+            pts.forEach(pt => {
+                oCtx.beginPath();
+                oCtx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+                oCtx.fillStyle = '#FFFFFF';
+                oCtx.fill();
+                oCtx.lineWidth = 2.5;
+                oCtx.strokeStyle = '#10A37F';
+                oCtx.stroke();
+            });
+
+            if (hintEl) {
+                const autoOn = Boolean(document.getElementById('autoCaptureScanToggle')?.checked);
+                hintEl.textContent = autoOn
+                    ? (steadyRatio >= 0.75 ? 'Sabitleniyor — otomatik çekilecek...' : 'Belge algılandı — sabit tutun')
+                    : 'Belge algılandı ✓ Çekim için dokunun';
+            }
+        }
+
+        async function captureFrameFromCamera(detectedQuad = null) {
+            const videoEl = document.getElementById('cameraVideo');
+            if (!videoEl || !videoEl.videoWidth || isCapturingFrame) return;
+            isCapturingFrame = true;
+            try {
+                const flash = document.getElementById('cameraFlashOverlay');
+                if (flash) {
+                    flash.classList.remove('hidden');
+                    setTimeout(() => flash.classList.add('hidden'), 140);
+                }
+
+                const c = document.createElement('canvas');
+                c.width = videoEl.videoWidth;
+                c.height = videoEl.videoHeight;
+                c.getContext('2d').drawImage(videoEl, 0, 0);
+                const dataUrl = c.toDataURL('image/jpeg', 0.94);
+
+                if (pendingIdCardCaptureTarget === 'front' || pendingIdCardCaptureTarget === 'back') {
+                    const targetFace = pendingIdCardCaptureTarget;
+                    setIdCardFaceDataUrl(targetFace, dataUrl);
+                    closeDocumentCamera();
+                    showToast(targetFace === 'front' ? 'Kimlik ön yüzü tarandı.' : 'Kimlik arka yüzü tarandı.');
+                    return;
+                }
+
+                if (pages.length === 0) {
+                    currentDocId = Date.now() + Math.random();
+                    currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
+                    const nowTag = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+                    document.getElementById('docTitleInput').value = `Tarama_${nowTag}`;
+                }
+
+                const img = await loadImageFromSrc(dataUrl);
+                addImageAsPage(img, Boolean(detectedQuad));
+                if (detectedQuad && pages[pages.length - 1]) {
+                    pages[pages.length - 1].corners = detectedQuad.map(pt => ({ x: pt.x, y: pt.y }));
+                    pages[pages.length - 1].isCropped = false;
+                    renderProcessedCanvas(false);
+                }
+
+                batchCounter++;
+                document.getElementById('batchCountBadge').textContent = batchCounter;
+                showToast(`Sayfa ${pages.length} çekildi.`);
+
+                if (!document.getElementById('batchScanToggle').checked) {
+                    closeDocumentCamera();
+                }
+            } finally {
+                isCapturingFrame = false;
+            }
+        }
+
+        function startCameraEdgeDetectionLoop() {
+            stopCameraEdgeDetectionLoop();
+            const tick = (ts) => {
+                if (!cameraStream) return;
+                const videoEl = document.getElementById('cameraVideo');
+                if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && ts - lastEdgeSampleAt >= 180) {
+                    lastEdgeSampleAt = ts;
+                    const pw = 160;
+                    const ph = Math.max(90, Math.round((videoEl.videoHeight / videoEl.videoWidth) * pw));
+                    if (cameraProbeCanvas.width !== pw || cameraProbeCanvas.height !== ph) {
+                        cameraProbeCanvas.width = pw;
+                        cameraProbeCanvas.height = ph;
+                    }
+                    cameraProbeCtx.drawImage(videoEl, 0, 0, pw, ph);
+                    const frame = cameraProbeCtx.getImageData(0, 0, pw, ph).data;
+                    const quad = detectQuadFromPixels(frame, pw, ph);
+
+                    if (quad) {
+                        let maxDelta = 1;
+                        if (lastDetectedCameraQuad) {
+                            maxDelta = Math.max(...quad.map((pt, i) =>
+                                Math.hypot(pt.x - lastDetectedCameraQuad[i].x, pt.y - lastDetectedCameraQuad[i].y)
+                            ));
+                            quad.forEach((pt, i) => {
+                                pt.x = lastDetectedCameraQuad[i].x * 0.55 + pt.x * 0.45;
+                                pt.y = lastDetectedCameraQuad[i].y * 0.55 + pt.y * 0.45;
+                            });
+                        }
+                        steadyQuadFrames = maxDelta < 0.055 ? steadyQuadFrames + 1 : 1;
+                        lastDetectedCameraQuad = quad;
+                        const steadyRatio = Math.min(1, steadyQuadFrames / 4);
+                        drawCameraQuadOverlay(quad, steadyRatio);
+
+                        const autoEnabled = Boolean(document.getElementById('autoCaptureScanToggle')?.checked);
+                        if (autoEnabled && steadyQuadFrames >= 4 && ts - lastAutoCaptureAt > 2600 && !isCapturingFrame) {
+                            lastAutoCaptureAt = ts;
+                            steadyQuadFrames = 0;
+                            captureFrameFromCamera(quad);
+                        }
+                    } else {
+                        steadyQuadFrames = 0;
+                        lastDetectedCameraQuad = null;
+                        drawCameraQuadOverlay(null, 0);
+                    }
+                }
+                if (cameraStream) {
+                    cameraEdgeRafId = requestAnimationFrame(tick);
+                }
+            };
+            cameraEdgeRafId = requestAnimationFrame(tick);
+        }
+
         function openDocumentCamera() {
             return openDocumentCameraForTarget(null);
         }
@@ -6352,6 +6726,7 @@
                 });
                 videoEl.srcObject = cameraStream;
                 cameraModal.classList.remove('hidden');
+                startCameraEdgeDetectionLoop();
             } catch (err) {
                 console.warn('WebRTC kamera açılamadı, yerel kamera seçiciye geçiliyor:', err);
                 if (idFaceTarget === 'front') document.getElementById('idFrontCameraInput')?.click();
@@ -6363,6 +6738,7 @@
 
         function closeDocumentCamera() {
             pendingIdCardCaptureTarget = null;
+            stopCameraEdgeDetectionLoop();
             if (cameraStream) {
                 cameraStream.getTracks().forEach(t => t.stop());
                 cameraStream = null;
@@ -6378,40 +6754,7 @@
         document.getElementById('closeCameraBtn')?.addEventListener('click', closeDocumentCamera);
 
         document.getElementById('capturePhotoBtn').addEventListener('click', async () => {
-            const videoEl = document.getElementById('cameraVideo');
-            if (!videoEl.videoWidth) return;
-
-            const c = document.createElement('canvas');
-            c.width = videoEl.videoWidth;
-            c.height = videoEl.videoHeight;
-            c.getContext('2d').drawImage(videoEl, 0, 0);
-            const dataUrl = c.toDataURL('image/jpeg', 0.94);
-
-            if (pendingIdCardCaptureTarget === 'front' || pendingIdCardCaptureTarget === 'back') {
-                const targetFace = pendingIdCardCaptureTarget;
-                setIdCardFaceDataUrl(targetFace, dataUrl);
-                closeDocumentCamera();
-                showToast(targetFace === 'front' ? 'Kimlik ön yüzü tarandı.' : 'Kimlik arka yüzü tarandı.');
-                return;
-            }
-
-            if (pages.length === 0) {
-                currentDocId = Date.now() + Math.random();
-                currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
-                const nowTag = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
-                document.getElementById('docTitleInput').value = `Tarama_${nowTag}`;
-            }
-
-            const img = await loadImageFromSrc(dataUrl);
-            addImageAsPage(img, false);
-
-            batchCounter++;
-            document.getElementById('batchCountBadge').textContent = batchCounter;
-            showToast(`Sayfa ${pages.length} çekildi.`);
-
-            if (!document.getElementById('batchScanToggle').checked) {
-                closeDocumentCamera();
-            }
+            await captureFrameFromCamera(lastDetectedCameraQuad);
         });
 
         // --- ÇOK DİLLİ OCR METİN ÇIKARMA ---
@@ -6460,6 +6803,8 @@
                     combinedText.push(allPages ? `--- Sayfa ${idx + 1} ---\n${text}` : text);
                 }
 
+                markOcrLangCached(lang);
+                if (typeof syncOfflineOcrPackUI === 'function') syncOfflineOcrPackUI();
                 outArea.value = combinedText.join('\n\n');
                 statusEl.textContent = 'Metin çıkarma tamamlandı!';
                 showToast('Metin başarıyla okundu.');
@@ -7609,6 +7954,7 @@
             const mainOcrLang = document.getElementById('ocrLangSelect')?.value || 'tur';
             const profOcrLang = document.getElementById('profileOcrLangSelect');
             if (profOcrLang) profOcrLang.value = mainOcrLang;
+            if (typeof syncOfflineOcrPackUI === 'function') syncOfflineOcrPackUI();
             if (typeof syncProfileAccountBarUI === 'function') syncProfileAccountBarUI();
         }
 
@@ -7653,14 +7999,92 @@
             showToast('Profil bilgileri kaydedildi.');
         });
         document.getElementById('profileThemeBtn')?.addEventListener('click', () => toggleAppTheme());
+        const CACHED_OCR_LANGS_KEY = 'smartscan_cached_ocr_langs_v1';
+
+        function getCachedOcrLangList() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(CACHED_OCR_LANGS_KEY) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function markOcrLangCached(langStr) {
+            const parts = String(langStr || 'tur').split('+').map(s => s.trim()).filter(Boolean);
+            const set = new Set(getCachedOcrLangList());
+            parts.forEach(p => set.add(p));
+            try { localStorage.setItem(CACHED_OCR_LANGS_KEY, JSON.stringify([...set])); } catch (_) {}
+        }
+
+        function syncOfflineOcrPackUI() {
+            const lang = document.getElementById('profileOcrLangSelect')?.value || document.getElementById('ocrLangSelect')?.value || 'tur';
+            const statusEl = document.getElementById('profileOfflineOcrStatus');
+            const btn = document.getElementById('downloadOfflineOcrBtn');
+            if (!statusEl || !btn) return;
+            const cached = getCachedOcrLangList();
+            const parts = lang.split('+').map(s => s.trim()).filter(Boolean);
+            const allCached = parts.length > 0 && parts.every(p => cached.includes(p));
+            if (allCached) {
+                statusEl.textContent = `${lang.toUpperCase()} paketi çevrimdışı kullanım için hazır ✓`;
+                statusEl.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate';
+                btn.textContent = 'Hazır ✓';
+            } else {
+                statusEl.textContent = `${lang.toUpperCase()} paketi çevrimdışı kullanım için indirilebilir`;
+                statusEl.className = 'text-[11px] text-slate-500 dark:text-zinc-400 truncate';
+                btn.textContent = 'Paketi İndir';
+            }
+        }
+
         document.getElementById('profileOcrLangSelect')?.addEventListener('change', async (e) => {
             const mainSelect = document.getElementById('ocrLangSelect');
             if (mainSelect) mainSelect.value = e.target.value;
             try { localStorage.setItem('smartscan_default_ocr_lang_v1', e.target.value); } catch (_) {}
+            syncOfflineOcrPackUI();
             if (typeof syncCloudProfileFields === 'function' && currentCloudUser) {
                 try { await syncCloudProfileFields({ ocrLang: e.target.value }); } catch (_) {}
             }
             showToast('Varsayılan OCR dili güncellendi.');
+        });
+
+        document.getElementById('downloadOfflineOcrBtn')?.addEventListener('click', async () => {
+            if (!window.Tesseract) {
+                showToast('OCR motoru henüz hazır değil.', 'error');
+                return;
+            }
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                showToast('Dil paketini ilk kez indirmek için internet bağlantısı gerekir.', 'error');
+                return;
+            }
+            const lang = document.getElementById('profileOcrLangSelect')?.value || document.getElementById('ocrLangSelect')?.value || 'tur';
+            const btn = document.getElementById('downloadOfflineOcrBtn');
+            const statusEl = document.getElementById('profileOfflineOcrStatus');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'İndiriliyor...';
+            }
+            if (statusEl) statusEl.textContent = `${lang.toUpperCase()} dil paketi indiriliyor...`;
+            try {
+                const probe = document.createElement('canvas');
+                probe.width = 48;
+                probe.height = 24;
+                const pCtx = probe.getContext('2d');
+                pCtx.fillStyle = '#FFFFFF';
+                pCtx.fillRect(0, 0, 48, 24);
+                pCtx.fillStyle = '#000000';
+                pCtx.font = '14px sans-serif';
+                pCtx.fillText('OK', 6, 18);
+                await window.Tesseract.recognize(probe, lang);
+                markOcrLangCached(lang);
+                syncOfflineOcrPackUI();
+                showToast(`${lang.toUpperCase()} OCR dil paketi çevrimdışı kullanım için indirildi!`);
+            } catch (err) {
+                console.warn('OCR dil paketi indirilemedi:', err);
+                syncOfflineOcrPackUI();
+                showToast('OCR dil paketi indirilemedi, internet bağlantınızı kontrol edin.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         });
         document.getElementById('profileShareAppBtn')?.addEventListener('click', () => {
             document.getElementById('openShareAppModalBtn')?.click();
@@ -7712,8 +8136,12 @@
                     const id = Number(btn.dataset.restoreTrash);
                     const target = trashDocsCache.find(d => d.id === id);
                     if (!target) return;
-                    const { deletedAt, ...restoredDoc } = target;
-                    restoredDoc.updatedAt = Date.now();
+                    const { deletedAt, ...restoredRaw } = target;
+                    restoredRaw.updatedAt = Date.now();
+                    let restoredDoc = restoredRaw;
+                    if (restoredRaw.isVaultEncrypted && isVaultUnlocked && activeVaultCryptoKey) {
+                        restoredDoc = await decryptVaultDocRecord(restoredRaw);
+                    }
                     trashDocsCache = trashDocsCache.filter(d => d.id !== id);
                     await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
                     archiveDocsCache = [restoredDoc, ...archiveDocsCache.filter(d => d.id !== id)];
@@ -7790,6 +8218,245 @@
                 h = Math.imul(h, 16777619);
             }
             return `fnv_${(h >>> 0).toString(16)}`;
+        }
+
+        function uint8ToBase64(bytes) {
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUint8(b64) {
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        function hasWebCryptoAesGcm() {
+            return Boolean(window.crypto?.subtle && window.crypto?.getRandomValues && window.TextEncoder && window.TextDecoder);
+        }
+
+        async function generateVaultMasterKey() {
+            if (!hasWebCryptoAesGcm()) return null;
+            return await window.crypto.subtle.generateKey(
+                { name: 'AES-GCM', length: 256 },
+                true,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        async function deriveVaultWrappingKey(secretStr, saltBytes, usages) {
+            const keyMaterial = await window.crypto.subtle.importKey(
+                'raw',
+                new TextEncoder().encode(`smartscan-vault-kdf-v1:${secretStr}`),
+                'PBKDF2',
+                false,
+                ['deriveKey']
+            );
+            return await window.crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: saltBytes,
+                    iterations: 150000,
+                    hash: 'SHA-256'
+                },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                usages
+            );
+        }
+
+        async function wrapVaultMasterKeyWithSecret(masterKey, secretStr) {
+            if (!hasWebCryptoAesGcm() || !masterKey || !secretStr) return null;
+            const salt = window.crypto.getRandomValues(new Uint8Array(16));
+            const iv = window.crypto.getRandomValues(new Uint8Array(12));
+            const kek = await deriveVaultWrappingKey(secretStr, salt, ['wrapKey']);
+            const wrappedBuf = await window.crypto.subtle.wrapKey(
+                'raw',
+                masterKey,
+                kek,
+                { name: 'AES-GCM', iv }
+            );
+            return {
+                v: 1,
+                salt: uint8ToBase64(salt),
+                iv: uint8ToBase64(iv),
+                wk: uint8ToBase64(new Uint8Array(wrappedBuf))
+            };
+        }
+
+        async function unwrapVaultMasterKeyWithSecret(wrappedObj, secretStr) {
+            if (!hasWebCryptoAesGcm() || !wrappedObj?.salt || !wrappedObj?.iv || !wrappedObj?.wk || !secretStr) return null;
+            try {
+                const salt = base64ToUint8(wrappedObj.salt);
+                const iv = base64ToUint8(wrappedObj.iv);
+                const wk = base64ToUint8(wrappedObj.wk);
+                const kek = await deriveVaultWrappingKey(secretStr, salt, ['unwrapKey']);
+                return await window.crypto.subtle.unwrapKey(
+                    'raw',
+                    wk,
+                    kek,
+                    { name: 'AES-GCM', iv },
+                    { name: 'AES-GCM', length: 256 },
+                    true,
+                    ['encrypt', 'decrypt']
+                );
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function wrapAndPersistVaultKeyForFactor(kvKey, secretStr) {
+            if (!hasWebCryptoAesGcm() || !activeVaultCryptoKey || !secretStr) return;
+            const wrapped = await wrapVaultMasterKeyWithSecret(activeVaultCryptoKey, secretStr);
+            if (wrapped) {
+                await SmartScanDB.setKV(kvKey, wrapped);
+            }
+        }
+
+        async function encryptVaultDocRecordForStorage(record, keyOverride = activeVaultCryptoKey) {
+            if (!record || !hasWebCryptoAesGcm() || !keyOverride) return record;
+            if (record.isVaultEncrypted && record.vaultCipher) return record;
+            try {
+                const payloadObj = {
+                    pages: Array.isArray(record.pages) ? record.pages : [],
+                    thumbnail: record.thumbnail || ''
+                };
+                const iv = window.crypto.getRandomValues(new Uint8Array(12));
+                const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+                const cipherBuf = await window.crypto.subtle.encrypt(
+                    { name: 'AES-GCM', iv },
+                    keyOverride,
+                    encoded
+                );
+                const { pages: _p, thumbnail: _t, ...meta } = record;
+                return {
+                    ...meta,
+                    folder: 'Kilitli',
+                    pageCount: record.pageCount || payloadObj.pages.length || 1,
+                    thumbnail: '',
+                    pages: [],
+                    isVaultEncrypted: true,
+                    vaultCipher: {
+                        v: 1,
+                        iv: uint8ToBase64(iv),
+                        ct: uint8ToBase64(new Uint8Array(cipherBuf))
+                    }
+                };
+            } catch (err) {
+                console.warn('Kasa belgesi şifrelenemedi:', err);
+                return record;
+            }
+        }
+
+        async function decryptVaultDocRecord(record, keyOverride = activeVaultCryptoKey) {
+            if (!record || !record.isVaultEncrypted || !record.vaultCipher || !hasWebCryptoAesGcm() || !keyOverride) {
+                return record;
+            }
+            try {
+                const iv = base64ToUint8(record.vaultCipher.iv);
+                const ct = base64ToUint8(record.vaultCipher.ct);
+                const plainBuf = await window.crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv },
+                    keyOverride,
+                    ct
+                );
+                const decoded = JSON.parse(new TextDecoder().decode(plainBuf));
+                const { isVaultEncrypted: _e, vaultCipher: _c, ...meta } = record;
+                const pagesArr = Array.isArray(decoded?.pages) ? decoded.pages : [];
+                return {
+                    ...meta,
+                    pages: pagesArr,
+                    thumbnail: decoded?.thumbnail || pagesArr[0]?.dataUrl || '',
+                    pageCount: meta.pageCount || pagesArr.length || 1
+                };
+            } catch (err) {
+                console.warn('Kasa belgesi çözülemedi:', err);
+                return record;
+            }
+        }
+
+        async function encryptPlaintextVaultDocsForStorage() {
+            if (!vaultPinHash || !activeVaultCryptoKey || !hasWebCryptoAesGcm()) return;
+            for (const docItem of archiveDocsCache) {
+                if ((docItem.folder || 'Genel') === 'Kilitli' && !docItem.isVaultEncrypted) {
+                    await SmartScanDB.putDoc(docItem);
+                }
+            }
+            let trashChanged = false;
+            const nextTrash = [];
+            for (const t of trashDocsCache) {
+                if ((t.folder || 'Genel') === 'Kilitli' && !t.isVaultEncrypted) {
+                    nextTrash.push(await encryptVaultDocRecordForStorage(t));
+                    trashChanged = true;
+                } else {
+                    nextTrash.push(t);
+                }
+            }
+            if (trashChanged) {
+                trashDocsCache = nextTrash;
+                await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
+            }
+        }
+
+        async function hydrateUnlockedVaultDocsInMemory() {
+            if (!activeVaultCryptoKey || !hasWebCryptoAesGcm()) return;
+            await encryptPlaintextVaultDocsForStorage();
+            const hydrated = [];
+            for (const docItem of archiveDocsCache) {
+                if ((docItem.folder || 'Genel') === 'Kilitli' && docItem.isVaultEncrypted) {
+                    hydrated.push(await decryptVaultDocRecord(docItem));
+                } else {
+                    hydrated.push(docItem);
+                }
+            }
+            archiveDocsCache = hydrated;
+        }
+
+        async function decryptAllVaultDocsToPlaintextForLockRemoval() {
+            if (!activeVaultCryptoKey || !hasWebCryptoAesGcm()) return;
+            const nextDocs = [];
+            for (const docItem of archiveDocsCache) {
+                if (docItem.isVaultEncrypted) {
+                    const plain = await decryptVaultDocRecord(docItem);
+                    nextDocs.push(plain);
+                } else {
+                    nextDocs.push(docItem);
+                }
+            }
+            archiveDocsCache = nextDocs;
+
+            let trashChanged = false;
+            const nextTrash = [];
+            for (const t of trashDocsCache) {
+                if (t.isVaultEncrypted) {
+                    nextTrash.push(await decryptVaultDocRecord(t));
+                    trashChanged = true;
+                } else {
+                    nextTrash.push(t);
+                }
+            }
+            if (trashChanged) {
+                trashDocsCache = nextTrash;
+                await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
+            }
+        }
+
+        async function lockVaultSessionNow() {
+            isVaultUnlocked = false;
+            activeVaultCryptoKey = null;
+            if (lastClosedDocSnapshot && (lastClosedDocSnapshot.folder || 'Genel') === 'Kilitli') {
+                lastClosedDocSnapshot = null;
+            }
+            if (selectedHomeFolder === 'Kilitli') selectedHomeFolder = 'ALL';
+            archiveDocsCache = await SmartScanDB.getAllDocs();
         }
 
         function getIntermediatePatternDot(fromIdx, toIdx) {
@@ -7931,7 +8598,7 @@
             const rawAnswer = (document.getElementById('vaultSecAnswerInput')?.value || '').trim();
             if (!rawAnswer) {
                 if (vaultPinMode === 'manage' && vaultSecurityAnswerHash && vaultSecurityQuestion && question === vaultSecurityQuestion) {
-                    return { ok: true, question: vaultSecurityQuestion, answerHash: vaultSecurityAnswerHash };
+                    return { ok: true, question: vaultSecurityQuestion, answerHash: vaultSecurityAnswerHash, rawAnswer: '' };
                 }
                 return { ok: false, error: 'Lütfen güvenlik sorusu için en az 2 karakterlik bir cevap yazın.', focusId: 'vaultSecAnswerInput' };
             }
@@ -7942,7 +8609,7 @@
                 return { ok: false, error: 'Güvenlik cevabı en az 2 karakter olmalıdır.', focusId: 'vaultSecAnswerInput' };
             }
             const answerHash = await hashSecurityAnswer(rawAnswer);
-            return { ok: true, question, answerHash };
+            return { ok: true, question, answerHash, rawAnswer };
         }
 
         function syncVaultLockSummaryState() {
@@ -8156,6 +8823,7 @@
                 return;
             }
             const seqStr = seq.join('-');
+            const patternSecret = `pattern:${seqStr}`;
 
             if (vaultPinMode === 'setup' || vaultPinMode === 'manage') {
                 const secRes = await resolveSecuritySetupForSave();
@@ -8164,7 +8832,10 @@
                     if (secRes.focusId) document.getElementById(secRes.focusId)?.focus();
                     return;
                 }
-                const hashed = await hashVaultPin(`pattern:${seqStr}`);
+                const hashed = await hashVaultPin(patternSecret);
+                if (!activeVaultCryptoKey) {
+                    activeVaultCryptoKey = await generateVaultMasterKey();
+                }
                 vaultPatternHash = hashed;
                 vaultLockType = 'pattern';
                 syncVaultLockSummaryState();
@@ -8175,6 +8846,11 @@
                 await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern');
                 await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, secRes.question);
                 await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, secRes.answerHash);
+                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PATTERN, patternSecret);
+                if (secRes.rawAnswer) {
+                    await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_SEC, `secans:${normalizeSecurityAnswer(secRes.rawAnswer)}`);
+                }
+                await hydrateUnlockedVaultDocsInMemory();
                 const cb = vaultUnlockCallback;
                 vaultUnlockCallback = null;
                 document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -8182,21 +8858,32 @@
                 renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
                 renderCloudDocs();
                 showToast(vaultPinCodeHash
-                    ? 'Desen kilidi kaydedildi. Giriş ekranında Desen veya PIN seçebilirsiniz.'
-                    : 'Kilitli Kasa desen kilidi ve güvenlik sorusu kaydedildi.');
+                    ? 'Desen kilidi ve AES-256 şifreleme kaydedildi. Girişte Desen veya PIN seçebilirsiniz.'
+                    : 'Kilitli Kasa desen kilidi ve AES-256 şifreleme kaydedildi.');
                 if (typeof cb === 'function') await cb();
                 return;
             }
 
-            const hashed = await hashVaultPin(`pattern:${seqStr}`);
+            const hashed = await hashVaultPin(patternSecret);
             if (!vaultPatternHash || hashed !== vaultPatternHash) {
                 flashPatternError('Hatalı desen. Lütfen tekrar çizin.');
                 return;
             }
 
+            const wrappedPatObj = await SmartScanDB.getKV(VAULT_WRAPPED_KEY_PATTERN, null);
+            let unlockedKey = wrappedPatObj ? await unwrapVaultMasterKeyWithSecret(wrappedPatObj, patternSecret) : null;
+            if (!unlockedKey && !wrappedPatObj && hasWebCryptoAesGcm()) {
+                unlockedKey = await generateVaultMasterKey();
+                activeVaultCryptoKey = unlockedKey;
+                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PATTERN, patternSecret);
+            } else {
+                activeVaultCryptoKey = unlockedKey;
+            }
+
             vaultLockType = 'pattern';
             await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern');
             isVaultUnlocked = true;
+            await hydrateUnlockedVaultDocsInMemory();
             const cb = vaultUnlockCallback;
             vaultUnlockCallback = null;
             document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -8323,6 +9010,9 @@
                     return;
                 }
                 const hashed = await hashVaultPin(pin);
+                if (!activeVaultCryptoKey) {
+                    activeVaultCryptoKey = await generateVaultMasterKey();
+                }
                 vaultPinCodeHash = hashed;
                 vaultLockType = 'pin';
                 syncVaultLockSummaryState();
@@ -8333,6 +9023,11 @@
                 await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
                 await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, secRes.question);
                 await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, secRes.answerHash);
+                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PIN, pin);
+                if (secRes.rawAnswer) {
+                    await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_SEC, `secans:${normalizeSecurityAnswer(secRes.rawAnswer)}`);
+                }
+                await hydrateUnlockedVaultDocsInMemory();
                 const cb = vaultUnlockCallback;
                 vaultUnlockCallback = null;
                 document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -8340,8 +9035,8 @@
                 renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
                 renderCloudDocs();
                 showToast(vaultPatternHash
-                    ? 'PIN kilidi kaydedildi. Giriş ekranında Desen veya PIN seçebilirsiniz.'
-                    : 'Kilitli Kasa PIN koruması ve güvenlik sorusu kaydedildi.');
+                    ? 'PIN kilidi ve AES-256 şifreleme kaydedildi. Girişte Desen veya PIN seçebilirsiniz.'
+                    : 'Kilitli Kasa PIN koruması ve AES-256 şifreleme kaydedildi.');
                 if (typeof cb === 'function') await cb();
                 return;
             }
@@ -8352,9 +9047,20 @@
                 return;
             }
 
+            const wrappedPinObj = await SmartScanDB.getKV(VAULT_WRAPPED_KEY_PIN, null);
+            let unlockedPinKey = wrappedPinObj ? await unwrapVaultMasterKeyWithSecret(wrappedPinObj, pin) : null;
+            if (!unlockedPinKey && !wrappedPinObj && hasWebCryptoAesGcm()) {
+                unlockedPinKey = await generateVaultMasterKey();
+                activeVaultCryptoKey = unlockedPinKey;
+                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PIN, pin);
+            } else {
+                activeVaultCryptoKey = unlockedPinKey;
+            }
+
             vaultLockType = 'pin';
             await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
             isVaultUnlocked = true;
+            await hydrateUnlockedVaultDocsInMemory();
             const cb = vaultUnlockCallback;
             vaultUnlockCallback = null;
             document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -8385,12 +9091,20 @@
                 }
                 return;
             }
+            const secSecret = `secans:${normalizeSecurityAnswer(raw)}`;
+            const wrappedSecObj = await SmartScanDB.getKV(VAULT_WRAPPED_KEY_SEC, null);
+            let unlockedSecKey = wrappedSecObj ? await unwrapVaultMasterKeyWithSecret(wrappedSecObj, secSecret) : null;
+            if (!unlockedSecKey && !wrappedSecObj && hasWebCryptoAesGcm()) {
+                unlockedSecKey = await generateVaultMasterKey();
+            }
+            activeVaultCryptoKey = unlockedSecKey;
             isVaultUnlocked = true;
+            await hydrateUnlockedVaultDocsInMemory();
             vaultUnlockCallback = null;
             syncTrashAndVaultBadges();
             renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
             renderCloudDocs();
-            showToast('Güvenlik sorusu doğrulandı! Yeni kilidinizi belirleyebilirsiniz.');
+            showToast('Güvenlik sorusu doğrulandı! Kasa anahtarınız çözüldü; yeni kilidinizi belirleyebilirsiniz.');
             openVaultPinModal('manage', null, vaultLockType);
         }
 
@@ -8418,7 +9132,7 @@
             document.getElementById('vaultPinModal')?.classList.add('hidden');
             openConfirmModal({
                 title: 'Kilitli Kasayı Sıfırla',
-                message: 'Güvenlik gereği Kilitli Kasa klasöründeki belgeler silinecek ve kasa kilidi kaldırılacaktır. Diğer klasörlerdeki belgeleriniz korunur.',
+                message: 'Güvenlik gereği Kilitli Kasa klasöründeki belgeler ve şifreleme anahtarları silinecek, kasa kilidi kaldırılacaktır. Diğer klasörlerdeki belgeleriniz korunur.',
                 okLabel: 'Kasayı Sıfırla',
                 onConfirm: async () => {
                     const lockedDocs = archiveDocsCache.filter(d => (d.folder || 'Genel') === 'Kilitli');
@@ -8426,12 +9140,18 @@
                         await SmartScanDB.deleteDoc(doc.id);
                     }
                     archiveDocsCache = archiveDocsCache.filter(d => (d.folder || 'Genel') !== 'Kilitli');
+                    trashDocsCache = trashDocsCache.filter(d => (d.folder || 'Genel') !== 'Kilitli');
+                    await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
+                    if (lastClosedDocSnapshot && (lastClosedDocSnapshot.folder || 'Genel') === 'Kilitli') {
+                        lastClosedDocSnapshot = null;
+                    }
                     vaultPinCodeHash = null;
                     vaultPatternHash = null;
                     syncVaultLockSummaryState();
                     vaultSecurityQuestion = '';
                     vaultSecurityAnswerHash = null;
                     isVaultUnlocked = false;
+                    activeVaultCryptoKey = null;
                     vaultUnlockCallback = null;
                     if (selectedHomeFolder === 'Kilitli') selectedHomeFolder = 'ALL';
                     await SmartScanDB.setKV(VAULT_PIN_HASH_KEY, null);
@@ -8439,6 +9159,9 @@
                     await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
                     await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, '');
                     await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, null);
+                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PIN, null);
+                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PATTERN, null);
+                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_SEC, null);
                     syncTrashAndVaultBadges();
                     renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
                     renderCloudDocs();
@@ -8446,13 +9169,12 @@
                 }
             });
         });
-        document.getElementById('vaultLockQuickBtn')?.addEventListener('click', () => {
-            isVaultUnlocked = false;
-            if (selectedHomeFolder === 'Kilitli') selectedHomeFolder = 'ALL';
+        document.getElementById('vaultLockQuickBtn')?.addEventListener('click', async () => {
+            await lockVaultSessionNow();
             syncTrashAndVaultBadges();
             renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
             renderCloudDocs();
-            showToast('Kilitli Kasa kilitlendi.');
+            showToast('Kilitli Kasa AES-256 ile kilitlendi.');
         });
         document.getElementById('closeVaultPinModalBtn')?.addEventListener('click', () => {
             vaultUnlockCallback = null;
@@ -8474,6 +9196,7 @@
                 vaultPatternHash = null;
                 vaultLockType = 'pin';
                 await SmartScanDB.setKV(VAULT_PATTERN_HASH_KEY, null);
+                await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PATTERN, null);
                 await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
                 vaultModalLockMethod = 'pin';
                 showToast('Desen kilidi kaldırıldı; PIN koruması devam ediyor.');
@@ -8481,6 +9204,7 @@
                 vaultPinCodeHash = null;
                 vaultLockType = 'pattern';
                 await SmartScanDB.setKV(VAULT_PIN_HASH_KEY, null);
+                await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PIN, null);
                 await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern');
                 vaultModalLockMethod = 'pattern';
                 showToast('PIN kilidi kaldırıldı; Desen koruması devam ediyor.');
@@ -8493,24 +9217,30 @@
             document.getElementById('vaultPinModal')?.classList.add('hidden');
             openConfirmModal({
                 title: 'Kasa Kilidini Kaldır',
-                message: 'Kilitli Kasa koruması kapatılacak ve kasadaki belgeler doğrudan görüntülenebilecek.',
+                message: 'Kilitli Kasa koruması kapatılacak, belgelerin şifresi çözülecek ve kasadaki belgeler doğrudan görüntülenebilecek.',
                 okLabel: 'Kaldır',
                 onConfirm: async () => {
+                    await decryptAllVaultDocsToPlaintextForLockRemoval();
                     vaultPinCodeHash = null;
                     vaultPatternHash = null;
                     syncVaultLockSummaryState();
                     vaultSecurityQuestion = '';
                     vaultSecurityAnswerHash = null;
                     isVaultUnlocked = false;
+                    activeVaultCryptoKey = null;
                     await SmartScanDB.setKV(VAULT_PIN_HASH_KEY, null);
                     await SmartScanDB.setKV(VAULT_PATTERN_HASH_KEY, null);
                     await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
                     await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, '');
                     await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, null);
+                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PIN, null);
+                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PATTERN, null);
+                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_SEC, null);
+                    await SmartScanDB.saveAllDocs(archiveDocsCache);
                     syncTrashAndVaultBadges();
                     renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
                     renderCloudDocs();
-                    showToast('Kasa kilidi kaldırıldı.');
+                    showToast('Kasa kilidi kaldırıldı ve belgeler çözüldü.');
                 }
             });
         });
@@ -9239,7 +9969,12 @@
                 showToast(isOnline ? 'İnternet bağlantısı geri geldi.' : 'Çevrimdışı moda geçildi. Yerel araçlar çalışmaya devam ediyor.');
             }
         }
-        window.addEventListener('online', () => syncOfflineStatusIndicator(true));
+        window.addEventListener('online', () => {
+            syncOfflineStatusIndicator(true);
+            if (typeof window.syncLocalAndCloudDocuments === 'function' && currentCloudUser && !currentCloudUser.isAnonymous) {
+                window.syncLocalAndCloudDocuments(false).catch(() => {});
+            }
+        });
         window.addEventListener('offline', () => syncOfflineStatusIndicator(true));
 
         function initPwaInstallAndServiceWorker() {
@@ -10186,7 +10921,8 @@
                 const openTitle = (document.getElementById('docTitleInput')?.value || '').trim() || 'Açık Belge';
                 docOptions.push(`<option value="__OPEN__">Açık Belge: ${escapeHtmlReaderText(openTitle)} (${pages.length} sayfa)</option>`);
             }
-            const savedDocs = typeof getArchiveDocs === 'function' ? getArchiveDocs() : [];
+            const savedDocs = (typeof getVisibleArchiveDocsForHome === 'function' ? getVisibleArchiveDocsForHome() : getArchiveDocs())
+                .filter(d => !d.isVaultEncrypted && Array.isArray(d.pages) && d.pages.length > 0);
             savedDocs.forEach(d => {
                 docOptions.push(`<option value="ARCHIVE:${d.id}">${escapeHtmlReaderText(d.title || 'Belge')} (${d.pageCount || d.pages?.length || 1} sayfa)</option>`);
             });
@@ -10230,8 +10966,8 @@
             } else if (sourceKey.startsWith('ARCHIVE:')) {
                 const docId = Number(sourceKey.replace('ARCHIVE:', ''));
                 const found = getArchiveDocs().find(d => d.id === docId);
-                if (!found || !Array.isArray(found.pages) || found.pages.length === 0) {
-                    showToast('Seçilen belge bulunamadı.', 'error');
+                if (!found || found.isVaultEncrypted || !Array.isArray(found.pages) || found.pages.length === 0) {
+                    showToast('Seçilen belge kilitli veya bulunamadı.', 'error');
                     return;
                 }
                 rawTitle = found.title || 'SmartScan_Belge';
@@ -10458,9 +11194,24 @@
             try {
                 const firebaseConfig = await loadFirebaseAppletConfig();
                 if (!firebaseConfig) return;
-                const { initializeApp, getApps, getApp, getAuth, onAuthStateChanged, getFirestore, initializeFirestore, doc, getDocFromServer } = window.FirebaseSDK;
+                const {
+                    initializeApp, getApps, getApp, getAuth, onAuthStateChanged,
+                    getFirestore, initializeFirestore, doc, getDocFromServer,
+                    initializeAppCheck, ReCaptchaV3Provider
+                } = window.FirebaseSDK;
 
                 fbApp = (getApps && getApps().some(a => a.name === '[DEFAULT]')) ? getApp() : initializeApp(firebaseConfig);
+                const recaptchaSiteKey = String(firebaseConfig.recaptchaSiteKey || '').trim();
+                if (recaptchaSiteKey && typeof initializeAppCheck === 'function' && typeof ReCaptchaV3Provider === 'function' && window.location.protocol !== 'file:') {
+                    try {
+                        initializeAppCheck(fbApp, {
+                            provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+                            isTokenAutoRefreshEnabled: true
+                        });
+                    } catch (acErr) {
+                        console.warn('App Check başlatılamadı:', acErr);
+                    }
+                }
                 try {
                     fbDb = initializeFirestore
                         ? initializeFirestore(fbApp, { experimentalForceLongPolling: true }, firebaseConfig.firestoreDatabaseId)
@@ -10596,22 +11347,43 @@
                     }
                 }
 
+                function isVaultProtectedDoc(record) {
+                    return (record?.folder || 'Genel') === 'Kilitli';
+                }
+
+                function isCloudBackupAuthorized() {
+                    return Boolean(fbDb && currentCloudUser && !currentCloudUser.isAnonymous && currentCloudUser.emailVerified);
+                }
+
                 function syncProfileAccountBarUI() {
                     const titleEl = document.getElementById('profileAccountStatusTitle');
                     const subEl = document.getElementById('profileAccountStatusSub');
                     const iconBox = document.getElementById('profileAccountBadgeIcon');
                     const openBtn = document.getElementById('profileOpenAuthBtn');
                     const signOutBtn = document.getElementById('profileSignOutBtn');
+                    const verifyBar = document.getElementById('profileEmailVerifyBar');
+                    const verifyDesc = document.getElementById('profileEmailVerifyDesc');
                     if (!titleEl || !subEl) return;
 
                     const isSignedInAccount = Boolean(currentCloudUser && !currentCloudUser.isAnonymous);
                     if (isSignedInAccount) {
                         const isGoogle = (currentCloudUser.providerData || []).some(p => p.providerId === 'google.com');
-                        titleEl.textContent = isGoogle ? 'Google Hesabı Bağlı' : 'E-posta Hesabı Bağlı';
+                        const isVerified = Boolean(currentCloudUser.emailVerified);
+                        titleEl.textContent = isGoogle
+                            ? 'Google Hesabı Bağlı'
+                            : (isVerified ? 'Doğrulanmış E-posta Hesabı' : 'E-posta Hesabı (Doğrulama Bekleniyor)');
                         subEl.textContent = currentCloudUser.email || currentCloudProfile?.displayName || 'Aktif hesap';
                         if (iconBox) {
-                            iconBox.className = 'w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0';
-                            iconBox.innerHTML = `<i data-lucide="${isGoogle ? 'shield-check' : 'mail-check'}" class="w-4 h-4"></i>`;
+                            iconBox.className = isVerified
+                                ? 'w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0'
+                                : 'w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0';
+                            iconBox.innerHTML = `<i data-lucide="${isGoogle ? 'shield-check' : (isVerified ? 'mail-check' : 'mail-warning')}" class="w-4 h-4"></i>`;
+                        }
+                        if (verifyBar) {
+                            verifyBar.classList.toggle('hidden', isVerified);
+                            if (verifyDesc && currentCloudUser.email) {
+                                verifyDesc.textContent = `Bulut belge yedeklemesini başlatmak için ${currentCloudUser.email} adresine gönderilen doğrulama bağlantısına tıklayın.`;
+                            }
                         }
                         openBtn?.classList.add('hidden');
                         signOutBtn?.classList.remove('hidden');
@@ -10622,14 +11394,373 @@
                             iconBox.className = 'w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0';
                             iconBox.innerHTML = '<i data-lucide="user" class="w-4 h-4"></i>';
                         }
+                        verifyBar?.classList.add('hidden');
                         openBtn?.classList.remove('hidden');
                         signOutBtn?.classList.add('hidden');
+                    }
+                    syncProfileCloudSyncBarUI();
+                }
+
+                let isApplyingCloudSync = false;
+                let isCloudDocSyncRunning = false;
+                let lastCloudSyncTimeLabel = '';
+                const pendingCloudUploadTimers = new Map();
+
+                function getCloudSafeDocId(localId) {
+                    const cleaned = String(localId ?? '').replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 118);
+                    return `d_${cleaned || Date.now()}`;
+                }
+
+                function parseLocalIdFromCloudDoc(cloudDoc) {
+                    const raw = String(cloudDoc?.localId || '');
+                    if (/^\d+(\.\d+)?$/.test(raw)) return Number(raw);
+                    return raw || (Date.now() + Math.random());
+                }
+
+                function syncProfileCloudSyncBarUI(customMsg = '') {
+                    const statusEl = document.getElementById('profileCloudSyncStatus');
+                    const btn = document.getElementById('profileCloudSyncNowBtn');
+                    if (!statusEl) return;
+                    const isRealAccount = Boolean(currentCloudUser && !currentCloudUser.isAnonymous);
+                    if (!isRealAccount) {
+                        statusEl.textContent = 'Otomatik yedekleme için Google veya E-posta hesabı bağlayın';
+                        if (btn) btn.disabled = false;
+                        return;
+                    }
+                    if (!currentCloudUser.emailVerified) {
+                        statusEl.textContent = 'Bulut yedekleme için önce e-posta doğrulaması gerekir';
+                        if (btn) btn.disabled = false;
+                        return;
+                    }
+                    if (customMsg) {
+                        statusEl.textContent = customMsg;
+                        return;
+                    }
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        statusEl.textContent = 'Çevrimdışı — internet gelince otomatik eşitlenecek';
+                        return;
+                    }
+                    if (isCloudDocSyncRunning) {
+                        statusEl.textContent = 'Belgeler bulutla eşitleniyor...';
+                        return;
+                    }
+                    const syncableCount = archiveDocsCache.filter(d => !isVaultProtectedDoc(d)).length;
+                    const vaultCount = archiveDocsCache.length - syncableCount;
+                    const vaultNote = vaultCount > 0 ? ` · ${vaultCount} kasa belgesi yalnızca cihazda` : '';
+                    statusEl.textContent = lastCloudSyncTimeLabel
+                        ? `${syncableCount} belge bulutla eşit (${lastCloudSyncTimeLabel})${vaultNote}`
+                        : `${syncableCount} belge bulut yedeklemeye hazır${vaultNote}`;
+                }
+
+                async function uploadLocalDocToCloud(record) {
+                    if (!isCloudBackupAuthorized() || !record) return;
+                    if (isVaultProtectedDoc(record)) return;
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+                    if (!Array.isArray(record.pages) || record.pages.length === 0) return;
+
+                    const { doc, getDoc, collection, query, where, getDocs, writeBatch, serverTimestamp } = window.FirebaseSDK;
+                    const uid = currentCloudUser.uid;
+                    const docId = getCloudSafeDocId(record.id);
+                    const pagesToSync = record.pages.slice(0, 50);
+                    const compressedPages = [];
+                    for (let i = 0; i < pagesToSync.length; i++) {
+                        const dataUrl = await compressDataUrlForFirestoreShare(pagesToSync[i]?.dataUrl || '');
+                        if (!dataUrl || dataUrl.length < 20) continue;
+                        compressedPages.push({
+                            pageIndex: i,
+                            imageData: dataUrl.slice(0, 900000),
+                            ocrText: String(pagesToSync[i]?.ocrText || '').slice(0, 60000)
+                        });
+                    }
+                    if (compressedPages.length === 0) return;
+
+                    const cleanTags = (Array.isArray(record.tags) ? record.tags : [])
+                        .map(t => String(t || '').trim().slice(0, 24))
+                        .filter(Boolean)
+                        .slice(0, 10);
+                    const cleanTitle = String(record.title || 'Belge').trim().slice(0, 120) || 'Belge';
+                    const cleanFolder = String(record.folder || 'Genel').trim().slice(0, 48) || 'Genel';
+                    if (cleanFolder === 'Kilitli') return;
+                    const cleanDate = String(record.date || '').slice(0, 40);
+                    const clientUpdatedAt = Math.max(0, Math.round(Number(record.updatedAt || Date.now())));
+
+                    const docRef = doc(fbDb, 'users', uid, 'documents', docId);
+                    let existingSnap = null;
+                    try {
+                        existingSnap = await getDoc(docRef);
+                    } catch (error) {
+                        handleFirestoreError(error, OperationType.GET, `users/${uid}/documents/${docId}`);
+                        return;
+                    }
+
+                    const batch = writeBatch(fbDb);
+                    if (existingSnap && existingSnap.exists()) {
+                        let oldPageSnap = null;
+                        try {
+                            oldPageSnap = await getDocs(query(
+                                collection(fbDb, 'users', uid, 'documents', docId, 'pages'),
+                                where('ownerUid', '==', uid)
+                            ));
+                        } catch (_) {}
+                        if (oldPageSnap) {
+                            oldPageSnap.docs.forEach(d => batch.delete(d.ref));
+                        }
+                        batch.update(docRef, {
+                            title: cleanTitle,
+                            folder: cleanFolder,
+                            date: cleanDate,
+                            isFavorite: Boolean(record.isFavorite),
+                            tags: cleanTags,
+                            pageCount: compressedPages.length,
+                            clientUpdatedAt,
+                            updatedAt: serverTimestamp()
+                        });
+                    } else {
+                        batch.set(docRef, {
+                            docId,
+                            ownerUid: uid,
+                            localId: String(record.id).slice(0, 48),
+                            title: cleanTitle,
+                            folder: cleanFolder,
+                            date: cleanDate,
+                            isFavorite: Boolean(record.isFavorite),
+                            tags: cleanTags,
+                            pageCount: compressedPages.length,
+                            clientUpdatedAt,
+                            createdAt: serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        });
+                    }
+
+                    compressedPages.forEach((pg, idx) => {
+                        const pageRef = doc(fbDb, 'users', uid, 'documents', docId, 'pages', `p_${idx}`);
+                        batch.set(pageRef, {
+                            docId,
+                            ownerUid: uid,
+                            pageIndex: idx,
+                            imageData: pg.imageData,
+                            ocrText: pg.ocrText,
+                            createdAt: serverTimestamp()
+                        });
+                    });
+
+                    try {
+                        await batch.commit();
+                    } catch (error) {
+                        console.warn('Bulut belge yedekleme hatası:', error);
+                    }
+                }
+
+                async function deleteCloudDocumentBackup(localDocId) {
+                    if (!isCloudBackupAuthorized() || !localDocId) return;
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+                    const { doc, collection, query, where, getDocs, writeBatch } = window.FirebaseSDK;
+                    const uid = currentCloudUser.uid;
+                    const docId = getCloudSafeDocId(localDocId);
+                    try {
+                        const pageSnap = await getDocs(query(
+                            collection(fbDb, 'users', uid, 'documents', docId, 'pages'),
+                            where('ownerUid', '==', uid)
+                        ));
+                        const batch = writeBatch(fbDb);
+                        pageSnap.docs.forEach(d => batch.delete(d.ref));
+                        batch.delete(doc(fbDb, 'users', uid, 'documents', docId));
+                        await batch.commit();
+                    } catch (error) {
+                        console.warn('Bulut belge silme hatası:', error);
+                    }
+                }
+
+                function scheduleCloudDocUpload(record) {
+                    if (isApplyingCloudSync || !record || !record.id) return;
+                    if (isVaultProtectedDoc(record)) {
+                        scheduleCloudDocDelete(record.id);
+                        return;
+                    }
+                    if (!isCloudBackupAuthorized()) return;
+                    const key = String(record.id);
+                    if (pendingCloudUploadTimers.has(key)) {
+                        clearTimeout(pendingCloudUploadTimers.get(key));
+                    }
+                    const timer = setTimeout(() => {
+                        pendingCloudUploadTimers.delete(key);
+                        uploadLocalDocToCloud(record).then(() => {
+                            lastCloudSyncTimeLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                            syncProfileCloudSyncBarUI();
+                        }).catch(() => {});
+                    }, 900);
+                    pendingCloudUploadTimers.set(key, timer);
+                }
+
+                function scheduleCloudDocDelete(localDocId) {
+                    if (isApplyingCloudSync || !localDocId) return;
+                    const key = String(localDocId);
+                    if (pendingCloudUploadTimers.has(key)) {
+                        clearTimeout(pendingCloudUploadTimers.get(key));
+                        pendingCloudUploadTimers.delete(key);
+                    }
+                    deleteCloudDocumentBackup(localDocId).catch(() => {});
+                }
+
+                async function syncLocalAndCloudDocuments(manual = false) {
+                    if (!fbDb || !currentCloudUser || currentCloudUser.isAnonymous) {
+                        if (manual) openAuthWelcomeModal('register', 'profile');
+                        return;
+                    }
+                    if (!currentCloudUser.emailVerified) {
+                        if (manual && typeof window.FirebaseSDK?.reload === 'function') {
+                            try {
+                                await window.FirebaseSDK.reload(currentCloudUser);
+                                currentCloudUser = fbAuth?.currentUser || currentCloudUser;
+                                syncProfileAccountBarUI();
+                            } catch (_) {}
+                        }
+                        if (!currentCloudUser.emailVerified) {
+                            if (manual) showToast('Bulut yedekleme için önce e-posta adresinizi doğrulayın.', 'error');
+                            syncProfileCloudSyncBarUI();
+                            return;
+                        }
+                    }
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        if (manual) showToast('Eşitleme için internet bağlantısı gerekir.', 'error');
+                        syncProfileCloudSyncBarUI();
+                        return;
+                    }
+                    if (isCloudDocSyncRunning) return;
+                    isCloudDocSyncRunning = true;
+                    const btn = document.getElementById('profileCloudSyncNowBtn');
+                    if (btn) btn.disabled = true;
+                    syncProfileCloudSyncBarUI('Belgeler bulutla eşitleniyor...');
+
+                    try {
+                        const { collection, query, where, limit, getDocs } = window.FirebaseSDK;
+                        const uid = currentCloudUser.uid;
+                        const docsSnap = await getDocs(query(
+                            collection(fbDb, 'users', uid, 'documents'),
+                            where('ownerUid', '==', uid),
+                            limit(100)
+                        ));
+
+                        const cloudMap = new Map();
+                        docsSnap.docs.forEach(d => {
+                            const data = d.data();
+                            if ((data.folder || 'Genel') !== 'Kilitli') {
+                                cloudMap.set(data.docId || d.id, data);
+                            }
+                        });
+
+                        const localMap = new Map();
+                        archiveDocsCache.forEach(docItem => {
+                            localMap.set(getCloudSafeDocId(docItem.id), docItem);
+                        });
+
+                        const trashedMap = new Map();
+                        trashDocsCache.forEach(t => {
+                            trashedMap.set(getCloudSafeDocId(t.id), t);
+                        });
+
+                        let downloadedCount = 0;
+                        let uploadedCount = 0;
+
+                        // 1. Buluttan eksik veya daha güncel belgeleri indir
+                        for (const [cloudDocId, cDoc] of cloudMap.entries()) {
+                            if ((cDoc.folder || 'Genel') === 'Kilitli') continue;
+                            const trashed = trashedMap.get(cloudDocId);
+                            if (trashed && (trashed.deletedAt || 0) >= (cDoc.clientUpdatedAt || 0)) {
+                                continue;
+                            }
+                            const localDoc = localMap.get(cloudDocId);
+                            if (localDoc && isVaultProtectedDoc(localDoc)) {
+                                continue;
+                            }
+                            const cloudUpdated = Number(cDoc.clientUpdatedAt || 0);
+                            const localUpdated = Number(localDoc?.updatedAt || 0);
+                            if (!localDoc || cloudUpdated > localUpdated + 1500) {
+                                const pageSnap = await getDocs(query(
+                                    collection(fbDb, 'users', uid, 'documents', cloudDocId, 'pages'),
+                                    where('ownerUid', '==', uid)
+                                ));
+                                const downloadedPages = pageSnap.docs
+                                    .map(p => p.data())
+                                    .sort((a, b) => (a.pageIndex || 0) - (b.pageIndex || 0))
+                                    .map(p => ({ dataUrl: p.imageData, ocrText: p.ocrText || '' }));
+
+                                if (downloadedPages.length > 0) {
+                                    const localRecord = {
+                                        id: localDoc ? localDoc.id : parseLocalIdFromCloudDoc(cDoc),
+                                        title: cDoc.title || 'Belge',
+                                        folder: cDoc.folder || 'Genel',
+                                        tags: Array.isArray(cDoc.tags) ? cDoc.tags : [],
+                                        date: cDoc.date || '',
+                                        updatedAt: cloudUpdated || Date.now(),
+                                        isFavorite: Boolean(cDoc.isFavorite),
+                                        pageCount: downloadedPages.length,
+                                        thumbnail: downloadedPages[0]?.dataUrl || '',
+                                        pages: downloadedPages
+                                    };
+                                    isApplyingCloudSync = true;
+                                    try {
+                                        await SmartScanDB.putDoc(localRecord);
+                                    } finally {
+                                        isApplyingCloudSync = false;
+                                    }
+                                    const existingIdx = archiveDocsCache.findIndex(d => getCloudSafeDocId(d.id) === cloudDocId);
+                                    if (existingIdx >= 0) archiveDocsCache[existingIdx] = localRecord;
+                                    else archiveDocsCache.unshift(localRecord);
+                                    downloadedCount++;
+                                }
+                            }
+                        }
+
+                        // 2. Yerelde olup bulutta olmayan veya daha güncel belgeleri yükle (Kilitli Kasa kesinlikle hariç!)
+                        const localSnapshot = archiveDocsCache
+                            .filter(docItem => !isVaultProtectedDoc(docItem))
+                            .slice(0, 60);
+                        for (const localDoc of localSnapshot) {
+                            const cloudDocId = getCloudSafeDocId(localDoc.id);
+                            const cDoc = cloudMap.get(cloudDocId);
+                            const localUpdated = Number(localDoc.updatedAt || 0);
+                            const cloudUpdated = Number(cDoc?.clientUpdatedAt || 0);
+                            if (!cDoc || localUpdated > cloudUpdated + 1500) {
+                                await uploadLocalDocToCloud(localDoc);
+                                uploadedCount++;
+                            }
+                        }
+
+                        if (downloadedCount > 0) {
+                            archiveDocsCache.sort((a, b) => (b.updatedAt || b.id || 0) - (a.updatedAt || a.id || 0));
+                            syncFolderSelects();
+                            renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
+                            renderCloudDocs();
+                            syncProfileSectionUI();
+                        }
+
+                        lastCloudSyncTimeLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                        syncProfileCloudSyncBarUI();
+                        if (manual) {
+                            showToast(
+                                downloadedCount > 0 || uploadedCount > 0
+                                    ? `Eşitleme tamamlandı (${downloadedCount} indirildi, ${uploadedCount} yedeklendi).`
+                                    : 'Tüm belgeleriniz bulutla güncel.'
+                            );
+                        }
+                    } catch (error) {
+                        console.warn('Bulut belge eşitleme hatası:', error);
+                        syncProfileCloudSyncBarUI('Eşitleme sırasında bağlantı hatası oluştu');
+                        if (manual) showToast('Belgeler eşitlenemedi.', 'error');
+                    } finally {
+                        isCloudDocSyncRunning = false;
+                        if (btn) btn.disabled = false;
+                        syncProfileCloudSyncBarUI();
                     }
                 }
 
                 window.openAuthWelcomeModal = openAuthWelcomeModal;
                 window.syncProfileAccountBarUI = syncProfileAccountBarUI;
                 window.isAuthOnboardingDismissed = isAuthOnboardingDismissed;
+                window.scheduleCloudDocUpload = scheduleCloudDocUpload;
+                window.scheduleCloudDocDelete = scheduleCloudDocDelete;
+                window.syncLocalAndCloudDocuments = syncLocalAndCloudDocuments;
 
                 if (!isAuthOnboardingDismissed() && (!fbAuth.currentUser || fbAuth.currentUser.isAnonymous)) {
                     openAuthWelcomeModal('register', 'boot');
@@ -10643,6 +11774,7 @@
                         cloudFriendsList = [];
                         cloudInboxList = [];
                         cloudSentList = [];
+                        lastCloudSyncTimeLabel = '';
                         clearCloudListeners();
                         renderCloudAuthUI();
                         if (!triedAutoAnon && isAuthOnboardingDismissed()) {
@@ -10659,6 +11791,9 @@
                         await ensureCloudUserProfile(user);
                         attachCloudRealtimeListeners(user.uid);
                         renderCloudAuthUI();
+                        if (!user.isAnonymous) {
+                            syncLocalAndCloudDocuments(false).catch(() => {});
+                        }
                     } catch (error) {
                         console.error('Bulut profil başlatma hatası:', error);
                     }
@@ -10703,6 +11838,10 @@
                 document.getElementById('authHeaderSkipBtn')?.addEventListener('click', handleSkipAuthOnboarding);
 
                 document.getElementById('authWelcomeGoogleBtn')?.addEventListener('click', async () => {
+                    if (window.location.protocol === 'file:') {
+                        setAuthStatusMsg('Google ile giriş güvenlik nedeniyle APK içindeki yerel dosyada açılamaz. APK içinde E-posta/Şifre ile kayıt/giriş yapabilir veya misafir devam edebilirsiniz.');
+                        return;
+                    }
                     if (!fbAuth || !window.FirebaseSDK?.GoogleAuthProvider || !window.FirebaseSDK?.signInWithPopup) {
                         setAuthStatusMsg('Bulut kimlik doğrulama henüz hazır değil.');
                         return;
@@ -10727,6 +11866,7 @@
                                     await syncCloudProfileFields({ displayName: gName }).catch(() => {});
                                 }
                                 syncProfileSectionUI();
+                                syncLocalAndCloudDocuments(false).catch(() => {});
                             }
                         } else {
                             await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
@@ -10809,9 +11949,21 @@
                             } else if (signedUser) {
                                 await ensureCloudUserProfile(signedUser).catch(() => {});
                             }
+                            let verificationSent = false;
+                            if (signedUser && !signedUser.emailVerified && typeof window.FirebaseSDK.sendEmailVerification === 'function') {
+                                try {
+                                    await window.FirebaseSDK.sendEmailVerification(signedUser);
+                                    verificationSent = true;
+                                } catch (_) {}
+                            }
                             syncProfileSectionUI();
                             closeAuthWelcomeModal(true);
-                            showToast(`Hoş geldiniz, ${fullName}!`);
+                            if (signedUser?.emailVerified) {
+                                syncLocalAndCloudDocuments(false).catch(() => {});
+                            }
+                            showToast(verificationSent
+                                ? `Hoş geldiniz, ${fullName}! Doğrulama bağlantısı ${email} adresine gönderildi.`
+                                : `Hoş geldiniz, ${fullName}!`);
                         } else {
                             await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, email, password);
                             closeAuthWelcomeModal(true);
@@ -10846,6 +11998,43 @@
 
                 document.getElementById('profileOpenAuthBtn')?.addEventListener('click', () => {
                     openAuthWelcomeModal('register', 'profile');
+                });
+                document.getElementById('profileVerifyCheckBtn')?.addEventListener('click', async () => {
+                    if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.reload !== 'function') return;
+                    const btn = document.getElementById('profileVerifyCheckBtn');
+                    if (btn) btn.disabled = true;
+                    try {
+                        await window.FirebaseSDK.reload(fbAuth.currentUser);
+                        currentCloudUser = fbAuth.currentUser;
+                        syncProfileAccountBarUI();
+                        lucide.createIcons();
+                        if (currentCloudUser?.emailVerified) {
+                            showToast('E-posta adresiniz doğrulandı! Bulut yedekleme başlatılıyor.');
+                            syncLocalAndCloudDocuments(false).catch(() => {});
+                        } else {
+                            showToast('E-posta henüz doğrulanmamış görünüyor. Gelen kutunuzu veya spam klasörünü kontrol edin.', 'error');
+                        }
+                    } catch (err) {
+                        showToast(formatFirebaseAuthErrorTr(err), 'error');
+                    } finally {
+                        if (btn) btn.disabled = false;
+                    }
+                });
+                document.getElementById('profileVerifyResendBtn')?.addEventListener('click', async () => {
+                    if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.sendEmailVerification !== 'function') return;
+                    const btn = document.getElementById('profileVerifyResendBtn');
+                    if (btn) btn.disabled = true;
+                    try {
+                        await window.FirebaseSDK.sendEmailVerification(fbAuth.currentUser);
+                        showToast('Doğrulama bağlantısı e-posta adresinize tekrar gönderildi.');
+                    } catch (err) {
+                        showToast(formatFirebaseAuthErrorTr(err), 'error');
+                    } finally {
+                        if (btn) btn.disabled = false;
+                    }
+                });
+                document.getElementById('profileCloudSyncNowBtn')?.addEventListener('click', () => {
+                    syncLocalAndCloudDocuments(true);
                 });
                 document.getElementById('profileSignOutBtn')?.addEventListener('click', () => {
                     openConfirmModal({
