@@ -11277,6 +11277,10 @@
                     if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') return 'E-posta/Şifre girişi Firebase Console → Authentication → Sign-in method bölümünden henüz etkinleştirilmemiş.';
                     if (code === 'auth/network-request-failed') return 'İnternet bağlantınızı kontrol edip tekrar deneyin.';
                     if (code === 'auth/popup-blocked') return 'Açılır pencere engellendi. Tarayıcı izni verip tekrar deneyin.';
+                    if (code === 'auth/unauthorized-domain') {
+                        const host = window.location.hostname || 'bu alan adı';
+                        return `Bu alan adı (${host}) Firebase Authentication yetkili alan adları listesinde değil. Firebase Console → Authentication → Settings → Authorized domains bölümüne ekleyin.`;
+                    }
                     return `İşlem tamamlanamadı (${code || 'hata'}). Lütfen tekrar deneyin.`;
                 }
 
