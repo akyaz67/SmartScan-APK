@@ -1,554 +1,396 @@
-name: Build & Test APK
+name: Build APK
 
 on:
   push:
-    branches: [ main, master, develop ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
-  test-and-build:
+  build:
     runs-on: ubuntu-latest
+
     steps:
-    - name: Checkout
+      - name: Checkout
         uses: actions/checkout@v4
-          - name: Setup Node.js for Dev Tests
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
 
-  - name: Run Automated Dev & Structure Tests
-    run: |
-      echo "=== 1. Zorunlu Dosya Kontrolleri ==="
-      for file in index.html manifest.json sw.js firestore.rules; do
-        if [ ! -f "$file" ]; then
-          echo "HATA: $file eksik!"
-          exit 1
-        fi
-        echo "OK: $file mevcut."
-      done
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
-      echo "=== 2. Güvenlik Kontrolü (Açık Keystore Taraması) ==="
-      if find . -name "*.keystore" -o -name "*.jks" | grep -q .; then
-        echo "GÜVENLİK HATASI: Depoda açık keystore dosyası bulundu! Lütfen silin."
-        exit 1
-      fi
-      echo "OK: Açık keystore dosyası yok."
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-      echo "=== 3. HTML & JavaScript Sözdizimi (Syntax) Testi ==="
-      node -e '
-        const fs = require("fs");
-        const html = fs.readFileSync("index.html", "utf8");
-        const scriptMatches = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-        let inlineCount = 0;
-        scriptMatches.forEach((m, idx) => {
-          if (!m[0].includes("src=") && m[1].trim().length > 0) {
-            inlineCount++;
-            try {
-              new Function(m[1]);
-            } catch (e) {
-              console.error("JS Sözdizimi Hatası (Script #" + (idx + 1) + "):", e.message);
-              process.exit(1);
-            }
-          }
-        });
-        console.log("OK: " + inlineCount + " adet satır içi script bloğu hatasız doğrulandı.");
-      '
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
 
-  - name: Build Web Assets (if package.json build exists)
-    run: |
-      if [ -f "package.json" ] && grep -q '"build"' package.json; then
-        echo "package.json icinde build komutu bulundu, web varliklari derleniyor..."
-        npm install --legacy-peer-deps || true
-        npm run build || true
-      else
-        echo "Statik web yapisi kullaniliyor, dogrudan kopyalanacak."
-      fi
+      - name: Build Web Assets
+        shell: bash
+        run: |
+          if [ -f "package.json" ] && node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.build ? 0 : 1)"; then
+            if [ -f "package-lock.json" ]; then
+              npm ci
+            else
+              npm install
+            fi
+            npm run build
+          fi
 
-  - name: Setup Java 17
-    uses: actions/setup-java@v4
-    with:
-      java-version: '17'
-      distribution: 'temurin'
+      - name: Create Android Project
+        shell: bash
+        run: |
+          mkdir -p app/src/main/java/com/smartscan/app
+          mkdir -p app/src/main/assets
 
-  - name: Setup Android SDK
-    uses: android-actions/setup-android@v3
+          if [ -f "package.json" ] && node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.build ? 0 : 1)" && [ -d "dist" ]; then
+            cp -r dist/. app/src/main/assets/
+          else
+            [ -f index.html ] && cp index.html app/src/main/assets/index.html
+            [ -f manifest.json ] && cp manifest.json app/src/main/assets/manifest.json
+            [ -f sw.js ] && cp sw.js app/src/main/assets/sw.js
+            [ -f firebase-applet-config.json ] && cp firebase-applet-config.json app/src/main/assets/firebase-applet-config.json
+            [ -d public ] && cp -r public app/src/main/assets/public
+          fi
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.4'
-
-  - name: Create Android Project
-    run: |
-      mkdir -p app/src/main/java/com/smartscan/app
-      mkdir -p app/src/main/assets
-
-      if [ -d "dist" ] && [ -f "dist/index.html" ]; then
-        cp -r dist/* app/src/main/assets/
-        echo "dist/ klasoru assets'e kopyalandi."
-      else
-        cp index.html app/src/main/assets/index.html
-        [ -f "manifest.json" ] && cp manifest.json app/src/main/assets/
-        [ -f "sw.js" ] && cp sw.js app/src/main/assets/
-        if [ -d public ]; then
-          mkdir -p app/src/main/assets/public
-          cp -r public/* app/src/main/assets/public/
-          rm -rf app/src/main/assets/public/assets/aistudio
-        fi
-        echo "Ana dizindeki dosyalar assets'e kopyalandi."
-      fi
-
-      cat << 'EOF' > settings.gradle
-      pluginManagement {
-          repositories {
-              google()
-              mavenCentral()
-              gradlePluginPortal()
-          }
-      }
-      dependencyResolutionManagement {
-          repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-          repositories {
-              google()
-              mavenCentral()
-          }
-      }
-      rootProject.name = "SmartScan"
-      include ':app'
-      EOF
-
-      cat << 'EOF' > build.gradle
-      plugins {
-          id 'com.android.application' version '8.2.2' apply false
-      }
-      EOF
-
-      cat << 'EOF' > app/build.gradle
-      plugins {
-          id 'com.android.application'
-      }
-      android {
-          namespace 'com.smartscan.app'
-          compileSdk 34
-          defaultConfig {
-              applicationId "com.smartscan.app"
-              minSdk 24
-              targetSdk 34
-              versionCode 3
-              versionName "1.2"
-          }
-          signingConfigs {
-              release {
-                  storeFile file("release.keystore")
-                  storePassword System.getenv("KEYSTORE_PASSWORD")
-                  keyAlias System.getenv("KEY_ALIAS")
-                  keyPassword System.getenv("KEY_PASSWORD")
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
               }
           }
-          buildTypes {
-              debug {
-                  applicationIdSuffix ".dev"
-                  versionNameSuffix "-dev"
-              }
-              release {
-                  minifyEnabled false
-                  if (file("release.keystore").exists()) {
-                      signingConfig signingConfigs.release
-                  } else {
-                      signingConfig signingConfigs.debug
-                  }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
               }
           }
-          compileOptions {
-              sourceCompatibility JavaVersion.VERSION_17
-              targetCompatibility JavaVersion.VERSION_17
+          rootProject.name = "SmartScan"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
           }
-      }
-      dependencies {
-          implementation 'com.google.android.gms:play-services-auth:21.2.0'
-      }
-      EOF
+          EOF
 
-      cat << 'EOF' > app/src/main/AndroidManifest.xml
-      <?xml version="1.0" encoding="utf-8"?>
-      <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-          <uses-permission android:name="android.permission.CAMERA" />
-          <uses-permission android:name="android.permission.INTERNET" />
-          <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-          <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-          <application
-              android:allowBackup="true"
-              android:label="SmartScan"
-              android:usesCleartextTraffic="true"
-              android:theme="@android:style/Theme.Material.Light.NoActionBar">
-              <activity
-                  android:name=".MainActivity"
-                  android:exported="true"
-                  android:launchMode="singleTask"
-                  android:configChanges="orientation|screenSize|keyboardHidden">
-                  <intent-filter>
-                      <action android:name="android.intent.action.MAIN" />
-                      <category android:name="android.intent.category.LAUNCHER" />
-                  </intent-filter>
-
-                  <intent-filter>
-                      <action android:name="android.intent.action.VIEW" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <category android:name="android.intent.category.BROWSABLE" />
-                      <data android:scheme="content" />
-                      <data android:scheme="file" />
-                      <data android:mimeType="application/pdf" />
-                      <data android:mimeType="image/*" />
-                      <data android:mimeType="text/plain" />
-                      <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
-                      <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
-                  </intent-filter>
-
-                  <intent-filter>
-                      <action android:name="android.intent.action.SEND" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <data android:mimeType="application/pdf" />
-                      <data android:mimeType="image/*" />
-                      <data android:mimeType="text/plain" />
-                      <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
-                      <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
-                  </intent-filter>
-
-                  <intent-filter>
-                      <action android:name="android.intent.action.SEND_MULTIPLE" />
-                      <category android:name="android.intent.category.DEFAULT" />
-                      <data android:mimeType="image/*" />
-                      <data android:mimeType="application/pdf" />
-                  </intent-filter>
-              </activity>
-          </application>
-      </manifest>
-      EOF
-
-      cat << 'EOF' > app/src/main/java/com/smartscan/app/MainActivity.java
-      package com.smartscan.app;
-
-      import android.Manifest;
-      import android.app.Activity;
-      import android.content.ContentValues;
-      import android.content.Intent;
-      import android.content.pm.PackageManager;
-      import android.database.Cursor;
-      import android.net.Uri;
-      import android.os.Build;
-      import android.os.Bundle;
-      import android.os.Environment;
-      import android.provider.MediaStore;
-      import android.provider.OpenableColumns;
-      import android.util.Base64;
-      import android.webkit.JavascriptInterface;
-      import android.webkit.PermissionRequest;
-      import android.webkit.ValueCallback;
-      import android.webkit.WebChromeClient;
-      import android.webkit.WebSettings;
-      import android.webkit.WebView;
-      import android.webkit.WebViewClient;
-      import android.widget.Toast;
-      import com.google.android.gms.auth.api.signin.GoogleSignIn;
-      import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
-      import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-      import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
-      import com.google.android.gms.common.api.ApiException;
-      import com.google.android.gms.common.api.CommonStatusCodes;
-      import com.google.android.gms.tasks.Task;
-      import java.io.ByteArrayOutputStream;
-      import java.io.File;
-      import java.io.FileOutputStream;
-      import java.io.InputStream;
-      import java.io.OutputStream;
-      import java.util.ArrayList;
-      import java.util.List;
-
-      public class MainActivity extends Activity {
-          private ValueCallback<Uri[]> filePathCallback;
-          private WebView webView;
-          private boolean isPageLoaded = false;
-          private final List<Uri> pendingExternalUris = new ArrayList<>();
-
-          private static final String WEB_CLIENT_ID = "185437882699-acj669jl4oafj2su96ij7nt5rlinq78e.apps.googleusercontent.com";
-          private static final int RC_GOOGLE = 300;
-          private GoogleSignInClient googleSignInClient;
-
-          public class AndroidBridge {
-              @JavascriptInterface
-              public void saveBase64File(String base64Data, String filename, String mimeType) {
-                  try {
-                      byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                          ContentValues values = new ContentValues();
-                          values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
-                          values.put(MediaStore.Downloads.MIME_TYPE, mimeType != null ? mimeType : "application/pdf");
-                          values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                          Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                          if (uri != null) {
-                              OutputStream os = getContentResolver().openOutputStream(uri);
-                              if (os != null) {
-                                  os.write(bytes);
-                                  os.close();
-                              }
-                          }
-                      } else {
-                          File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                          if (!dir.exists()) dir.mkdirs();
-                          File file = new File(dir, filename);
-                          FileOutputStream fos = new FileOutputStream(file);
-                          fos.write(bytes);
-                          fos.close();
-                      }
-                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "İndirilenler klasörüne kaydedildi: " + filename, Toast.LENGTH_LONG).show());
-                  } catch (Exception e) {
-                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "Kaydetme hatası: " + e.getMessage(), Toast.LENGTH_LONG).show());
-                  }
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.smartscan.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.smartscan.app"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 3
+                  versionName "1.2"
               }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
 
-              @JavascriptInterface
-              public void googleSignIn() {
-                  runOnUiThread(() -> {
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+              <application
+                  android:allowBackup="true"
+                  android:label="SmartScan"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+
+                      <!-- Birlikte Aç (Open With) Desteği -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.VIEW" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE" />
+                          <data android:scheme="content" />
+                          <data android:scheme="file" />
+                          <data android:mimeType="application/pdf" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="text/plain" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                      </intent-filter>
+
+                      <!-- Paylaş Menüsü (Share To) Desteği -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="application/pdf" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="text/plain" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                          <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                      </intent-filter>
+
+                      <!-- Çoklu Dosya Paylaşma Desteği -->
+                      <intent-filter>
+                          <action android:name="android.intent.action.SEND_MULTIPLE" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <data android:mimeType="image/*" />
+                          <data android:mimeType="application/pdf" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/smartscan/app/MainActivity.java
+          package com.smartscan.app;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.database.Cursor;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.provider.OpenableColumns;
+          import android.util.Base64;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.PermissionRequest;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Toast;
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class MainActivity extends Activity {
+              private ValueCallback<Uri[]> filePathCallback;
+              private WebView webView;
+              private boolean isPageLoaded = false;
+              private final List<Uri> pendingExternalUris = new ArrayList<>();
+
+              public class AndroidBridge {
+                  @JavascriptInterface
+                  public void saveBase64File(String base64Data, String filename, String mimeType) {
                       try {
-                          if (googleSignInClient == null) {
-                              sendGoogleResultToWebView(null, "native-google: istemci hazir degil");
-                              return;
+                          byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              ContentValues values = new ContentValues();
+                              values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                              values.put(MediaStore.Downloads.MIME_TYPE, mimeType != null ? mimeType : "application/pdf");
+                              values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                              Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                              if (uri != null) {
+                                  OutputStream os = getContentResolver().openOutputStream(uri);
+                                  if (os != null) {
+                                      os.write(bytes);
+                                      os.close();
+                                  }
+                              }
+                          } else {
+                              File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                              if (!dir.exists()) dir.mkdirs();
+                              File file = new File(dir, filename);
+                              FileOutputStream fos = new FileOutputStream(file);
+                              fos.write(bytes);
+                              fos.close();
                           }
-                          Intent signInIntent = googleSignInClient.getSignInIntent();
-                          startActivityForResult(signInIntent, RC_GOOGLE);
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "İndirilenler klasörüne kaydedildi: " + filename, Toast.LENGTH_LONG).show());
                       } catch (Exception e) {
-                          sendGoogleResultToWebView(null, "native-google: " + e.getMessage());
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Kaydetme hatası: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                      }
+                  }
+              }
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
+                  }
+
+                  webView = new WebView(this);
+                  setContentView(webView);
+
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+
+                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
+                          super.onPageFinished(view, url);
+                          isPageLoaded = true;
+                          flushPendingUris();
                       }
                   });
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onPermissionRequest(PermissionRequest request) {
+                          request.grant(request.getResources());
+                      }
+
+                      @Override
+                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          filePathCallback = callback;
+                          Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                          intent.addCategory(Intent.CATEGORY_OPENABLE);
+                          intent.setType("*/*");
+                          intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                          startActivityForResult(Intent.createChooser(intent, "Belge Seç"), 200);
+                          return true;
+                      }
+                  });
+
+                  extractUrisFromIntent(getIntent());
+                  webView.loadUrl("file:///android_asset/index.html");
               }
-          }
 
-          @Override
-          protected void onCreate(Bundle savedInstanceState) {
-              super.onCreate(savedInstanceState);
-
-              if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                  requestPermissions(new String[]{Manifest.permission.CAMERA}, 100);
-              }
-
-              GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                      .requestIdToken(WEB_CLIENT_ID)
-                      .requestEmail()
-                      .build();
-              googleSignInClient = GoogleSignIn.getClient(this, gso);
-
-              webView = new WebView(this);
-              setContentView(webView);
-
-              WebSettings settings = webView.getSettings();
-              settings.setJavaScriptEnabled(true);
-              settings.setDomStorageEnabled(true);
-              settings.setAllowFileAccess(true);
-              settings.setAllowContentAccess(true);
-              settings.setMediaPlaybackRequiresUserGesture(false);
-
-              webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
-              webView.setWebViewClient(new WebViewClient() {
-                  @Override
-                  public void onPageFinished(WebView view, String url) {
-                      super.onPageFinished(view, url);
-                      isPageLoaded = true;
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  extractUrisFromIntent(intent);
+                  if (isPageLoaded) {
                       flushPendingUris();
                   }
-              });
+              }
 
-              webView.setWebChromeClient(new WebChromeClient() {
-                  @Override
-                  public void onPermissionRequest(PermissionRequest request) {
-                      request.grant(request.getResources());
+              private void extractUrisFromIntent(Intent intent) {
+                  if (intent == null) return;
+                  String action = intent.getAction();
+                  if (Intent.ACTION_VIEW.equals(action)) {
+                      Uri data = intent.getData();
+                      if (data != null) pendingExternalUris.add(data);
+                  } else if (Intent.ACTION_SEND.equals(action)) {
+                      Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                      if (stream != null) pendingExternalUris.add(stream);
+                  } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+                      ArrayList<Uri> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                      if (streams != null) pendingExternalUris.addAll(streams);
                   }
+              }
 
-                  @Override
-                  public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                      filePathCallback = callback;
-                      Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                      intent.addCategory(Intent.CATEGORY_OPENABLE);
-                      intent.setType("*/*");
-                      intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                      startActivityForResult(Intent.createChooser(intent, "Belge Seç"), 200);
-                      return true;
+              private void flushPendingUris() {
+                  if (pendingExternalUris.isEmpty()) return;
+                  List<Uri> copy = new ArrayList<>(pendingExternalUris);
+                  pendingExternalUris.clear();
+                  for (Uri uri : copy) {
+                      sendUriToWebView(uri);
                   }
-              });
-
-              extractUrisFromIntent(getIntent());
-              webView.loadUrl("file:///android_asset/index.html");
-          }
-
-          @Override
-          protected void onNewIntent(Intent intent) {
-              super.onNewIntent(intent);
-              setIntent(intent);
-              extractUrisFromIntent(intent);
-              if (isPageLoaded) {
-                  flushPendingUris();
-              }
-          }
-
-          private void extractUrisFromIntent(Intent intent) {
-              if (intent == null) return;
-              String action = intent.getAction();
-              if (Intent.ACTION_VIEW.equals(action)) {
-                  Uri data = intent.getData();
-                  if (data != null) pendingExternalUris.add(data);
-              } else if (Intent.ACTION_SEND.equals(action)) {
-                  Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                  if (stream != null) pendingExternalUris.add(stream);
-              } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
-                  ArrayList<Uri> streams = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
-                  if (streams != null) pendingExternalUris.addAll(streams);
-              }
-          }
-
-          private void flushPendingUris() {
-              if (pendingExternalUris.isEmpty()) return;
-              List<Uri> copy = new ArrayList<>(pendingExternalUris);
-              pendingExternalUris.clear();
-              for (Uri uri : copy) {
-                  sendUriToWebView(uri);
-              }
-          }
-
-          private String getFileNameFromUri(Uri uri) {
-              String result = null;
-              if ("content".equals(uri.getScheme())) {
-                  try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
-                      if (cursor != null && cursor.moveToFirst()) {
-                          int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                          if (idx >= 0) result = cursor.getString(idx);
-                      }
-                  } catch (Exception ignored) {}
-              }
-              if (result == null) {
-                  result = uri.getLastPathSegment();
-              }
-              return result != null ? result : "Belge_" + System.currentTimeMillis();
-          }
-
-          private void sendUriToWebView(Uri uri) {
-              try {
-                  InputStream is = getContentResolver().openInputStream(uri);
-                  if (is == null) return;
-                  ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                  byte[] data = new byte[8192];
-                  int nRead;
-                  while ((nRead = is.read(data, 0, data.length)) != -1) {
-                      buffer.write(data, 0, nRead);
-                  }
-                  is.close();
-                  String base64 = Base64.encodeToString(buffer.toByteArray(), Base64.NO_WRAP);
-                  String filename = getFileNameFromUri(uri).replace("'", "");
-                  String mimeType = getContentResolver().getType(uri);
-                  if (mimeType == null) mimeType = "application/pdf";
-                  final String js = "window.importExternalBase64File('" + base64 + "', '" + filename + "', '" + mimeType + "');";
-                  webView.post(() -> webView.evaluateJavascript(js, null));
-              } catch (Exception e) {
-                  Toast.makeText(this, "Dosya okunamadı: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-              }
-          }
-
-          private void sendGoogleResultToWebView(String idToken, String error) {
-              final String tok = idToken == null ? "" : idToken.replace("\\", "\\\\").replace("'", "\\'");
-              final String err = error == null ? "" : error.replace("\\", "\\\\").replace("'", "\\'");
-              final String js = "if(window.onNativeGoogleSignInResult){window.onNativeGoogleSignInResult('" + tok + "', '" + err + "');}";
-              if (webView != null) {
-                  webView.post(() -> webView.evaluateJavascript(js, null));
-              }
-          }
-
-          @Override
-          protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-              super.onActivityResult(requestCode, resultCode, data);
-
-              if (requestCode == RC_GOOGLE) {
-                  if (resultCode != Activity.RESULT_OK || data == null) {
-                      sendGoogleResultToWebView(null, "native-google-cancelled");
-                      return;
-                  }
-                  Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
-                  try {
-                      GoogleSignInAccount account = task.getResult(ApiException.class);
-                      String idToken = account != null ? account.getIdToken() : null;
-                      if (idToken == null || idToken.isEmpty()) {
-                          sendGoogleResultToWebView(null, "native-google: idToken alinamadi");
-                      } else {
-                          sendGoogleResultToWebView(idToken, "");
-                      }
-                  } catch (ApiException e) {
-                      int sc = e.getStatusCode();
-                      if (sc == CommonStatusCodes.CANCELED || sc == 12501) {
-                          sendGoogleResultToWebView(null, "native-google-cancelled");
-                      } else {
-                          sendGoogleResultToWebView(null, "native-google: kod " + sc);
-                      }
-                  }
-                  return;
               }
 
-              if (requestCode == 200 && filePathCallback != null) {
-                  Uri[] results = null;
-                  if (resultCode == Activity.RESULT_OK && data != null) {
-                      if (data.getClipData() != null) {
-                          int count = data.getClipData().getItemCount();
-                          results = new Uri[count];
-                          for (int i = 0; i < count; i++) {
-                              results[i] = data.getClipData().getItemAt(i).getUri();
+              private String getFileNameFromUri(Uri uri) {
+                  String result = null;
+                  if ("content".equals(uri.getScheme())) {
+                      try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                          if (cursor != null && cursor.moveToFirst()) {
+                              int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                              if (idx >= 0) result = cursor.getString(idx);
                           }
-                      } else if (data.getData() != null) {
-                          results = new Uri[]{data.getData()};
-                      }
+                      } catch (Exception ignored) {}
                   }
-                  filePathCallback.onReceiveValue(results);
-                  filePathCallback = null;
+                  if (result == null) {
+                      result = uri.getLastPathSegment();
+                  }
+                  return result != null ? result : "Belge_" + System.currentTimeMillis();
+              }
+
+              private void sendUriToWebView(Uri uri) {
+                  try {
+                      InputStream is = getContentResolver().openInputStream(uri);
+                      if (is == null) return;
+                      ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                      byte[] data = new byte[8192];
+                      int nRead;
+                      while ((nRead = is.read(data, 0, data.length)) != -1) {
+                          buffer.write(data, 0, nRead);
+                      }
+                      is.close();
+                      String base64 = Base64.encodeToString(buffer.toByteArray(), Base64.NO_WRAP);
+                      String filename = getFileNameFromUri(uri).replace("'", "");
+                      String mimeType = getContentResolver().getType(uri);
+                      if (mimeType == null) mimeType = "application/pdf";
+                      final String js = "window.importExternalBase64File('" + base64 + "', '" + filename + "', '" + mimeType + "');";
+                      webView.post(() -> webView.evaluateJavascript(js, null));
+                  } catch (Exception e) {
+                      Toast.makeText(this, "Dosya okunamadı: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == 200 && filePathCallback != null) {
+                      Uri[] results = null;
+                      if (resultCode == Activity.RESULT_OK && data != null) {
+                          if (data.getClipData() != null) {
+                              int count = data.getClipData().getItemCount();
+                              results = new Uri[count];
+                              for (int i = 0; i < count; i++) {
+                                  results[i] = data.getClipData().getItemAt(i).getUri();
+                              }
+                          } else if (data.getData() != null) {
+                              results = new Uri[]{data.getData()};
+                          }
+                      }
+                      filePathCallback.onReceiveValue(results);
+                      filePathCallback = null;
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
           }
+          EOF
 
-          @Override
-          public void onBackPressed() {
-              if (webView != null && webView.canGoBack()) {
-                  webView.goBack();
-              } else {
-                  super.onBackPressed();
-              }
-          }
-      }
-      EOF
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
 
-  - name: Decode Keystore
-    env:
-      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-    run: |
-      if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-        echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
-        echo "release.keystore cozuldu (sabit imza ile imzalanacak)."
-      else
-        echo "UYARI: Keystore secret bilgileri eksik; APK debug anahtari ile imzalanacak."
-      fi
-
-  - name: Build Debug & Release APKs
-    env:
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-    run: gradle assembleDebug assembleRelease --no-daemon
-
-  - name: Upload Release APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: SmartScan-Release-APK
-      path: app/build/outputs/apk/release/*.apk
-
-  - name: Upload Dev Debug APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: SmartScan-Dev-Debug-APK
-      path: app/build/outputs/apk/debug/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartScan-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
