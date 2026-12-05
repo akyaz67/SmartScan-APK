@@ -330,6 +330,31 @@
                 <span class="hidden sm:inline">Kaydet</span>
             </button>
 
+            <div class="relative" id="headerNotifWrapper">
+                <button id="headerNotifBtn" type="button" class="relative w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition" title="Bildirimler">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="headerNotifBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
+                </button>
+
+                <div id="headerNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50">
+                    <div class="px-4 py-3 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-bold text-xs text-slate-900 dark:text-white">Bildirimler</span>
+                            <span id="headerNotifCountPill" class="hidden px-1.5 py-0.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-400 text-[10px] font-bold">0</span>
+                        </div>
+                        <button id="notifCheckUpdatesQuickBtn" type="button" class="text-[11px] font-semibold text-scan-mint hover:text-scan-mintHover flex items-center gap-1 transition">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span>Güncelleme Denetle</span>
+                        </button>
+                    </div>
+                    <div id="headerNotifList" class="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.06]"></div>
+                    <div class="px-4 py-2 border-t border-slate-100 dark:border-white/[0.06] bg-slate-50/70 dark:bg-white/[0.02] flex items-center justify-between text-[10px] text-slate-500 dark:text-zinc-400">
+                        <span id="headerNotifVersionStatus" class="font-mono">Sürüm v1.2.0</span>
+                        <button id="notifGoFriendsQuickBtn" type="button" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline">Arkadaşlar &amp; İstekler</button>
+                    </div>
+                </div>
+            </div>
+
             <button id="headerProfileBtn" type="button" class="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 transition flex items-center gap-1.5" title="Profil & Ayarlar">
                 <span id="headerProfileAvatar" class="w-5 h-5 rounded-full bg-scan-mint text-white text-[10px] font-bold flex items-center justify-center shrink-0">K</span>
                 <span class="hidden sm:inline text-xs font-semibold">Profil</span>
@@ -503,14 +528,19 @@
                     <!-- Profil Özeti & Düzenleme Kartı -->
                     <div class="bg-white dark:bg-[#111419] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-xs space-y-5">
                         <div class="flex items-center gap-4">
-                            <div id="profileAvatarCircle" class="w-14 h-14 rounded-2xl bg-scan-mint text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0">K</div>
+                            <button id="profileAvatarEditBtn" type="button" class="relative group shrink-0 rounded-2xl focus:outline-none focus:ring-2 focus:ring-scan-mint/50" title="Profil İsmini Düzenle">
+                                <div id="profileAvatarCircle" class="w-14 h-14 rounded-2xl bg-scan-mint text-white font-display font-extrabold text-xl flex items-center justify-center transition group-hover:brightness-95">K</div>
+                                <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white dark:bg-[#1B2028] border border-slate-200 dark:border-white/15 text-slate-600 dark:text-zinc-200 shadow-sm flex items-center justify-center group-hover:text-scan-mint transition">
+                                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                                </span>
+                            </button>
                             <div class="min-w-0 flex-1">
                                 <h2 id="profileDisplayName" class="font-display font-bold text-lg text-slate-900 dark:text-white truncate">SmartScan Kullanıcısı</h2>
                                 <p id="profileStatsText" class="text-xs text-slate-500 dark:text-zinc-400 font-mono tabular-nums mt-0.5">0 Belge · 0 Sayfa · 0 Klasör</p>
                             </div>
                         </div>
 
-                        <div class="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-end gap-3">
+                        <div id="profileNameEditRow" class="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-end gap-3">
                             <div class="flex-1">
                                 <label for="profileNameInput" class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Ad Soyad / Kullanıcı Adı</label>
                                 <input type="text" id="profileNameInput" placeholder="Adınız..." maxlength="48" class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-scan-mint">
@@ -620,7 +650,7 @@
                                 <div class="flex flex-wrap gap-2">
                                     <button id="addFoundFriendBtn" type="button" class="h-9 px-3.5 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition">
                                         <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                                        <span>Arkadaş Olarak Ekle</span>
+                                        <span>Arkadaşlık İsteği Gönder</span>
                                     </button>
                                     <button id="applyFoundProfilePrefsBtn" type="button" class="h-9 px-3.5 rounded-xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-100 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-white/15 transition">
                                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -643,6 +673,16 @@
                                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                                 <span>Belge Gönder</span>
                             </button>
+                        </div>
+                        <div id="incomingFriendRequestsBox" class="hidden rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                    <span>Gelen Arkadaşlık İstekleri</span>
+                                </span>
+                                <span id="incomingFriendReqBadge" class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">0</span>
+                            </div>
+                            <div id="incomingFriendRequestsList" class="space-y-2"></div>
                         </div>
                         <div id="friendsListContainer" class="space-y-2">
                             <p class="text-xs text-slate-400 text-center py-4">Henüz arkadaş eklenmedi.</p>
@@ -755,6 +795,17 @@
                                 <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Yönetici Geri Bildirim Kutusu</span>
                             </span>
                             <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+
+                        <button id="profileCheckUpdateBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="refresh-cw" class="w-4 h-4 text-scan-mint"></i>
+                                <span>
+                                    <span class="block text-xs font-semibold text-slate-800 dark:text-zinc-100">Güncellemeleri Denetle</span>
+                                    <span id="profileAppVersionText" class="block text-[11px] font-mono text-slate-500 dark:text-zinc-400">Sürüm v1.2.0</span>
+                                </span>
+                            </span>
+                            <span id="profileUpdateBadge" class="text-[11px] font-semibold text-slate-400 dark:text-zinc-400">Denetle</span>
                         </button>
                     </div>
                 </div>
@@ -3614,6 +3665,7 @@
             const qRotateBtn = document.getElementById('readerQuickRotateBtn');
             const qSearchBtn = document.getElementById('readerQuickSearchBtn');
             const qSaveBtn = document.getElementById('quickSaveDocBtn');
+            const headerNotifWrapper = document.getElementById('headerNotifWrapper');
             const headerProfileBtn = document.getElementById('headerProfileBtn');
             const moreMenuWrapper = document.getElementById('moreMenuWrapper');
             const docOnlyMenuItems = [
@@ -3633,6 +3685,8 @@
                 brandTitle?.classList.add('hidden');
                 docWrapper?.classList.remove('hidden');
                 themeQuickBtn?.classList.add('hidden');
+                headerNotifWrapper?.classList.add('hidden');
+                document.getElementById('headerNotifDropdown')?.classList.add('hidden');
                 headerProfileBtn?.classList.add('hidden');
                 headerProfileBtn?.classList.remove('flex');
                 moreMenuWrapper?.classList.remove('hidden');
@@ -3648,6 +3702,7 @@
                 brandTitle?.classList.remove('hidden');
                 docWrapper?.classList.add('hidden');
                 themeQuickBtn?.classList.remove('hidden');
+                headerNotifWrapper?.classList.remove('hidden');
                 headerProfileBtn?.classList.remove('hidden');
                 headerProfileBtn?.classList.add('flex');
                 moreMenuWrapper?.classList.add('hidden');
@@ -7917,6 +7972,15 @@
         // --- ANA ARAÇLAR & PROFİL SEKMELERİ ---
         let activeHomeSection = 'library';
         const USER_PROFILE_KEY = 'smartscan_user_profile_v1';
+        let isProfileNameEditing = false;
+
+        function syncProfileNameEditRowVisibility(cleanName) {
+            const editRow = document.getElementById('profileNameEditRow');
+            if (!editRow) return;
+            const hasCustomName = Boolean(cleanName && cleanName !== 'SmartScan Kullanıcısı');
+            const shouldShow = isProfileNameEditing || !hasCustomName;
+            editRow.classList.toggle('hidden', !shouldShow);
+        }
 
         function syncProfileSectionUI() {
             let profile = { name: 'SmartScan Kullanıcısı' };
@@ -7942,6 +8006,7 @@
             if (headerAvatarEl) headerAvatarEl.textContent = initials.slice(0, 1);
             if (displayNameEl) displayNameEl.textContent = cleanName;
             if (nameInput && !nameInput.matches(':focus')) nameInput.value = profile.name || '';
+            syncProfileNameEditRowVisibility(cleanName);
             if (codeEl && typeof getOrCreateLocalFriendCode === 'function') {
                 codeEl.textContent = currentCloudProfile?.friendCode || getOrCreateLocalFriendCode();
             }
@@ -7982,11 +8047,31 @@
             if (pages.length > 0) return;
             setHomeSection(activeHomeSection === 'profile' ? 'library' : 'profile');
         });
+        document.getElementById('profileAvatarEditBtn')?.addEventListener('click', () => {
+            const editRow = document.getElementById('profileNameEditRow');
+            const isCurrentlyHidden = editRow?.classList.contains('hidden');
+            isProfileNameEditing = Boolean(isCurrentlyHidden);
+            editRow?.classList.toggle('hidden', !isProfileNameEditing);
+            if (isProfileNameEditing) {
+                const input = document.getElementById('profileNameInput');
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            }
+        });
+        document.getElementById('profileNameInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('saveProfileBtn')?.click();
+            }
+        });
         document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
             const name = (document.getElementById('profileNameInput')?.value || '').trim().slice(0, 48) || 'SmartScan Kullanıcısı';
             try {
                 localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name }));
             } catch (_) {}
+            isProfileNameEditing = false;
             syncProfileSectionUI();
             if (typeof syncCloudProfileFields === 'function' && currentCloudUser) {
                 try {
@@ -10028,11 +10113,167 @@
                 if (e.target.id === 'iosInstallGuideModal') closeIosGuide();
             });
 
+            const SMARTSCAN_APP_VERSION = '1.2.0';
+            window.__smartscanAppVersion = SMARTSCAN_APP_VERSION;
+            const versionTextEl = document.getElementById('profileAppVersionText');
+            if (versionTextEl) versionTextEl.textContent = `Sürüm v${SMARTSCAN_APP_VERSION}`;
+
+            function compareSemver(a, b) {
+                const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+                const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+                for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+                    const da = pa[i] || 0;
+                    const db = pb[i] || 0;
+                    if (da > db) return 1;
+                    if (da < db) return -1;
+                }
+                return 0;
+            }
+
+            let swRegistrationRef = null;
+            let swUpdateReady = false;
+
+            function promptPwaReloadForUpdate() {
+                swUpdateReady = true;
+                window.__smartscanPendingUpdate = {
+                    type: 'pwa',
+                    version: SMARTSCAN_APP_VERSION,
+                    apply: () => {
+                        if (swRegistrationRef?.waiting) {
+                            swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                        window.location.reload();
+                    }
+                };
+                if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
+                const badge = document.getElementById('profileUpdateBadge');
+                if (badge) {
+                    badge.textContent = 'Yeni sürüm hazır';
+                    badge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-scan-mint text-[10px] font-bold';
+                }
+                openConfirmModal({
+                    title: 'Yeni Güncelleme Hazır',
+                    message: 'SmartScan için yeni bir web/PWA sürümü yüklendi. Güncellemeyi şimdi uygulamak için sayfayı yenileyin.',
+                    okLabel: 'Şimdi Güncelle',
+                    onConfirm: () => {
+                        window.__smartscanPendingUpdate?.apply?.();
+                    }
+                });
+            }
+
+            async function checkAppUpdates(manual = false) {
+                const badge = document.getElementById('profileUpdateBadge');
+                if (manual && badge) badge.textContent = 'Denetleniyor...';
+                try {
+                    if (swRegistrationRef) {
+                        await swRegistrationRef.update().catch(() => {});
+                        if (swRegistrationRef.waiting) {
+                            promptPwaReloadForUpdate();
+                            return;
+                        }
+                    }
+                    if (navigator.onLine === false) {
+                        if (manual) showToast('Güncelleme kontrolü için internet bağlantısı gerekiyor.', 'error');
+                        if (badge) badge.textContent = 'Çevrimdışı';
+                        return;
+                    }
+                    const res = await fetch(`https://raw.githubusercontent.com/akyaz67/SmartScan-APK/main/package.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const pkg = await res.json();
+                        const latest = String(pkg?.version || '').trim();
+                        if (latest && compareSemver(latest, SMARTSCAN_APP_VERSION) > 0) {
+                            window.__smartscanPendingUpdate = {
+                                type: window.location.protocol === 'file:' ? 'apk' : 'web',
+                                version: latest,
+                                apply: () => {
+                                    if (window.location.protocol === 'file:') {
+                                        window.location.href = 'https://github.com/akyaz67/SmartScan-APK/actions';
+                                    } else {
+                                        window.location.reload();
+                                    }
+                                }
+                            };
+                            if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
+                            if (badge) {
+                                badge.textContent = `v${latest} çıktı`;
+                                badge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-scan-mint text-[10px] font-bold';
+                            }
+                            if (window.location.protocol === 'file:') {
+                                openConfirmModal({
+                                    title: `Yeni Güncelleme Mevcut (v${latest})`,
+                                    message: `Cihazınızdaki sürüm: v${SMARTSCAN_APP_VERSION}. Yeni sürüm (v${latest}) GitHub'da yayınlandı.`,
+                                    okLabel: 'İndirme Sayfasını Aç',
+                                    onConfirm: () => {
+                                        window.location.href = 'https://github.com/akyaz67/SmartScan-APK/actions';
+                                    }
+                                });
+                            } else {
+                                openConfirmModal({
+                                    title: `Yeni Güncelleme Mevcut (v${latest})`,
+                                    message: `Yeni sürüm (v${latest}) hazır. Güncel sürümü yüklemek için sayfayı yenileyebilirsiniz.`,
+                                    okLabel: 'Şimdi Yenile',
+                                    onConfirm: () => window.location.reload()
+                                });
+                            }
+                            return;
+                        }
+                    }
+                    if (badge) {
+                        badge.textContent = 'Güncel';
+                        badge.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
+                    }
+                    window.__smartscanUpdateCheckedStatus = 'güncel';
+                    if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
+                    if (manual) showToast(`Uygulamanız güncel (v${SMARTSCAN_APP_VERSION}).`);
+                } catch (_) {
+                    if (badge) {
+                        badge.textContent = 'Denetle';
+                        badge.className = 'text-[11px] font-semibold text-slate-400 dark:text-zinc-400';
+                    }
+                    window.__smartscanUpdateCheckedStatus = 'hata';
+                    if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
+                    if (manual) showToast('Güncelleme kontrolü yapılamadı.', 'error');
+                }
+            }
+
+            window.__smartscanCheckAppUpdates = checkAppUpdates;
+
+            document.getElementById('profileCheckUpdateBtn')?.addEventListener('click', () => {
+                if (swUpdateReady) {
+                    promptPwaReloadForUpdate();
+                    return;
+                }
+                checkAppUpdates(true);
+            });
+
             if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                let swRefreshing = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (swRefreshing) return;
+                    swRefreshing = true;
+                });
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
+                    swRegistrationRef = reg;
+                    if (reg.waiting) {
+                        promptPwaReloadForUpdate();
+                    }
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        if (!newWorker) return;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                promptPwaReloadForUpdate();
+                            }
+                        });
+                    });
+                }).catch((err) => {
                     console.warn('Service Worker kaydı başarısız:', err);
                 });
             }
+
+            setTimeout(() => {
+                if (navigator.onLine !== false) checkAppUpdates(false);
+            }, 3500);
         }
 
         // --- FIREBASE BULUT PROFİL KODU, ARKADAŞ AĞI VE BELGE PAYLAŞIMI ---
@@ -10056,15 +10297,22 @@
         let currentCloudProfile = null;
         let pendingSignupDisplayName = '';
         let cloudFriendsList = [];
+        let cloudIncomingFriendRequests = [];
+        let cloudSentFriendRequests = [];
         let cloudInboxList = [];
         let cloudSentList = [];
         let activeSharedBoxTab = 'inbox';
         let pendingFoundProfileCard = null;
         let unsubFriends = null;
+        let unsubIncomingFriendReqs = null;
+        let unsubSentFriendReqs = null;
         let unsubInbox = null;
         let unsubSent = null;
         let unsubAdminFeedback = null;
         let unsubMyFeedback = null;
+        let hasLoadedIncomingFriendReqsOnce = false;
+        const syncingAcceptedFriendUids = new Set();
+        const respondingFriendReqIds = new Set();
         let adminFeedbackList = [];
         let myFeedbackList = [];
         const ADMIN_FEEDBACK_EMAIL = 'emrahakyaz7@gmail.com';
@@ -10142,10 +10390,18 @@
 
         function clearCloudListeners() {
             if (typeof unsubFriends === 'function') { unsubFriends(); unsubFriends = null; }
+            if (typeof unsubIncomingFriendReqs === 'function') { unsubIncomingFriendReqs(); unsubIncomingFriendReqs = null; }
+            if (typeof unsubSentFriendReqs === 'function') { unsubSentFriendReqs(); unsubSentFriendReqs = null; }
             if (typeof unsubInbox === 'function') { unsubInbox(); unsubInbox = null; }
             if (typeof unsubSent === 'function') { unsubSent(); unsubSent = null; }
             if (typeof unsubMyFeedback === 'function') { unsubMyFeedback(); unsubMyFeedback = null; }
+            cloudIncomingFriendRequests = [];
+            cloudSentFriendRequests = [];
+            hasLoadedIncomingFriendReqsOnce = false;
+            syncingAcceptedFriendUids.clear();
+            respondingFriendReqIds.clear();
             myFeedbackList = [];
+            renderIncomingFriendRequestsUI();
             renderUserFeedbackHistoryUI();
         }
 
@@ -10168,6 +10424,7 @@
                 badge.textContent = repliedCount > 1 ? `${repliedCount} Yanıt` : 'Yanıt var';
                 badge.classList.toggle('hidden', repliedCount === 0);
             }
+            if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
 
             if (!box || !listEl) return;
             if (myFeedbackList.length === 0) {
@@ -10458,6 +10715,122 @@
             lucide.createIcons();
         }
 
+        function renderIncomingFriendRequestsUI() {
+            const box = document.getElementById('incomingFriendRequestsBox');
+            const badge = document.getElementById('incomingFriendReqBadge');
+            const listEl = document.getElementById('incomingFriendRequestsList');
+            const pending = (Array.isArray(cloudIncomingFriendRequests) ? cloudIncomingFriendRequests : [])
+                .filter(r => r.status === 'pending');
+
+            if (badge) badge.textContent = String(pending.length);
+            if (box && listEl) {
+                if (pending.length === 0) {
+                    box.classList.add('hidden');
+                    listEl.innerHTML = '';
+                } else {
+                    box.classList.remove('hidden');
+                    listEl.innerHTML = pending.map(req => `
+                        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white dark:bg-[#111419] border border-amber-300/70 dark:border-amber-500/20">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">${escapeHtmlReaderText(req.senderAvatar || 'AR')}</div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtmlReaderText(req.senderName || 'Kullanıcı')}</div>
+                                    <div class="text-[10px] font-mono text-slate-500 dark:text-zinc-400 truncate">${escapeHtmlReaderText(req.senderCode || '')}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-accept-friend-req="${escapeHtmlReaderText(req.requestId)}" class="h-7 px-2.5 rounded-lg bg-scan-mint hover:bg-scan-mintHover text-white text-[11px] font-bold transition">Kabul Et</button>
+                                <button type="button" data-decline-friend-req="${escapeHtmlReaderText(req.requestId)}" class="h-7 px-2.5 rounded-lg bg-slate-200/80 dark:bg-white/10 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 text-slate-700 dark:text-zinc-200 text-[11px] font-semibold transition">Reddet</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    listEl.querySelectorAll('[data-accept-friend-req]').forEach(btn => {
+                        btn.addEventListener('click', () => respondToFriendRequest(btn.dataset.acceptFriendReq, 'accepted'));
+                    });
+                    listEl.querySelectorAll('[data-decline-friend-req]').forEach(btn => {
+                        btn.addEventListener('click', () => respondToFriendRequest(btn.dataset.declineFriendReq, 'declined'));
+                    });
+                }
+            }
+            if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
+            lucide.createIcons();
+        }
+
+        async function syncAcceptedFriendRequests() {
+            if (!fbDb || !currentCloudUser) return;
+            const uid = currentCloudUser.uid;
+            const accepted = (Array.isArray(cloudSentFriendRequests) ? cloudSentFriendRequests : [])
+                .filter(r => r.status === 'accepted' && r.recipientUid && r.recipientUid !== uid);
+            if (accepted.length === 0) return;
+
+            const { doc, setDoc, serverTimestamp } = window.FirebaseSDK;
+            for (const req of accepted) {
+                if (cloudFriendsList.some(f => f.friendUid === req.recipientUid)) continue;
+                if (syncingAcceptedFriendUids.has(req.recipientUid)) continue;
+                syncingAcceptedFriendUids.add(req.recipientUid);
+                const friendPath = `users/${uid}/friends/${req.recipientUid}`;
+                try {
+                    await setDoc(doc(fbDb, 'users', uid, 'friends', req.recipientUid), {
+                        ownerUid: uid,
+                        friendUid: req.recipientUid,
+                        friendCode: req.recipientCode,
+                        displayName: String(req.recipientName || 'Arkadaş').trim().slice(0, 48) || 'Arkadaş',
+                        avatarInitial: String(req.recipientAvatar || getInitialsFromName(req.recipientName)).slice(0, 4) || 'AR',
+                        addedAt: serverTimestamp()
+                    });
+                    showToast(`${req.recipientName || 'Arkadaşınız'} arkadaşlık isteğinizi kabul etti!`);
+                } catch (error) {
+                    syncingAcceptedFriendUids.delete(req.recipientUid);
+                    handleFirestoreError(error, OperationType.CREATE, friendPath);
+                }
+            }
+        }
+
+        async function respondToFriendRequest(requestId, decision) {
+            if (!fbDb || !currentCloudUser || !requestId) return;
+            if (respondingFriendReqIds.has(requestId)) return;
+            const req = cloudIncomingFriendRequests.find(r => r.requestId === requestId);
+            if (!req || req.status !== 'pending') return;
+
+            respondingFriendReqIds.add(requestId);
+            const uid = currentCloudUser.uid;
+            const { doc, writeBatch, updateDoc, serverTimestamp } = window.FirebaseSDK;
+            const reqPath = `friendRequests/${requestId}`;
+            try {
+                if (decision === 'accepted') {
+                    const batch = writeBatch(fbDb);
+                    batch.update(doc(fbDb, 'friendRequests', requestId), {
+                        status: 'accepted',
+                        updatedAt: serverTimestamp()
+                    });
+                    if (!cloudFriendsList.some(f => f.friendUid === req.senderUid)) {
+                        batch.set(doc(fbDb, 'users', uid, 'friends', req.senderUid), {
+                            ownerUid: uid,
+                            friendUid: req.senderUid,
+                            friendCode: req.senderCode,
+                            displayName: String(req.senderName || 'Arkadaş').trim().slice(0, 48) || 'Arkadaş',
+                            avatarInitial: String(req.senderAvatar || getInitialsFromName(req.senderName)).slice(0, 4) || 'AR',
+                            addedAt: serverTimestamp()
+                        });
+                    }
+                    await batch.commit();
+                    showToast(`${req.senderName || 'Kullanıcı'} ile artık arkadaşsınız!`);
+                } else {
+                    await updateDoc(doc(fbDb, 'friendRequests', requestId), {
+                        status: 'declined',
+                        updatedAt: serverTimestamp()
+                    });
+                    showToast('Arkadaşlık isteği reddedildi.');
+                }
+            } catch (error) {
+                showToast('İstek güncellenemedi.', 'error');
+                handleFirestoreError(error, OperationType.UPDATE, reqPath);
+            } finally {
+                respondingFriendReqIds.delete(requestId);
+            }
+        }
+
         function renderSharedDocsListsUI() {
             const inboxEl = document.getElementById('sharedInboxListContainer');
             const sentEl = document.getElementById('sharedSentListContainer');
@@ -10468,6 +10841,7 @@
                 unreadBadge.textContent = String(unreadCount);
                 unreadBadge.classList.toggle('hidden', unreadCount === 0);
             }
+            if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
 
             if (inboxEl) {
                 if (cloudInboxList.length === 0) {
@@ -10708,8 +11082,47 @@
                     cloudFriendsList.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || '', 'tr'));
                     renderFriendsListUI();
                     renderSharedDocsListsUI();
+                    syncAcceptedFriendRequests();
+                    if (pendingFoundProfileCard) syncFoundCodeCardActionButton(pendingFoundProfileCard);
                 },
                 (error) => handleFirestoreError(error, OperationType.LIST, friendsPath)
+            );
+
+            unsubIncomingFriendReqs = onSnapshot(
+                query(collection(fbDb, 'friendRequests'), where('recipientUid', '==', uid), limit(50)),
+                (snap) => {
+                    const prevPendingIds = new Set(
+                        cloudIncomingFriendRequests.filter(r => r.status === 'pending').map(r => r.requestId)
+                    );
+                    cloudIncomingFriendRequests = snap.docs
+                        .map(d => d.data())
+                        .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+                    if (hasLoadedIncomingFriendReqsOnce) {
+                        const newlyArrived = cloudIncomingFriendRequests.filter(
+                            r => r.status === 'pending' && !prevPendingIds.has(r.requestId)
+                        );
+                        if (newlyArrived.length > 0) {
+                            showToast(`${newlyArrived[0].senderName || 'Bir kullanıcı'} size arkadaşlık isteği gönderdi!`);
+                        }
+                    }
+                    hasLoadedIncomingFriendReqsOnce = true;
+                    renderIncomingFriendRequestsUI();
+                    if (pendingFoundProfileCard) syncFoundCodeCardActionButton(pendingFoundProfileCard);
+                },
+                (error) => handleFirestoreError(error, OperationType.LIST, 'friendRequests')
+            );
+
+            unsubSentFriendReqs = onSnapshot(
+                query(collection(fbDb, 'friendRequests'), where('senderUid', '==', uid), limit(50)),
+                (snap) => {
+                    cloudSentFriendRequests = snap.docs
+                        .map(d => d.data())
+                        .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+                    syncAcceptedFriendRequests();
+                    if (pendingFoundProfileCard) syncFoundCodeCardActionButton(pendingFoundProfileCard);
+                    if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
+                },
+                (error) => handleFirestoreError(error, OperationType.LIST, 'friendRequests')
             );
 
             const inboxQuery = query(
@@ -10761,6 +11174,35 @@
             );
         }
 
+        function syncFoundCodeCardActionButton(data) {
+            const addBtn = document.getElementById('addFoundFriendBtn');
+            if (!addBtn || !data || !currentCloudUser) return;
+            const isSelf = data.ownerUid === currentCloudUser.uid;
+            const isAlreadyFriend = cloudFriendsList.some(f => f.friendUid === data.ownerUid);
+            const hasIncomingPending = cloudIncomingFriendRequests.some(
+                r => r.senderUid === data.ownerUid && r.status === 'pending'
+            );
+            const hasSentPending = cloudSentFriendRequests.some(
+                r => r.recipientUid === data.ownerUid && r.status === 'pending'
+            );
+
+            addBtn.classList.toggle('hidden', isSelf);
+            if (isAlreadyFriend) {
+                addBtn.disabled = true;
+                addBtn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Zaten Arkadaş</span>';
+            } else if (hasIncomingPending) {
+                addBtn.disabled = false;
+                addBtn.innerHTML = '<i data-lucide="user-check" class="w-3.5 h-3.5"></i><span>İsteği Kabul Et</span>';
+            } else if (hasSentPending) {
+                addBtn.disabled = true;
+                addBtn.innerHTML = '<i data-lucide="clock" class="w-3.5 h-3.5"></i><span>İstek Gönderildi</span>';
+            } else {
+                addBtn.disabled = false;
+                addBtn.innerHTML = '<i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Arkadaşlık İsteği Gönder</span>';
+            }
+            lucide.createIcons();
+        }
+
         async function lookupProfileByCode(rawCode, autoAddFriend = false) {
             if (!fbDb || !currentCloudUser) {
                 showToast('Bulut bağlantısı henüz hazır değil, lütfen internet bağlantınızı kontrol edin.', 'error');
@@ -10794,57 +11236,101 @@
             const data = snap.data();
             pendingFoundProfileCard = data;
             if (autoAddFriend && data.ownerUid !== currentCloudUser.uid) {
-                await addFoundFriendToCloud(data);
+                await sendFriendRequestToCloud(data);
                 return;
             }
 
             const avatarEl = document.getElementById('foundCodeAvatar');
             const nameEl = document.getElementById('foundCodeName');
             const metaEl = document.getElementById('foundCodeMeta');
-            const addBtn = document.getElementById('addFoundFriendBtn');
             const isSelf = data.ownerUid === currentCloudUser.uid;
-            const isAlreadyFriend = cloudFriendsList.some(f => f.friendUid === data.ownerUid);
 
             if (avatarEl) avatarEl.textContent = data.avatarInitial || getInitialsFromName(data.displayName);
             if (nameEl) nameEl.textContent = data.displayName || 'SmartScan Kullanıcısı';
             if (metaEl) metaEl.textContent = `${data.code} · ${data.theme === 'dark' ? 'Koyu Tema' : 'Açık Tema'} · OCR: ${(data.ocrLang || 'tur').toUpperCase()}${isSelf ? ' (Sizin Kodunuz)' : ''}`;
-            if (addBtn) {
-                addBtn.classList.toggle('hidden', isSelf);
-                addBtn.disabled = isAlreadyFriend;
-                addBtn.innerHTML = isAlreadyFriend
-                    ? '<i data-lucide="check" class="w-3.5 h-3.5"></i><span>Zaten Arkadaş</span>'
-                    : '<i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Arkadaş Olarak Ekle</span>';
-            }
+            syncFoundCodeCardActionButton(data);
             previewCard?.classList.remove('hidden');
             lucide.createIcons();
         }
 
-        async function addFoundFriendToCloud(cardData) {
+        async function sendFriendRequestToCloud(cardData) {
             if (!fbDb || !currentCloudUser || !cardData) return;
-            if (cardData.ownerUid === currentCloudUser.uid) {
-                showToast('Kendi kodunuzu arkadaş olarak ekleyemezsiniz.', 'error');
+            const uid = currentCloudUser.uid;
+            if (cardData.ownerUid === uid) {
+                showToast('Kendi kodunuza arkadaşlık isteği gönderemezsiniz.', 'error');
                 return;
             }
-            const { doc, setDoc, serverTimestamp } = window.FirebaseSDK;
-            const uid = currentCloudUser.uid;
-            const friendPath = `users/${uid}/friends/${cardData.ownerUid}`;
-            try {
-                await setDoc(doc(fbDb, 'users', uid, 'friends', cardData.ownerUid), {
-                    ownerUid: uid,
-                    friendUid: cardData.ownerUid,
-                    friendCode: cardData.code,
-                    displayName: String(cardData.displayName || 'Arkadaş').slice(0, 48),
-                    avatarInitial: String(cardData.avatarInitial || getInitialsFromName(cardData.displayName)).slice(0, 4),
-                    addedAt: serverTimestamp()
-                });
+            if (cloudFriendsList.some(f => f.friendUid === cardData.ownerUid)) {
+                showToast('Bu kullanıcı zaten arkadaş listenizde.');
+                return;
+            }
+
+            const incomingPending = cloudIncomingFriendRequests.find(
+                r => r.senderUid === cardData.ownerUid && r.status === 'pending'
+            );
+            if (incomingPending) {
+                await respondToFriendRequest(incomingPending.requestId, 'accepted');
                 document.getElementById('foundCodeProfileCard')?.classList.add('hidden');
-                document.getElementById('friendCodeInput').value = '';
-                showToast(`${cardData.displayName} arkadaş listenize eklendi!`);
+                const codeInput = document.getElementById('friendCodeInput');
+                if (codeInput) codeInput.value = '';
+                return;
+            }
+
+            if (cloudSentFriendRequests.some(r => r.recipientUid === cardData.ownerUid && r.status === 'pending')) {
+                showToast('Bu kullanıcıya zaten bekleyen bir arkadaşlık isteğiniz var.');
+                return;
+            }
+
+            if (!currentCloudProfile || !currentCloudProfile.friendCode) {
+                await ensureCloudUserProfile(currentCloudUser);
+            }
+            const senderCode = currentCloudProfile?.friendCode || getOrCreateLocalFriendCode();
+            const senderName = String(currentCloudProfile?.displayName || 'SmartScan Kullanıcısı').trim().slice(0, 48) || 'SmartScan Kullanıcısı';
+            const senderAvatar = String(getInitialsFromName(senderName)).slice(0, 4) || 'SS';
+            const recipientName = String(cardData.displayName || 'Arkadaş').trim().slice(0, 48) || 'Arkadaş';
+            const recipientAvatar = String(cardData.avatarInitial || getInitialsFromName(recipientName)).slice(0, 4) || 'AR';
+
+            const { doc, getDoc, setDoc, deleteDoc, serverTimestamp } = window.FirebaseSDK;
+            const rawReqId = `${uid}_${cardData.ownerUid}`.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 128);
+            const reqRef = doc(fbDb, 'friendRequests', rawReqId);
+            const reqPath = `friendRequests/${rawReqId}`;
+
+            try {
+                const existingSnap = await getDoc(reqRef);
+                if (existingSnap.exists()) {
+                    const prev = existingSnap.data();
+                    if (prev?.status === 'pending') {
+                        showToast('Arkadaşlık isteğiniz zaten beklemede.');
+                        return;
+                    }
+                    await deleteDoc(reqRef);
+                }
+
+                await setDoc(reqRef, {
+                    requestId: rawReqId,
+                    senderUid: uid,
+                    senderName,
+                    senderCode,
+                    senderAvatar,
+                    recipientUid: cardData.ownerUid,
+                    recipientName,
+                    recipientCode: cardData.code,
+                    recipientAvatar,
+                    status: 'pending',
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+
+                document.getElementById('foundCodeProfileCard')?.classList.add('hidden');
+                const codeInput = document.getElementById('friendCodeInput');
+                if (codeInput) codeInput.value = '';
+                showToast(`${recipientName} kullanıcısına arkadaşlık isteği gönderildi!`);
             } catch (error) {
-                showToast('Arkadaş eklenemedi.', 'error');
-                handleFirestoreError(error, OperationType.CREATE, friendPath);
+                showToast('Arkadaşlık isteği gönderilemedi.', 'error');
+                handleFirestoreError(error, OperationType.CREATE, reqPath);
             }
         }
+        const addFoundFriendToCloud = sendFriendRequestToCloud;
 
         async function removeFriendByUid(friendUid) {
             if (!fbDb || !currentCloudUser || !friendUid) return;
@@ -11610,6 +12096,7 @@
                         signOutBtn?.classList.add('hidden');
                     }
                     syncProfileCloudSyncBarUI();
+                    if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
                 }
 
                 let isApplyingCloudSync = false;
@@ -11980,11 +12467,14 @@
                     if (!user) {
                         currentCloudProfile = null;
                         cloudFriendsList = [];
+                        cloudIncomingFriendRequests = [];
+                        cloudSentFriendRequests = [];
                         cloudInboxList = [];
                         cloudSentList = [];
                         lastCloudSyncTimeLabel = '';
                         clearCloudListeners();
                         renderCloudAuthUI();
+                        if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
                         if (!triedAutoAnon && isAuthOnboardingDismissed()) {
                             triedAutoAnon = true;
                             await ensureAnonymousSession();
@@ -12204,6 +12694,223 @@
             }
         }
 
+        function renderHeaderNotificationsUI() {
+            const badge = document.getElementById('headerNotifBadge');
+            const pill = document.getElementById('headerNotifCountPill');
+            const versionFooter = document.getElementById('headerNotifVersionStatus');
+            const listEl = document.getElementById('headerNotifList');
+            const items = [];
+            const appVer = window.__smartscanAppVersion || '1.2.0';
+
+            if (window.__smartscanPendingUpdate) {
+                const u = window.__smartscanPendingUpdate;
+                items.push({
+                    kind: 'update',
+                    icon: 'sparkles',
+                    iconColor: 'text-scan-mint bg-emerald-500/12',
+                    badgeText: 'Güncelleme',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                    title: u.type === 'pwa' ? 'Yeni Uygulama Sürümü Hazır' : `Yeni Güncelleme Mevcut (v${escapeHtmlReaderText(u.version)})`,
+                    subtitle: u.type === 'apk'
+                        ? `Mevcut: v${escapeHtmlReaderText(appVer)} · Yeni APK sürümünü indirin.`
+                        : 'Yeni özellikleri yüklemek için Şimdi Güncelle düğmesine dokunun.',
+                    ctaLabel: u.type === 'apk' ? 'İndir' : 'Şimdi Güncelle'
+                });
+            }
+
+            const pendingReqs = (Array.isArray(cloudIncomingFriendRequests) ? cloudIncomingFriendRequests : [])
+                .filter(r => r.status === 'pending');
+            pendingReqs.forEach(req => {
+                items.push({
+                    kind: 'friend_request',
+                    requestId: req.requestId,
+                    avatarInitial: escapeHtmlReaderText(req.senderAvatar || 'AR'),
+                    title: `${escapeHtmlReaderText(req.senderName || 'Kullanıcı')}`,
+                    subtitle: `Arkadaşlık isteği gönderdi · ${escapeHtmlReaderText(req.senderCode || '')}`
+                });
+            });
+
+            if (currentCloudUser && !currentCloudUser.isAnonymous && !currentCloudUser.emailVerified) {
+                items.push({
+                    kind: 'verify_email',
+                    icon: 'mail-warning',
+                    iconColor: 'text-amber-600 dark:text-amber-400 bg-amber-500/12',
+                    badgeText: 'Hesap',
+                    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+                    title: 'E-posta Doğrulaması Bekleniyor',
+                    subtitle: `${escapeHtmlReaderText(currentCloudUser.email || 'Hesabınız')} için doğrulama bağlantısını onaylayın.`
+                });
+            }
+
+            const unreadDocs = (Array.isArray(cloudInboxList) ? cloudInboxList : []).filter(d => d.status === 'sent');
+            unreadDocs.forEach(docItem => {
+                items.push({
+                    kind: 'inbox',
+                    icon: 'file-down',
+                    iconColor: 'text-blue-600 dark:text-blue-400 bg-blue-500/12',
+                    badgeText: 'Belge',
+                    badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+                    title: `Yeni belge: ${escapeHtmlReaderText(docItem.title)}`,
+                    subtitle: `Gönderen: ${escapeHtmlReaderText(docItem.senderName || 'Arkadaşınız')} · ${Number(docItem.pageCount || 1)} sayfa`
+                });
+            });
+
+            const repliedFeedbacks = (Array.isArray(myFeedbackList) ? myFeedbackList : []).filter(f => f.adminReply && String(f.adminReply).trim());
+            repliedFeedbacks.forEach(fb => {
+                items.push({
+                    kind: 'feedback',
+                    icon: 'message-square-text',
+                    iconColor: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/12',
+                    badgeText: 'Yanıt',
+                    badgeClass: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400',
+                    title: `Geri bildirim yanıtı (${escapeHtmlReaderText(fb.category || 'Bilgi')})`,
+                    subtitle: escapeHtmlReaderText(String(fb.adminReply).trim().slice(0, 80))
+                });
+            });
+
+            if (badge) {
+                badge.textContent = items.length > 9 ? '9+' : String(items.length);
+                badge.classList.toggle('hidden', items.length === 0);
+            }
+            if (pill) {
+                pill.textContent = `${items.length} yeni`;
+                pill.classList.toggle('hidden', items.length === 0);
+            }
+            if (versionFooter) {
+                if (window.__smartscanPendingUpdate) {
+                    versionFooter.textContent = `Sürüm v${appVer} · Yeni sürüm hazır`;
+                } else if (window.__smartscanUpdateCheckedStatus === 'güncel') {
+                    versionFooter.textContent = `Sürüm v${appVer} · Güncel`;
+                } else {
+                    versionFooter.textContent = `Sürüm v${appVer}`;
+                }
+            }
+
+            if (!listEl) return;
+            if (items.length === 0) {
+                listEl.innerHTML = `
+                    <div class="px-4 py-6 text-center space-y-2">
+                        <div class="w-9 h-9 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-400 dark:text-zinc-500 flex items-center justify-center mx-auto">
+                            <i data-lucide="bell-off" class="w-4 h-4"></i>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-700 dark:text-zinc-200">Yeni bildirim yok</p>
+                        <p class="text-[11px] text-slate-400 dark:text-zinc-500 leading-relaxed">Uygulama güncellemeleri, arkadaşlık istekleri, gelen belgeler ve yanıtlar burada görünür.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            listEl.innerHTML = items.map((item, idx) => {
+                if (item.kind === 'friend_request') {
+                    const safeReqId = escapeHtmlReaderText(item.requestId);
+                    return `
+                        <div class="px-4 py-3 space-y-2.5 hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition">
+                            <div class="flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${item.avatarInitial}</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${item.title}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[9px] font-bold shrink-0">Arkadaşlık İsteği</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate">${item.subtitle}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pl-11">
+                                <button type="button" data-notif-accept-req="${safeReqId}" class="h-7 px-3 rounded-lg bg-scan-mint hover:bg-scan-mintHover text-white text-[11px] font-bold transition">Kabul Et</button>
+                                <button type="button" data-notif-decline-req="${safeReqId}" class="h-7 px-3 rounded-lg bg-slate-200/80 dark:bg-white/10 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 text-slate-700 dark:text-zinc-200 text-[11px] font-semibold transition">Reddet</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <button type="button" data-notif-idx="${idx}" data-notif-kind="${item.kind}" class="w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-start gap-3 transition">
+                        <span class="w-8 h-8 rounded-xl ${item.iconColor} flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-900 dark:text-white truncate">${item.title}</span>
+                                ${item.badgeText ? `<span class="px-1.5 py-0.5 rounded ${item.badgeClass} text-[9px] font-bold shrink-0">${item.badgeText}</span>` : ''}
+                            </span>
+                            <span class="block text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-2 mt-0.5">${item.subtitle}</span>
+                            ${item.ctaLabel ? `<span class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-1 rounded-lg bg-scan-mint text-white text-[10px] font-bold">${item.ctaLabel}</span>` : ''}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-notif-accept-req]').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    btn.disabled = true;
+                    await respondToFriendRequest(btn.dataset.notifAcceptReq, 'accepted');
+                });
+            });
+            listEl.querySelectorAll('[data-notif-decline-req]').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    btn.disabled = true;
+                    await respondToFriendRequest(btn.dataset.notifDeclineReq, 'declined');
+                });
+            });
+
+            listEl.querySelectorAll('[data-notif-kind]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('headerNotifDropdown')?.classList.add('hidden');
+                    const kind = btn.dataset.notifKind;
+                    if (kind === 'update') {
+                        window.__smartscanPendingUpdate?.apply?.();
+                    } else if (kind === 'verify_email') {
+                        if (typeof setHomeSection === 'function') setHomeSection('profile');
+                        document.getElementById('profileEmailVerifyBar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else if (kind === 'inbox') {
+                        if (typeof setHomeSection === 'function') setHomeSection('profile');
+                        document.getElementById('sharedDocsSectionCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else if (kind === 'feedback') {
+                        document.getElementById('profileFeedbackBtn')?.click();
+                    }
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function initHeaderNotificationsUI() {
+            const btn = document.getElementById('headerNotifBtn');
+            const dropdown = document.getElementById('headerNotifDropdown');
+            const wrapper = document.getElementById('headerNotifWrapper');
+            const quickUpdateBtn = document.getElementById('notifCheckUpdatesQuickBtn');
+            const goFriendsBtn = document.getElementById('notifGoFriendsQuickBtn');
+
+            btn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                renderHeaderNotificationsUI();
+                dropdown?.classList.toggle('hidden');
+            });
+
+            quickUpdateBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown?.classList.add('hidden');
+                window.__smartscanCheckAppUpdates?.(true);
+            });
+
+            goFriendsBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown?.classList.add('hidden');
+                if (typeof setHomeSection === 'function') setHomeSection('profile');
+                document.getElementById('friendsSectionCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!dropdown || dropdown.classList.contains('hidden')) return;
+                if (wrapper && !wrapper.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            renderHeaderNotificationsUI();
+        }
+
         async function initSmartScanApp() {
             let savedTheme = null;
             try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY); } catch (_) {}
@@ -12227,6 +12934,7 @@
             renderHomeDashboard();
             syncProfileSectionUI();
             syncOfflineStatusIndicator(false);
+            initHeaderNotificationsUI();
             initPwaInstallAndServiceWorker();
             initFirebaseCloudSystem();
             lucide.createIcons();

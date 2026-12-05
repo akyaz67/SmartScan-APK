@@ -396,6 +396,86 @@
         }
       },
       "required": ["docId", "ownerUid", "pageIndex", "imageData", "ocrText", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request sent from one user to another via profile code.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "senderCode": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^SS-[A-Z0-9]{4}-[A-Z0-9]{4}$"
+        },
+        "senderAvatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "recipientUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "recipientCode": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^SS-[A-Z0-9]{4}-[A-Z0-9]{4}$"
+        },
+        "recipientAvatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "requestId",
+        "senderUid",
+        "senderName",
+        "senderCode",
+        "senderAvatar",
+        "recipientUid",
+        "recipientName",
+        "recipientCode",
+        "recipientAvatar",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -430,6 +510,10 @@
     "/feedback/{feedbackId}": {
       "schema": { "$ref": "#/entities/FeedbackItem" },
       "description": "User feedback messages readable and manageable only by the bootstrapped admin."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests sent between users via profile code."
     }
   }
 }

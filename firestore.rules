@@ -83,6 +83,31 @@ service cloud.firestore {
         && data.addedAt is timestamp;
     }
 
+    function isValidFriendRequest(data) {
+      return data.keys().hasAll([
+        'requestId', 'senderUid', 'senderName', 'senderCode', 'senderAvatar',
+        'recipientUid', 'recipientName', 'recipientCode', 'recipientAvatar',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'requestId', 'senderUid', 'senderName', 'senderCode', 'senderAvatar',
+        'recipientUid', 'recipientName', 'recipientCode', 'recipientAvatar',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.requestId)
+      && isValidId(data.senderUid)
+      && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 48
+      && isValidFriendCode(data.senderCode)
+      && data.senderAvatar is string && data.senderAvatar.size() >= 1 && data.senderAvatar.size() <= 4
+      && isValidId(data.recipientUid)
+      && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 48
+      && isValidFriendCode(data.recipientCode)
+      && data.recipientAvatar is string && data.recipientAvatar.size() >= 1 && data.recipientAvatar.size() <= 4
+      && data.status in ['pending', 'accepted', 'declined']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
     function isValidUserDocument(data) {
       return data.keys().hasAll(['docId', 'ownerUid', 'localId', 'title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['docId', 'ownerUid', 'localId', 'title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
@@ -290,6 +315,49 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarInitial', 'theme', 'ocrLang', 'updatedAt']);
       allow delete: if false;
+    }
+
+    // --- Friend Requests (Sent / Incoming Notifications) ---
+    match /friendRequests/{requestId} {
+      allow get: if isSignedIn()
+        && isValidId(requestId)
+        && (existing().senderUid == request.auth.uid || existing().recipientUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.senderUid == request.auth.uid || resource.data.recipientUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(requestId)
+        && isValidFriendRequest(incoming())
+        && incoming().requestId == requestId
+        && incoming().senderUid == request.auth.uid
+        && incoming().recipientUid != request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/profileCodes/$(incoming().senderCode))
+        && get(/databases/$(database)/documents/profileCodes/$(incoming().senderCode)).data.ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/profileCodes/$(incoming().recipientCode))
+        && get(/databases/$(database)/documents/profileCodes/$(incoming().recipientCode)).data.ownerUid == incoming().recipientUid;
+      allow update: if isSignedIn()
+        && isValidId(requestId)
+        && isValidFriendRequest(incoming())
+        && existing().recipientUid == request.auth.uid
+        && existing().status == 'pending'
+        && incoming().status in ['accepted', 'declined']
+        && incoming().requestId == existing().requestId
+        && incoming().senderUid == existing().senderUid
+        && incoming().senderName == existing().senderName
+        && incoming().senderCode == existing().senderCode
+        && incoming().senderAvatar == existing().senderAvatar
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().recipientName == existing().recipientName
+        && incoming().recipientCode == existing().recipientCode
+        && incoming().recipientAvatar == existing().recipientAvatar
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isSignedIn()
+        && isValidId(requestId)
+        && (existing().senderUid == request.auth.uid || existing().recipientUid == request.auth.uid);
     }
 
     // --- Shared Documents & Pages ---

@@ -9,6 +9,7 @@
 6. **Master Gate on Pages**: Every `sharedDocuments/{shareId}/pages/{pageId}` write checks the parent `sharedDocuments/{shareId}` document via `get()` / `exists()` (or `getAfter()` for atomic batch creation) so `senderUid` and `recipientUid` match the parent envelope and cannot be forged.
 7. **Terminal State Locking**: A `sharedDocuments/{shareId}` record starts with `status == 'sent'`. Only the `recipientUid` may transition `status` from `'sent'` to `'received'` (with `affectedKeys().hasOnly(['status', 'updatedAt'])`). Once `'received'`, no further status updates are allowed.
 8. **Query Enforcement**: Every `allow list` rule evaluates `resource.data` directly against `request.auth.uid` without `get()` lookups.
+9. **Friend Request State & Participant Integrity**: A `friendRequests/{requestId}` document may only be created with `senderUid == request.auth.uid`, `recipientUid != request.auth.uid`, `status == 'pending'`, valid `profileCodes` matching both UIDs, and `request.time` timestamps. Only `recipientUid` can transition `status` from `'pending'` to `'accepted'` or `'declined'` (terminal state lock).
 
 ## 2. The "Dirty Dozen" Payloads (Expected: PERMISSION_DENIED)
 1. **Spoofed User Profile UID**: Creating `/users/victimUid` as `attackerUid` with `uid: "victimUid"`.
@@ -25,3 +26,4 @@
 12. **Blanket List Scraping**: Listing `/sharedDocuments` without a filter constraining `senderUid == request.auth.uid` or `recipientUid == request.auth.uid`, or listing `/profileCodes` altogether.
 13. **Cross-User Cloud Backup Access**: Reading, writing, or listing `/users/victimUid/documents` as `attackerUid`, or creating a backup page without a matching parent `/users/{userId}/documents/{docId}`.
 14. **Locked Vault Cloud Exclusion & Verified Email Backup**: Documents in the `Kilitli` folder must remain strictly local (rejected by rules if pushed to `/users/{userId}/documents`), and cloud document backup requires `request.auth.token.email_verified == true`.
+15. **Self/Spoofed Friend Request & Status Hijack**: Creating `/friendRequests/req1` targeting oneself, spoofing `senderUid != request.auth.uid`, creating with `status: 'accepted'`, or updating `status` from `'declined'` back to `'accepted'` as sender.

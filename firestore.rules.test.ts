@@ -133,5 +133,32 @@ export const DIRTY_DOZEN_CASES = [
     op: 'set',
     payload: { docId: 'd_vault1', ownerUid: 'verifiedUser', localId: 'vault1', title: 'Secret', folder: 'Kilitli', date: '', isFavorite: false, tags: [], pageCount: 1, clientUpdatedAt: 1000 },
     expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '16. Friend Request Status Skip / Self-Request',
+    actor: 'attacker',
+    path: 'friendRequests/attacker_attacker',
+    op: 'set',
+    payload: {
+      requestId: 'attacker_attacker',
+      senderUid: 'attacker',
+      senderName: 'Atk',
+      senderCode: 'SS-AAAA-BBBB',
+      senderAvatar: 'AT',
+      recipientUid: 'attacker',
+      recipientName: 'Atk',
+      recipientCode: 'SS-AAAA-BBBB',
+      recipientAvatar: 'AT',
+      status: 'accepted'
+    },
+    expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '17. Sender Attempting to Accept Own Friend Request',
+    actor: 'attacker',
+    path: 'friendRequests/attacker_victim',
+    op: 'update',
+    payload: { status: 'accepted' },
+    expected: 'PERMISSION_DENIED'
   }
 ];
