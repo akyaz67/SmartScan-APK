@@ -11171,6 +11171,12 @@
 
         async function loadFirebaseAppletConfig() {
             try {
+                if (window.AndroidApp && typeof window.AndroidApp.readAssetText === 'function') {
+                    const raw = window.AndroidApp.readAssetText('firebase-applet-config.json');
+                    if (raw) return JSON.parse(raw);
+                }
+            } catch (_) {}
+            try {
                 const res = await fetch('./firebase-applet-config.json');
                 if (res.ok) return await res.json();
             } catch (_) {}
@@ -11190,6 +11196,314 @@
         }
 
         async function initFirebaseCloudSystem() {
+            const AUTH_ONBOARDING_DISMISSED_KEY = 'smartscan_auth_onboarding_dismissed_v1';
+            let authWelcomeMode = 'register';
+            let authWelcomeSource = 'boot';
+            let preferDirectGoogleSignIn = false;
+            let triedAutoAnon = false;
+
+            function isAuthOnboardingDismissed() {
+                try { return localStorage.getItem(AUTH_ONBOARDING_DISMISSED_KEY) === '1'; } catch (_) { return false; }
+            }
+
+            function setAuthStatusMsg(msg = '', isSuccess = false) {
+                const el = document.getElementById('authFormStatusMsg');
+                if (!el) return;
+                if (!msg) {
+                    el.textContent = '';
+                    el.classList.add('hidden');
+                    return;
+                }
+                el.textContent = msg;
+                el.className = isSuccess
+                    ? 'text-xs font-semibold rounded-xl px-3 py-2 leading-relaxed bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20'
+                    : 'text-xs font-semibold rounded-xl px-3 py-2 leading-relaxed bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20';
+            }
+
+            function formatFirebaseAuthErrorTr(err) {
+                const code = err?.code || '';
+                if (code === 'auth/email-already-in-use') return 'Bu e-posta adresi zaten kayıtlı. Lütfen Giriş Yap sekmesini kullanın.';
+                if (code === 'auth/invalid-email' || code === 'auth/missing-email') return 'Lütfen geçerli bir e-posta adresi girin.';
+                if (code === 'auth/weak-password') return 'Şifre en az 6 karakter olmalıdır.';
+                if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') return 'E-posta adresi veya şifre hatalı.';
+                if (code === 'auth/too-many-requests') return 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.';
+                if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') return 'E-posta/Şifre girişi Firebase Console → Authentication → Sign-in method bölümünden henüz etkinleştirilmemiş.';
+                if (code === 'auth/network-request-failed') return 'İnternet bağlantınızı kontrol edip tekrar deneyin.';
+                if (code === 'auth/popup-blocked') return 'Açılır pencere engellendi. Tarayıcı izni verip tekrar deneyin.';
+                if (code === 'auth/unauthorized-domain') {
+                    const host = window.location.hostname || 'bu alan adı';
+                    return `Bu alan adı (${host}) Firebase Authentication yetkili alan adları listesinde değil. Firebase Console → Authentication → Settings → Authorized domains bölümüne ekleyin.`;
+                }
+                return `İşlem tamamlanamadı (${code || 'hata'}). Lütfen tekrar deneyin.`;
+            }
+
+            function syncAuthWelcomeTabUI() {
+                const isRegister = authWelcomeMode === 'register';
+                const regBtn = document.getElementById('authTabRegisterBtn');
+                const logBtn = document.getElementById('authTabLoginBtn');
+                const nameGroup = document.getElementById('authFullNameGroup');
+                const forgotRow = document.getElementById('authForgotPasswordRow');
+                const submitBtn = document.getElementById('authSubmitBtn');
+                const passInput = document.getElementById('authPasswordInput');
+
+                if (regBtn && logBtn) {
+                    regBtn.className = isRegister
+                        ? 'h-9 rounded-lg bg-white dark:bg-zinc-800 text-slate-900 dark:text-white text-xs font-bold shadow-xs transition'
+                        : 'h-9 rounded-lg text-slate-500 dark:text-zinc-400 text-xs font-semibold transition';
+                    logBtn.className = !isRegister
+                        ? 'h-9 rounded-lg bg-white dark:bg-zinc-800 text-slate-900 dark:text-white text-xs font-bold shadow-xs transition'
+                        : 'h-9 rounded-lg text-slate-500 dark:text-zinc-400 text-xs font-semibold transition';
+                }
+                nameGroup?.classList.toggle('hidden', !isRegister);
+                if (forgotRow) {
+                    forgotRow.classList.toggle('hidden', isRegister);
+                    forgotRow.classList.toggle('flex', !isRegister);
+                }
+                if (submitBtn) submitBtn.textContent = isRegister ? 'Kayıt Ol ve Devam Et' : 'Giriş Yap';
+                if (passInput) {
+                    passInput.setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
+                }
+                setAuthStatusMsg('');
+            }
+
+            function openAuthWelcomeModal(mode = 'register', source = 'boot') {
+                authWelcomeMode = mode === 'login' ? 'login' : 'register';
+                authWelcomeSource = source === 'profile' ? 'profile' : 'boot';
+                preferDirectGoogleSignIn = false;
+
+                const headerSkipBtn = document.getElementById('authHeaderSkipBtn');
+                const skipFooter = document.getElementById('authSkipFooter');
+                if (headerSkipBtn) headerSkipBtn.textContent = authWelcomeSource === 'profile' ? 'Kapat' : 'Atla';
+                skipFooter?.classList.toggle('hidden', authWelcomeSource === 'profile');
+
+                const passInput = document.getElementById('authPasswordInput');
+                if (passInput) {
+                    passInput.value = '';
+                    passInput.type = 'password';
+                }
+                const visBtn = document.getElementById('toggleAuthPasswordVisBtn');
+                if (visBtn) visBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
+
+                syncAuthWelcomeTabUI();
+                const modal = document.getElementById('authWelcomeModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                lucide.createIcons();
+            }
+
+            function closeAuthWelcomeModal(markDismissed = false) {
+                if (markDismissed) {
+                    try { localStorage.setItem(AUTH_ONBOARDING_DISMISSED_KEY, '1'); } catch (_) {}
+                }
+                const modal = document.getElementById('authWelcomeModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            window.openAuthWelcomeModal = openAuthWelcomeModal;
+            window.isAuthOnboardingDismissed = isAuthOnboardingDismissed;
+
+            document.getElementById('profileOpenAuthBtn')?.addEventListener('click', () => {
+                openAuthWelcomeModal('register', 'profile');
+            });
+            document.getElementById('authTabRegisterBtn')?.addEventListener('click', () => {
+                authWelcomeMode = 'register';
+                syncAuthWelcomeTabUI();
+            });
+            document.getElementById('authTabLoginBtn')?.addEventListener('click', () => {
+                authWelcomeMode = 'login';
+                syncAuthWelcomeTabUI();
+            });
+            document.getElementById('toggleAuthPasswordVisBtn')?.addEventListener('click', () => {
+                const input = document.getElementById('authPasswordInput');
+                const btn = document.getElementById('toggleAuthPasswordVisBtn');
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                if (btn) {
+                    btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+                    lucide.createIcons();
+                }
+            });
+            const handleSkipAuthOnboarding = async () => {
+                closeAuthWelcomeModal(true);
+                if (fbAuth && !fbAuth.currentUser) {
+                    triedAutoAnon = true;
+                    await ensureAnonymousSession();
+                }
+                if (authWelcomeSource === 'boot') {
+                    showToast('Misafir olarak devam ediyorsunuz.');
+                }
+            };
+            document.getElementById('authSkipGuestBtn')?.addEventListener('click', handleSkipAuthOnboarding);
+            document.getElementById('authHeaderSkipBtn')?.addEventListener('click', handleSkipAuthOnboarding);
+
+            document.getElementById('authWelcomeGoogleBtn')?.addEventListener('click', async () => {
+                if (window.location.protocol === 'file:') {
+                    setAuthStatusMsg('Google ile giriş güvenlik nedeniyle APK içindeki yerel dosyada açılamaz. APK içinde E-posta/Şifre ile kayıt/giriş yapabilir veya misafir devam edebilirsiniz.');
+                    return;
+                }
+                if (!fbAuth || !window.FirebaseSDK?.GoogleAuthProvider || !window.FirebaseSDK?.signInWithPopup) {
+                    setAuthStatusMsg('Bulut kimlik doğrulama henüz hazır değil.');
+                    return;
+                }
+                const btn = document.getElementById('authWelcomeGoogleBtn');
+                if (btn) btn.disabled = true;
+                setAuthStatusMsg('');
+                try {
+                    const provider = new window.FirebaseSDK.GoogleAuthProvider();
+                    provider.setCustomParameters({ prompt: 'select_account' });
+                    const shouldTryLink = authWelcomeSource === 'profile'
+                        && !preferDirectGoogleSignIn
+                        && fbAuth.currentUser?.isAnonymous
+                        && typeof window.FirebaseSDK?.linkWithPopup === 'function';
+                    if (shouldTryLink) {
+                        const linkRes = await window.FirebaseSDK.linkWithPopup(fbAuth.currentUser, provider);
+                        const linkedUser = linkRes?.user || fbAuth.currentUser;
+                        if (linkedUser) {
+                            currentCloudUser = linkedUser;
+                            const gName = (linkedUser.displayName || '').trim().slice(0, 48);
+                            if (gName && (!currentCloudProfile?.displayName || currentCloudProfile.displayName === 'SmartScan Kullanıcısı')) {
+                                await syncCloudProfileFields({ displayName: gName }).catch(() => {});
+                            }
+                            syncProfileSectionUI();
+                            syncLocalAndCloudDocuments(false).catch(() => {});
+                        }
+                    } else {
+                        await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
+                    }
+                    preferDirectGoogleSignIn = false;
+                    closeAuthWelcomeModal(true);
+                    showToast('Google hesabınızla giriş yapıldı!');
+                } catch (err) {
+                    const code = err?.code || '';
+                    if (code === 'auth/credential-already-in-use') {
+                        preferDirectGoogleSignIn = true;
+                        setAuthStatusMsg('Bu Google hesabı daha önce açılmış. Mevcut hesabınıza geçmek için tekrar "Google ile Devam Et"e dokunun.');
+                    } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                        setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            });
+
+            document.getElementById('authWelcomeForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!fbAuth || !window.FirebaseSDK) {
+                    setAuthStatusMsg('Kimlik doğrulama servisi henüz hazır değil.');
+                    return;
+                }
+                const isRegister = authWelcomeMode === 'register';
+                const fullName = (document.getElementById('authFullNameInput')?.value || '').trim().slice(0, 48);
+                const email = (document.getElementById('authEmailInput')?.value || '').trim();
+                const password = document.getElementById('authPasswordInput')?.value || '';
+
+                if (isRegister && fullName.length < 2) {
+                    setAuthStatusMsg('Lütfen ad soyad bilgisi girin (en az 2 karakter).');
+                    document.getElementById('authFullNameInput')?.focus();
+                    return;
+                }
+                if (!email || !email.includes('@')) {
+                    setAuthStatusMsg('Lütfen geçerli bir e-posta adresi girin.');
+                    document.getElementById('authEmailInput')?.focus();
+                    return;
+                }
+                if (password.length < 6) {
+                    setAuthStatusMsg('Şifre en az 6 karakter olmalıdır.');
+                    document.getElementById('authPasswordInput')?.focus();
+                    return;
+                }
+
+                const submitBtn = document.getElementById('authSubmitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = isRegister ? 'Hesap oluşturuluyor...' : 'Giriş yapılıyor...';
+                }
+                setAuthStatusMsg('');
+
+                try {
+                    if (isRegister) {
+                        pendingSignupDisplayName = fullName;
+                        let signedUser = null;
+                        const canLinkGuest = authWelcomeSource === 'profile'
+                            && fbAuth.currentUser?.isAnonymous
+                            && typeof window.FirebaseSDK.linkWithCredential === 'function'
+                            && typeof window.FirebaseSDK.EmailAuthProvider?.credential === 'function';
+                        if (canLinkGuest) {
+                            const cred = window.FirebaseSDK.EmailAuthProvider.credential(email, password);
+                            const res = await window.FirebaseSDK.linkWithCredential(fbAuth.currentUser, cred);
+                            signedUser = res?.user || fbAuth.currentUser;
+                        } else {
+                            const res = await window.FirebaseSDK.createUserWithEmailAndPassword(fbAuth, email, password);
+                            signedUser = res?.user || fbAuth.currentUser;
+                        }
+                        if (signedUser) currentCloudUser = signedUser;
+                        if (signedUser && typeof window.FirebaseSDK.updateProfile === 'function') {
+                            await window.FirebaseSDK.updateProfile(signedUser, { displayName: fullName }).catch(() => {});
+                        }
+                        try {
+                            localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: fullName }));
+                        } catch (_) {}
+                        if (currentCloudProfile) {
+                            await syncCloudProfileFields({ displayName: fullName }).catch(() => {});
+                        } else if (signedUser) {
+                            await ensureCloudUserProfile(signedUser).catch(() => {});
+                        }
+                        let verificationSent = false;
+                        if (signedUser && !signedUser.emailVerified && typeof window.FirebaseSDK.sendEmailVerification === 'function') {
+                            try {
+                                await window.FirebaseSDK.sendEmailVerification(signedUser);
+                                verificationSent = true;
+                            } catch (_) {}
+                        }
+                        syncProfileSectionUI();
+                        closeAuthWelcomeModal(true);
+                        if (signedUser?.emailVerified) {
+                            syncLocalAndCloudDocuments(false).catch(() => {});
+                        }
+                        showToast(verificationSent
+                            ? `Hoş geldiniz, ${fullName}! Doğrulama bağlantısı ${email} adresine gönderildi.`
+                            : `Hoş geldiniz, ${fullName}!`);
+                    } else {
+                        await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, email, password);
+                        closeAuthWelcomeModal(true);
+                        showToast('Hesabınıza giriş yapıldı!');
+                    }
+                } catch (err) {
+                    pendingSignupDisplayName = '';
+                    setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
+                } finally {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = authWelcomeMode === 'register' ? 'Kayıt Ol ve Devam Et' : 'Giriş Yap';
+                    }
+                }
+            });
+
+            document.getElementById('authForgotPasswordBtn')?.addEventListener('click', async () => {
+                const email = (document.getElementById('authEmailInput')?.value || '').trim();
+                if (!email || !email.includes('@')) {
+                    setAuthStatusMsg('Şifre sıfırlama bağlantısı göndermek için önce e-posta adresinizi yazın.');
+                    document.getElementById('authEmailInput')?.focus();
+                    return;
+                }
+                if (!fbAuth || typeof window.FirebaseSDK?.sendPasswordResetEmail !== 'function') {
+                    setAuthStatusMsg('Kimlik doğrulama servisi henüz hazır değil.');
+                    return;
+                }
+                try {
+                    await window.FirebaseSDK.sendPasswordResetEmail(fbAuth, email);
+                    setAuthStatusMsg('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu (ve spam klasörünü) kontrol edin.', true);
+                } catch (err) {
+                    setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
+                }
+            });
+
             if (!window.FirebaseSDK) return;
             try {
                 const firebaseConfig = await loadFirebaseAppletConfig();
@@ -11243,113 +11557,6 @@
                         }
                     }
                 })();
-
-                const AUTH_ONBOARDING_DISMISSED_KEY = 'smartscan_auth_onboarding_dismissed_v1';
-                let authWelcomeMode = 'register';
-                let authWelcomeSource = 'boot';
-                let preferDirectGoogleSignIn = false;
-
-                function isAuthOnboardingDismissed() {
-                    try { return localStorage.getItem(AUTH_ONBOARDING_DISMISSED_KEY) === '1'; } catch (_) { return false; }
-                }
-
-                function setAuthStatusMsg(msg = '', isSuccess = false) {
-                    const el = document.getElementById('authFormStatusMsg');
-                    if (!el) return;
-                    if (!msg) {
-                        el.textContent = '';
-                        el.classList.add('hidden');
-                        return;
-                    }
-                    el.textContent = msg;
-                    el.className = isSuccess
-                        ? 'text-xs font-semibold rounded-xl px-3 py-2 leading-relaxed bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20'
-                        : 'text-xs font-semibold rounded-xl px-3 py-2 leading-relaxed bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20';
-                }
-
-                function formatFirebaseAuthErrorTr(err) {
-                    const code = err?.code || '';
-                    if (code === 'auth/email-already-in-use') return 'Bu e-posta adresi zaten kayıtlı. Lütfen Giriş Yap sekmesini kullanın.';
-                    if (code === 'auth/invalid-email' || code === 'auth/missing-email') return 'Lütfen geçerli bir e-posta adresi girin.';
-                    if (code === 'auth/weak-password') return 'Şifre en az 6 karakter olmalıdır.';
-                    if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') return 'E-posta adresi veya şifre hatalı.';
-                    if (code === 'auth/too-many-requests') return 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.';
-                    if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') return 'E-posta/Şifre girişi Firebase Console → Authentication → Sign-in method bölümünden henüz etkinleştirilmemiş.';
-                    if (code === 'auth/network-request-failed') return 'İnternet bağlantınızı kontrol edip tekrar deneyin.';
-                    if (code === 'auth/popup-blocked') return 'Açılır pencere engellendi. Tarayıcı izni verip tekrar deneyin.';
-                    if (code === 'auth/unauthorized-domain') {
-                        const host = window.location.hostname || 'bu alan adı';
-                        return `Bu alan adı (${host}) Firebase Authentication yetkili alan adları listesinde değil. Firebase Console → Authentication → Settings → Authorized domains bölümüne ekleyin.`;
-                    }
-                    return `İşlem tamamlanamadı (${code || 'hata'}). Lütfen tekrar deneyin.`;
-                }
-
-                function syncAuthWelcomeTabUI() {
-                    const isRegister = authWelcomeMode === 'register';
-                    const regBtn = document.getElementById('authTabRegisterBtn');
-                    const logBtn = document.getElementById('authTabLoginBtn');
-                    const nameGroup = document.getElementById('authFullNameGroup');
-                    const forgotRow = document.getElementById('authForgotPasswordRow');
-                    const submitBtn = document.getElementById('authSubmitBtn');
-                    const passInput = document.getElementById('authPasswordInput');
-
-                    if (regBtn && logBtn) {
-                        regBtn.className = isRegister
-                            ? 'h-9 rounded-lg bg-white dark:bg-zinc-800 text-slate-900 dark:text-white text-xs font-bold shadow-xs transition'
-                            : 'h-9 rounded-lg text-slate-500 dark:text-zinc-400 text-xs font-semibold transition';
-                        logBtn.className = !isRegister
-                            ? 'h-9 rounded-lg bg-white dark:bg-zinc-800 text-slate-900 dark:text-white text-xs font-bold shadow-xs transition'
-                            : 'h-9 rounded-lg text-slate-500 dark:text-zinc-400 text-xs font-semibold transition';
-                    }
-                    nameGroup?.classList.toggle('hidden', !isRegister);
-                    if (forgotRow) {
-                        forgotRow.classList.toggle('hidden', isRegister);
-                        forgotRow.classList.toggle('flex', !isRegister);
-                    }
-                    if (submitBtn) submitBtn.textContent = isRegister ? 'Kayıt Ol ve Devam Et' : 'Giriş Yap';
-                    if (passInput) {
-                        passInput.setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
-                    }
-                    setAuthStatusMsg('');
-                }
-
-                function openAuthWelcomeModal(mode = 'register', source = 'boot') {
-                    authWelcomeMode = mode === 'login' ? 'login' : 'register';
-                    authWelcomeSource = source === 'profile' ? 'profile' : 'boot';
-                    preferDirectGoogleSignIn = false;
-
-                    const headerSkipBtn = document.getElementById('authHeaderSkipBtn');
-                    const skipFooter = document.getElementById('authSkipFooter');
-                    if (headerSkipBtn) headerSkipBtn.textContent = authWelcomeSource === 'profile' ? 'Kapat' : 'Atla';
-                    skipFooter?.classList.toggle('hidden', authWelcomeSource === 'profile');
-
-                    const passInput = document.getElementById('authPasswordInput');
-                    if (passInput) {
-                        passInput.value = '';
-                        passInput.type = 'password';
-                    }
-                    const visBtn = document.getElementById('toggleAuthPasswordVisBtn');
-                    if (visBtn) visBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i>';
-
-                    syncAuthWelcomeTabUI();
-                    const modal = document.getElementById('authWelcomeModal');
-                    if (modal) {
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
-                    }
-                    lucide.createIcons();
-                }
-
-                function closeAuthWelcomeModal(markDismissed = false) {
-                    if (markDismissed) {
-                        try { localStorage.setItem(AUTH_ONBOARDING_DISMISSED_KEY, '1'); } catch (_) {}
-                    }
-                    const modal = document.getElementById('authWelcomeModal');
-                    if (modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                }
 
                 function isVaultProtectedDoc(record) {
                     return (record?.folder || 'Genel') === 'Kilitli';
@@ -11759,9 +11966,7 @@
                     }
                 }
 
-                window.openAuthWelcomeModal = openAuthWelcomeModal;
                 window.syncProfileAccountBarUI = syncProfileAccountBarUI;
-                window.isAuthOnboardingDismissed = isAuthOnboardingDismissed;
                 window.scheduleCloudDocUpload = scheduleCloudDocUpload;
                 window.scheduleCloudDocDelete = scheduleCloudDocDelete;
                 window.syncLocalAndCloudDocuments = syncLocalAndCloudDocuments;
@@ -11770,7 +11975,6 @@
                     openAuthWelcomeModal('register', 'boot');
                 }
 
-                let triedAutoAnon = false;
                 onAuthStateChanged(fbAuth, async (user) => {
                     currentCloudUser = user || null;
                     if (!user) {
@@ -11808,201 +12012,6 @@
                     syncAdminFeedbackModalUI();
                 });
 
-                document.getElementById('authTabRegisterBtn')?.addEventListener('click', () => {
-                    authWelcomeMode = 'register';
-                    syncAuthWelcomeTabUI();
-                });
-                document.getElementById('authTabLoginBtn')?.addEventListener('click', () => {
-                    authWelcomeMode = 'login';
-                    syncAuthWelcomeTabUI();
-                });
-                document.getElementById('toggleAuthPasswordVisBtn')?.addEventListener('click', () => {
-                    const input = document.getElementById('authPasswordInput');
-                    const btn = document.getElementById('toggleAuthPasswordVisBtn');
-                    if (!input) return;
-                    const show = input.type === 'password';
-                    input.type = show ? 'text' : 'password';
-                    if (btn) {
-                        btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
-                        lucide.createIcons();
-                    }
-                });
-
-                const handleSkipAuthOnboarding = async () => {
-                    closeAuthWelcomeModal(true);
-                    if (!fbAuth.currentUser) {
-                        triedAutoAnon = true;
-                        await ensureAnonymousSession();
-                    }
-                    if (authWelcomeSource === 'boot') {
-                        showToast('Misafir olarak devam ediyorsunuz.');
-                    }
-                };
-                document.getElementById('authSkipGuestBtn')?.addEventListener('click', handleSkipAuthOnboarding);
-                document.getElementById('authHeaderSkipBtn')?.addEventListener('click', handleSkipAuthOnboarding);
-
-                document.getElementById('authWelcomeGoogleBtn')?.addEventListener('click', async () => {
-                    if (window.location.protocol === 'file:') {
-                        setAuthStatusMsg('Google ile giriş güvenlik nedeniyle APK içindeki yerel dosyada açılamaz. APK içinde E-posta/Şifre ile kayıt/giriş yapabilir veya misafir devam edebilirsiniz.');
-                        return;
-                    }
-                    if (!fbAuth || !window.FirebaseSDK?.GoogleAuthProvider || !window.FirebaseSDK?.signInWithPopup) {
-                        setAuthStatusMsg('Bulut kimlik doğrulama henüz hazır değil.');
-                        return;
-                    }
-                    const btn = document.getElementById('authWelcomeGoogleBtn');
-                    if (btn) btn.disabled = true;
-                    setAuthStatusMsg('');
-                    try {
-                        const provider = new window.FirebaseSDK.GoogleAuthProvider();
-                        provider.setCustomParameters({ prompt: 'select_account' });
-                        const shouldTryLink = authWelcomeSource === 'profile'
-                            && !preferDirectGoogleSignIn
-                            && fbAuth.currentUser?.isAnonymous
-                            && typeof window.FirebaseSDK?.linkWithPopup === 'function';
-                        if (shouldTryLink) {
-                            const linkRes = await window.FirebaseSDK.linkWithPopup(fbAuth.currentUser, provider);
-                            const linkedUser = linkRes?.user || fbAuth.currentUser;
-                            if (linkedUser) {
-                                currentCloudUser = linkedUser;
-                                const gName = (linkedUser.displayName || '').trim().slice(0, 48);
-                                if (gName && (!currentCloudProfile?.displayName || currentCloudProfile.displayName === 'SmartScan Kullanıcısı')) {
-                                    await syncCloudProfileFields({ displayName: gName }).catch(() => {});
-                                }
-                                syncProfileSectionUI();
-                                syncLocalAndCloudDocuments(false).catch(() => {});
-                            }
-                        } else {
-                            await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
-                        }
-                        preferDirectGoogleSignIn = false;
-                        closeAuthWelcomeModal(true);
-                        showToast('Google hesabınızla giriş yapıldı!');
-                    } catch (err) {
-                        const code = err?.code || '';
-                        if (code === 'auth/credential-already-in-use') {
-                            preferDirectGoogleSignIn = true;
-                            setAuthStatusMsg('Bu Google hesabı daha önce açılmış. Mevcut hesabınıza geçmek için tekrar "Google ile Devam Et"e dokunun.');
-                        } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-                            setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
-                        }
-                    } finally {
-                        if (btn) btn.disabled = false;
-                    }
-                });
-
-                document.getElementById('authWelcomeForm')?.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    if (!fbAuth || !window.FirebaseSDK) {
-                        setAuthStatusMsg('Kimlik doğrulama servisi henüz hazır değil.');
-                        return;
-                    }
-                    const isRegister = authWelcomeMode === 'register';
-                    const fullName = (document.getElementById('authFullNameInput')?.value || '').trim().slice(0, 48);
-                    const email = (document.getElementById('authEmailInput')?.value || '').trim();
-                    const password = document.getElementById('authPasswordInput')?.value || '';
-
-                    if (isRegister && fullName.length < 2) {
-                        setAuthStatusMsg('Lütfen ad soyad bilgisi girin (en az 2 karakter).');
-                        document.getElementById('authFullNameInput')?.focus();
-                        return;
-                    }
-                    if (!email || !email.includes('@')) {
-                        setAuthStatusMsg('Lütfen geçerli bir e-posta adresi girin.');
-                        document.getElementById('authEmailInput')?.focus();
-                        return;
-                    }
-                    if (password.length < 6) {
-                        setAuthStatusMsg('Şifre en az 6 karakter olmalıdır.');
-                        document.getElementById('authPasswordInput')?.focus();
-                        return;
-                    }
-
-                    const submitBtn = document.getElementById('authSubmitBtn');
-                    if (submitBtn) {
-                        submitBtn.disabled = true;
-                        submitBtn.textContent = isRegister ? 'Hesap oluşturuluyor...' : 'Giriş yapılıyor...';
-                    }
-                    setAuthStatusMsg('');
-
-                    try {
-                        if (isRegister) {
-                            pendingSignupDisplayName = fullName;
-                            let signedUser = null;
-                            const canLinkGuest = authWelcomeSource === 'profile'
-                                && fbAuth.currentUser?.isAnonymous
-                                && typeof window.FirebaseSDK.linkWithCredential === 'function'
-                                && typeof window.FirebaseSDK.EmailAuthProvider?.credential === 'function';
-                            if (canLinkGuest) {
-                                const cred = window.FirebaseSDK.EmailAuthProvider.credential(email, password);
-                                const res = await window.FirebaseSDK.linkWithCredential(fbAuth.currentUser, cred);
-                                signedUser = res?.user || fbAuth.currentUser;
-                            } else {
-                                const res = await window.FirebaseSDK.createUserWithEmailAndPassword(fbAuth, email, password);
-                                signedUser = res?.user || fbAuth.currentUser;
-                            }
-                            if (signedUser) currentCloudUser = signedUser;
-                            if (signedUser && typeof window.FirebaseSDK.updateProfile === 'function') {
-                                await window.FirebaseSDK.updateProfile(signedUser, { displayName: fullName }).catch(() => {});
-                            }
-                            try {
-                                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: fullName }));
-                            } catch (_) {}
-                            if (currentCloudProfile) {
-                                await syncCloudProfileFields({ displayName: fullName }).catch(() => {});
-                            } else if (signedUser) {
-                                await ensureCloudUserProfile(signedUser).catch(() => {});
-                            }
-                            let verificationSent = false;
-                            if (signedUser && !signedUser.emailVerified && typeof window.FirebaseSDK.sendEmailVerification === 'function') {
-                                try {
-                                    await window.FirebaseSDK.sendEmailVerification(signedUser);
-                                    verificationSent = true;
-                                } catch (_) {}
-                            }
-                            syncProfileSectionUI();
-                            closeAuthWelcomeModal(true);
-                            if (signedUser?.emailVerified) {
-                                syncLocalAndCloudDocuments(false).catch(() => {});
-                            }
-                            showToast(verificationSent
-                                ? `Hoş geldiniz, ${fullName}! Doğrulama bağlantısı ${email} adresine gönderildi.`
-                                : `Hoş geldiniz, ${fullName}!`);
-                        } else {
-                            await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, email, password);
-                            closeAuthWelcomeModal(true);
-                            showToast('Hesabınıza giriş yapıldı!');
-                        }
-                    } catch (err) {
-                        pendingSignupDisplayName = '';
-                        setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
-                    } finally {
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = authWelcomeMode === 'register' ? 'Kayıt Ol ve Devam Et' : 'Giriş Yap';
-                        }
-                    }
-                });
-
-                document.getElementById('authForgotPasswordBtn')?.addEventListener('click', async () => {
-                    const email = (document.getElementById('authEmailInput')?.value || '').trim();
-                    if (!email || !email.includes('@')) {
-                        setAuthStatusMsg('Şifre sıfırlama bağlantısı göndermek için önce e-posta adresinizi yazın.');
-                        document.getElementById('authEmailInput')?.focus();
-                        return;
-                    }
-                    if (!fbAuth || typeof window.FirebaseSDK?.sendPasswordResetEmail !== 'function') return;
-                    try {
-                        await window.FirebaseSDK.sendPasswordResetEmail(fbAuth, email);
-                        setAuthStatusMsg('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu (ve spam klasörünü) kontrol edin.', true);
-                    } catch (err) {
-                        setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
-                    }
-                });
-
-                document.getElementById('profileOpenAuthBtn')?.addEventListener('click', () => {
-                    openAuthWelcomeModal('register', 'profile');
-                });
                 document.getElementById('profileVerifyCheckBtn')?.addEventListener('click', async () => {
                     if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.reload !== 'function') return;
                     const btn = document.getElementById('profileVerifyCheckBtn');

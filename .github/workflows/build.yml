@@ -230,6 +230,24 @@ jobs:
                           runOnUiThread(() -> Toast.makeText(MainActivity.this, "Kaydetme hatası: " + e.getMessage(), Toast.LENGTH_LONG).show());
                       }
                   }
+
+                  @JavascriptInterface
+                  public String readAssetText(String assetPath) {
+                      try {
+                          if (assetPath == null || assetPath.contains("..")) return "";
+                          InputStream is = getAssets().open(assetPath);
+                          ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                          byte[] data = new byte[4096];
+                          int nRead;
+                          while ((nRead = is.read(data, 0, data.length)) != -1) {
+                              buffer.write(data, 0, nRead);
+                          }
+                          is.close();
+                          return buffer.toString("UTF-8");
+                      } catch (Exception e) {
+                          return "";
+                      }
+                  }
               }
 
               @Override
@@ -248,6 +266,7 @@ jobs:
                   settings.setDomStorageEnabled(true);
                   settings.setAllowFileAccess(true);
                   settings.setAllowContentAccess(true);
+                  settings.setAllowFileAccessFromFileURLs(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
                   webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
