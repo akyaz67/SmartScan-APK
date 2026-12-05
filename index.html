@@ -12938,6 +12938,17 @@
             initPwaInstallAndServiceWorker();
             initFirebaseCloudSystem();
             lucide.createIcons();
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const action = params.get('action');
+                const section = params.get('section');
+                if (section === 'profile' && typeof setHomeSection === 'function') {
+                    setHomeSection('profile');
+                } else if (action === 'scan' && typeof openDocumentCamera === 'function') {
+                    setTimeout(() => openDocumentCamera(), 250);
+                }
+            } catch (_) {}
         }
 
         initSmartScanApp();

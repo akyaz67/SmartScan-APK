@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v19';
+const APP_CACHE = 'smartscan-app-v20';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -11,6 +11,8 @@ const PRECACHE_URLS = [
   './public/pwa-512x512.png',
   './public/pwa-maskable-512x512.png',
   './public/apple-touch-icon.png',
+  './public/screenshots/mobile-home.png',
+  './public/screenshots/desktop-studio.png',
   './public/vendor/tailwind.js',
   './public/vendor/lucide.min.js',
   './public/vendor/jspdf.umd.min.js',

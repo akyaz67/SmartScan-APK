@@ -36,7 +36,7 @@ app.get('/index.html', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.use(express.static(__dirname));
+app.use(express.static(__dirname, { dotfiles: 'allow' }));
 
 app.use((_req, res) => {
   res.setHeader('X-SmartScan-App', '1');
