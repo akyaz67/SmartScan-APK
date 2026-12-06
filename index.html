@@ -168,6 +168,10 @@
             .modal-sheet-anim, .reader-page-enter, .reader-page-exit { animation: none; }
             * { transition-duration: 0.01ms !important; }
         }
+        #emptyState {
+            overflow-x: clip;
+            touch-action: pan-y;
+        }
         .reader-desk-paper {
             background-color: #E7D8B1;
             background-image: radial-gradient(rgba(82, 62, 24, 0.06) 1px, transparent 0);
@@ -336,7 +340,7 @@
                     <span id="headerNotifBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
                 </button>
 
-                <div id="headerNotifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div id="headerNotifDropdown" class="hidden fixed left-3 right-3 top-[62px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 sm:max-w-[calc(100vw-2rem)] bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50">
                     <div class="px-4 py-3 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="font-display font-bold text-xs text-slate-900 dark:text-white">Bildirimler</span>
@@ -548,51 +552,51 @@
                             <button id="saveProfileBtn" type="button" class="h-10 px-5 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold transition shrink-0">Profili Kaydet</button>
                         </div>
 
-                        <div id="profileAccountBar" class="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div id="profileAccountBadgeIcon" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0">
+                        <div id="profileAccountBar" class="pt-3.5 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <div id="profileAccountBadgeIcon" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0">
                                     <i data-lucide="user" class="w-4 h-4"></i>
                                 </div>
-                                <div class="min-w-0">
-                                    <div id="profileAccountStatusTitle" class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">Misafir Oturumu</div>
-                                    <div id="profileAccountStatusSub" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Hesabınızı bağlayarak profil kodunuzu koruyun</div>
+                                <div class="min-w-0 flex-1">
+                                    <div id="profileAccountStatusTitle" class="text-xs font-bold text-slate-800 dark:text-zinc-100 leading-snug">Misafir Oturumu</div>
+                                    <div id="profileAccountStatusSub" class="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug break-words mt-0.5">Hesabınızı bağlayarak profil kodunuzu koruyun</div>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <button id="profileOpenAuthBtn" type="button" class="h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Giriş Yap / Kayıt Ol</button>
-                                <button id="profileSignOutBtn" type="button" class="hidden h-9 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition">Çıkış Yap</button>
+                                <button id="profileOpenAuthBtn" type="button" class="h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition whitespace-nowrap">Giriş Yap / Kayıt Ol</button>
+                                <button id="profileSignOutBtn" type="button" class="hidden h-9 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition whitespace-nowrap">Çıkış Yap</button>
                             </div>
                         </div>
 
-                        <div id="profileEmailVerifyBar" class="hidden pt-3 border-t border-slate-100 dark:border-white/[0.06]">
+                        <div id="profileEmailVerifyBar" class="hidden pt-3.5 border-t border-slate-100 dark:border-white/[0.06]">
                             <div class="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300/70 dark:border-amber-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <div class="flex items-start gap-3 min-w-0 flex-1">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
                                         <i data-lucide="mail-warning" class="w-4 h-4"></i>
                                     </div>
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold text-amber-900 dark:text-amber-200">E-posta Doğrulaması Bekleniyor</div>
-                                        <p id="profileEmailVerifyDesc" class="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed mt-0.5">Bulut belge yedeklemesini etkinleştirmek için e-posta adresinize gönderilen doğrulama bağlantısına tıklayın.</p>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-bold text-amber-900 dark:text-amber-200 leading-snug">E-posta Doğrulaması Bekleniyor</div>
+                                        <p id="profileEmailVerifyDesc" class="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed mt-0.5 break-words">Bulut belge yedeklemesini etkinleştirmek için e-posta adresinize gönderilen doğrulama bağlantısına tıklayın.</p>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <button id="profileVerifyResendBtn" type="button" class="h-8 px-3 rounded-xl bg-white dark:bg-white/10 border border-amber-300/80 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100/80 dark:hover:bg-white/15 text-[11px] font-bold transition">Tekrar Gönder</button>
-                                    <button id="profileVerifyCheckBtn" type="button" class="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition">Doğruladım / Yenile</button>
+                                <div class="w-full sm:w-auto flex items-center justify-end gap-2 shrink-0">
+                                    <button id="profileVerifyResendBtn" type="button" class="h-8 px-3 rounded-xl bg-white dark:bg-white/10 border border-amber-300/80 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100/80 dark:hover:bg-white/15 text-[11px] font-bold transition whitespace-nowrap">Tekrar Gönder</button>
+                                    <button id="profileVerifyCheckBtn" type="button" class="h-8 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition whitespace-nowrap">Doğruladım / Yenile</button>
                                 </div>
                             </div>
                         </div>
 
-                        <div id="profileCloudSyncBar" class="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div id="profileCloudSyncIconBox" class="w-8 h-8 rounded-xl bg-emerald-500/10 text-scan-mint flex items-center justify-center shrink-0">
+                        <div id="profileCloudSyncBar" class="pt-3.5 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <div id="profileCloudSyncIconBox" class="w-9 h-9 rounded-xl bg-emerald-500/10 text-scan-mint flex items-center justify-center shrink-0">
                                     <i data-lucide="cloud-upload" class="w-4 h-4"></i>
                                 </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">Bulut Belge Yedekleme</div>
-                                    <div id="profileCloudSyncStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Otomatik yedekleme için Google veya E-posta hesabı bağlayın</div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-slate-800 dark:text-zinc-100 leading-snug">Bulut Belge Yedekleme</div>
+                                    <div id="profileCloudSyncStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug break-words mt-0.5">Otomatik yedekleme için Google veya E-posta hesabı bağlayın</div>
                                 </div>
                             </div>
-                            <button id="profileCloudSyncNowBtn" type="button" class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] text-slate-800 dark:text-zinc-100 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                            <button id="profileCloudSyncNowBtn" type="button" class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] text-slate-800 dark:text-zinc-100 text-xs font-bold flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
                                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                                 <span>Şimdi Eşitle</span>
                             </button>
@@ -601,12 +605,12 @@
 
                     <!-- Bulut Profil Kodu & Arkadaş Sistemi -->
                     <div class="bg-white dark:bg-[#111419] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-xs space-y-4 overflow-hidden">
-                        <div>
+                        <div class="space-y-1">
                             <h3 class="font-display font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="users" class="w-4 h-4 text-scan-mint"></i>
+                                <i data-lucide="users" class="w-4 h-4 text-scan-mint shrink-0"></i>
                                 <span>Kişisel Profil Kodum &amp; Arkadaş Ağı</span>
                             </h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Uygulamaya özel atanan kodunuzu paylaşın; arkadaşlarınız kodunuzu ekleyip size belge göndersin.</p>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">Uygulamaya özel atanan kodunuzu paylaşın; arkadaşlarınız kodunuzu ekleyip size belge göndersin.</p>
                         </div>
 
                         <div id="cloudAnonSetupAlert" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300/60 dark:border-amber-500/30 p-3.5 text-xs text-amber-800 dark:text-amber-200 space-y-2">
@@ -615,19 +619,19 @@
                         </div>
 
                         <div class="space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] font-semibold text-scan-mint">Size Özel Profil Kodunuz</div>
-                                    <div id="myFriendCodeDisplay" class="font-mono font-bold text-lg tracking-wider text-slate-900 dark:text-white select-all">SS-••••-••••</div>
+                            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[11px] font-semibold text-scan-mint leading-snug">Size Özel Profil Kodunuz</div>
+                                    <div id="myFriendCodeDisplay" class="font-mono font-bold text-lg tracking-wider text-slate-900 dark:text-white select-all mt-0.5 truncate">SS-••••-••••</div>
                                 </div>
-                                <button id="copyFriendCodeBtn" type="button" class="h-9 px-3.5 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                                <button id="copyFriendCodeBtn" type="button" class="h-9 px-3.5 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                     <span>Kodu Kopyala</span>
                                 </button>
                             </div>
 
                             <!-- Kod ile Profil Bul / Arkadaş Ekle -->
-                            <div class="space-y-2.5 pt-1">
+                            <div class="space-y-2 pt-0.5">
                                 <label for="friendCodeInput" class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block">Arkadaş Kodu veya Profil Kodu Girin</label>
                                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-0">
                                     <input type="text" id="friendCodeInput" placeholder="Örn: SS-4K8M-9P2X" maxlength="12" class="flex-1 min-w-0 w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-3 font-mono text-xs font-semibold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-scan-mint">
@@ -644,10 +648,10 @@
                                     <div id="foundCodeAvatar" class="w-10 h-10 rounded-xl bg-blue-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">A</div>
                                     <div class="min-w-0 flex-1">
                                         <div id="foundCodeName" class="text-sm font-bold text-slate-900 dark:text-white truncate">Kullanıcı</div>
-                                        <div id="foundCodeMeta" class="text-[11px] font-mono text-slate-500 dark:text-zinc-400 truncate">SS-XXXX-XXXX</div>
+                                        <div id="foundCodeMeta" class="text-[11px] font-mono text-slate-500 dark:text-zinc-400 leading-snug break-words">SS-XXXX-XXXX</div>
                                     </div>
                                 </div>
-                                <div class="flex flex-wrap gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <button id="addFoundFriendBtn" type="button" class="h-9 px-3.5 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition">
                                         <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                                         <span>Arkadaşlık İsteği Gönder</span>
@@ -663,13 +667,13 @@
 
                     <!-- Arkadaşlarım & Belge Gönder -->
                     <div id="friendsSectionCard" class="bg-white dark:bg-[#111419] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-xs space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="user-check" class="w-4 h-4 text-blue-500"></i>
-                                <span>Ekli Arkadaşlar</span>
-                                <span id="friendsCountBadge" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-[11px] font-mono text-slate-600 dark:text-zinc-300">0</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+                                <i data-lucide="user-check" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                                <span class="truncate">Ekli Arkadaşlar</span>
+                                <span id="friendsCountBadge" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-[11px] font-mono text-slate-600 dark:text-zinc-300 shrink-0">0</span>
                             </h3>
-                            <button id="openSendDocModalFromFriendsBtn" type="button" class="h-8 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition">
+                            <button id="openSendDocModalFromFriendsBtn" type="button" class="h-8 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition shrink-0 whitespace-nowrap">
                                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                                 <span>Belge Gönder</span>
                             </button>
@@ -677,10 +681,10 @@
                         <div id="incomingFriendRequestsBox" class="hidden rounded-2xl border border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                    <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i>
                                     <span>Gelen Arkadaşlık İstekleri</span>
                                 </span>
-                                <span id="incomingFriendReqBadge" class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">0</span>
+                                <span id="incomingFriendReqBadge" class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold shrink-0">0</span>
                             </div>
                             <div id="incomingFriendRequestsList" class="space-y-2"></div>
                         </div>
@@ -692,16 +696,16 @@
                     <!-- Gelen ve Gönderilen Belgeler -->
                     <div id="sharedDocsSectionCard" class="bg-white dark:bg-[#111419] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6 shadow-xs space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="inbox" class="w-4 h-4 text-emerald-500"></i>
+                            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+                                <i data-lucide="inbox" class="w-4 h-4 text-emerald-500 shrink-0"></i>
                                 <span>Arkadaş Belge Kutusu</span>
                             </h3>
-                            <div class="inline-flex bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl gap-1">
-                                <button id="sharedTabInboxBtn" type="button" class="px-3 py-1 rounded-lg bg-white dark:bg-zinc-800 text-slate-900 dark:text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 transition">
+                            <div class="inline-flex bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl gap-1 shrink-0">
+                                <button id="sharedTabInboxBtn" type="button" class="h-7 px-3 rounded-lg bg-white dark:bg-zinc-800 text-slate-900 dark:text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 transition">
                                     <span>Gelenler</span>
                                     <span id="inboxUnreadBadge" class="hidden px-1.5 py-0.2 rounded-md bg-rose-500 text-white text-[10px] font-mono">0</span>
                                 </button>
-                                <button id="sharedTabSentBtn" type="button" class="px-3 py-1 rounded-lg text-slate-500 dark:text-zinc-400 text-[11px] font-semibold transition">
+                                <button id="sharedTabSentBtn" type="button" class="h-7 px-3 rounded-lg text-slate-500 dark:text-zinc-400 text-[11px] font-semibold flex items-center transition">
                                     Gönderilenler
                                 </button>
                             </div>
@@ -716,20 +720,27 @@
 
                     <!-- Tercihler ve Hızlı İşlemler -->
                     <div class="bg-white dark:bg-[#111419] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl divide-y divide-slate-100 dark:divide-white/[0.06] shadow-xs overflow-hidden">
-                        <button id="profileThemeBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i id="profileThemeIcon" data-lucide="moon" class="w-4 h-4 text-slate-500 dark:text-zinc-400"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Görünüm Teması</span>
+                        <button id="profileThemeBtn" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0">
+                                    <i id="profileThemeIcon" data-lucide="moon" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Görünüm Teması</span>
                             </span>
-                            <span id="profileThemeLabel" class="text-xs font-medium text-slate-500 dark:text-zinc-400">Açık Mod</span>
+                            <span class="flex items-center gap-1.5 shrink-0">
+                                <span id="profileThemeLabel" class="text-xs font-medium text-slate-500 dark:text-zinc-400">Açık Mod</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </span>
                         </button>
 
-                        <div class="px-5 py-3 flex items-center justify-between gap-3">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="languages" class="w-4 h-4 text-scan-mint"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Varsayılan OCR Dili</span>
+                        <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/10 text-scan-mint flex items-center justify-center shrink-0">
+                                    <i data-lucide="languages" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Varsayılan OCR Dili</span>
                             </span>
-                            <select id="profileOcrLangSelect" class="h-9 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-2.5 text-xs font-semibold focus:outline-none">
+                            <select id="profileOcrLangSelect" class="h-9 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-2.5 text-xs font-semibold focus:outline-none shrink-0">
                                 <option value="tur">Türkçe</option>
                                 <option value="eng">İngilizce</option>
                                 <option value="tur+eng">Türkçe + İngilizce</option>
@@ -740,72 +751,89 @@
                             </select>
                         </div>
 
-                        <div class="px-5 py-3 flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <i data-lucide="download-cloud" class="w-4 h-4 text-blue-500 shrink-0"></i>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Çevrimdışı OCR Dil Paketi</div>
-                                    <div id="profileOfflineOcrStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Seçili dil paketi çevrimdışı kullanım için indirilebilir</div>
+                        <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Çevrimdışı OCR Dil Paketi</div>
+                                    <div id="profileOfflineOcrStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 leading-snug break-words mt-0.5">Seçili dil paketi çevrimdışı kullanım için indirilebilir</div>
                                 </div>
                             </div>
                             <button id="downloadOfflineOcrBtn" type="button" class="h-9 px-3 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 text-xs font-bold transition shrink-0 whitespace-nowrap">Paketi İndir</button>
                         </div>
 
-                        <button id="profileVaultPinBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="lock" class="w-4 h-4 text-rose-500"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Kilitli Kasa Kilidi (PIN / Desen)</span>
+                        <button id="profileVaultPinBtn" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="lock" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Kilitli Kasa Kilidi (PIN / Desen)</span>
                             </span>
-                            <span id="profileVaultPinStatus" class="text-xs font-semibold text-slate-400 dark:text-zinc-400">Kapalı</span>
+                            <span class="flex items-center gap-1.5 shrink-0">
+                                <span id="profileVaultPinStatus" class="text-xs font-semibold text-slate-400 dark:text-zinc-400">Kapalı</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </span>
                         </button>
 
-                        <button id="profileTrashBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="trash-2" class="w-4 h-4 text-amber-500"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Son Silinenler (Çöp Kutusu)</span>
+                        <button id="profileTrashBtn" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Son Silinenler (Çöp Kutusu)</span>
                             </span>
-                            <span class="flex items-center gap-2">
+                            <span class="flex items-center gap-2 shrink-0">
                                 <span id="profileTrashCountBadge" class="hidden px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-mono font-bold">0</span>
                                 <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
                             </span>
                         </button>
 
-                        <button id="profileShareAppBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-500"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Uygulamayı Paylaş / QR</span>
+                        <button id="profileShareAppBtn" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Uygulamayı Paylaş / QR</span>
                             </span>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
                         </button>
 
-                        <button id="profileFeedbackBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="message-square-text" class="w-4 h-4 text-blue-500"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Geri Bildirim Gönder</span>
+                        <button id="profileFeedbackBtn" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Geri Bildirim Gönder</span>
                             </span>
-                            <span class="flex items-center gap-2">
+                            <span class="flex items-center gap-2 shrink-0">
                                 <span id="userFeedbackRepliesBadge" class="hidden px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold">Yanıt var</span>
                                 <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
                             </span>
                         </button>
 
-                        <button id="profileAdminFeedbackBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
-                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100">Yönetici Geri Bildirim Kutusu</span>
+                        <button id="profileAdminFeedbackBtn" type="button" class="hidden w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Yönetici Geri Bildirim Kutusu</span>
                             </span>
-                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
                         </button>
 
-                        <button id="profileCheckUpdateBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="refresh-cw" class="w-4 h-4 text-scan-mint"></i>
-                                <span>
-                                    <span class="block text-xs font-semibold text-slate-800 dark:text-zinc-100">Güncellemeleri Denetle</span>
-                                    <span id="profileAppVersionText" class="block text-[11px] font-mono text-slate-500 dark:text-zinc-400">Sürüm v1.2.0</span>
+                        <button id="profileCheckUpdateBtn" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition text-left">
+                            <span class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/10 text-scan-mint flex items-center justify-center shrink-0">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block text-xs font-semibold text-slate-800 dark:text-zinc-100 leading-snug">Güncellemeleri Denetle</span>
+                                    <span id="profileAppVersionText" class="block text-[11px] font-mono text-slate-500 dark:text-zinc-400 mt-0.5">Sürüm v1.2.0</span>
                                 </span>
                             </span>
-                            <span id="profileUpdateBadge" class="text-[11px] font-semibold text-slate-400 dark:text-zinc-400">Denetle</span>
+                            <span id="profileUpdateBadge" class="text-[11px] font-semibold text-slate-400 dark:text-zinc-400 shrink-0 whitespace-nowrap">Denetle</span>
                         </button>
                     </div>
                 </div>
@@ -2145,7 +2173,7 @@
                 <div id="userFeedbackHistoryList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
             </div>
 
-            <div class="pt-1 text-center shrink-0">
+            <div id="openAdminFromFeedbackWrap" class="hidden pt-1 text-center shrink-0">
                 <button id="openAdminFromFeedbackBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 transition">Yönetici misiniz? Geri Bildirim Kutusunu Aç</button>
             </div>
         </div>
@@ -2347,6 +2375,7 @@
                 </select>
                 <input type="text" id="vaultSecCustomQuestionInput" maxlength="80" placeholder="Kendi güvenlik sorunuzu yazın..." class="hidden w-full h-9 bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500">
                 <input type="text" id="vaultSecAnswerInput" maxlength="60" autocomplete="off" placeholder="Güvenlik cevabınız (en az 2 karakter)" class="w-full h-9 bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <p id="vaultCloudRecoveryStatusNote" class="text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400 pt-0.5"></p>
             </div>
             <div id="vaultPinInputsSection" class="space-y-2.5">
                 <div class="relative">
@@ -2374,8 +2403,9 @@
                         <div data-pattern-dot="8" class="flex items-center justify-center"><span class="pattern-dot-ring w-11 h-11 rounded-full flex items-center justify-center transition-transform duration-150"><span class="pattern-dot-core w-3.5 h-3.5 rounded-full bg-slate-300 dark:bg-zinc-600 transition-all duration-150"></span></span></div>
                     </div>
                 </div>
-                <div class="flex items-center justify-center">
+                <div class="flex items-center justify-center gap-2">
                     <span id="vaultPatternHintText" class="text-[11px] font-medium text-slate-500 dark:text-zinc-400 text-center">Parmağınızı kaydırarak en az 4 nokta birleştirin</span>
+                    <button id="clearDraftVaultPatternBtn" type="button" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline shrink-0">Temizle</button>
                 </div>
             </div>
             <div id="vaultRecoverSection" class="hidden space-y-3">
@@ -2388,11 +2418,72 @@
                     <button id="verifyVaultRecoverBtn" type="button" class="w-full h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Doğrula ve Yeni Şifre Belirle</button>
                 </div>
                 <div id="vaultRecoverNoQuestionBox" class="hidden rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 p-3 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
-                    Bu kilit için daha önce güvenlik sorusu tanımlanmamış. Aşağıdan Kilitli Kasa'yı sıfırlayıp yeni bir kilit oluşturabilirsiniz.
+                    Bu kilit için daha önce güvenlik sorusu tanımlanmamış. Doğrulanmış hesabınızla kasayı açabilirsiniz.
                 </div>
-                <div class="flex flex-col gap-2 pt-1">
-                    <button id="backToVaultUnlockBtn" type="button" class="w-full h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition">Kilide Geri Dön</button>
-                    <button id="vaultEmergencyResetBtn" type="button" class="w-full h-9 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">Cevabı da Unuttum · Kasayı Sıfırla</button>
+
+                <button id="vaultGoToAccountRecoverBtn" type="button" class="w-full h-9 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="mail-check" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Soruyu da mı unuttun? Hesap / E-posta ile kurtar</span>
+                </button>
+
+                <!-- Adım 2: Hesap / E-posta Doğrulamalı Kurtarma (Veriler Silinmeden) -->
+                <div id="vaultRecoverAccountSection" class="hidden rounded-2xl bg-emerald-50/70 dark:bg-emerald-500/[0.08] border border-emerald-200/80 dark:border-emerald-500/20 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                            <i data-lucide="mail-check" class="w-4 h-4 shrink-0"></i>
+                            <span id="vaultRecoverAccountHeaderTitle">Hesap / E-posta ile Kurtar</span>
+                        </div>
+                        <span class="text-[10px] font-semibold text-emerald-700/80 dark:text-emerald-400">Veriler Silinmez</span>
+                    </div>
+
+                    <div id="vaultRecoverAccountLoadingBox" class="text-[11px] text-slate-500 dark:text-zinc-400">
+                        Hesap kurtarma durumu kontrol ediliyor...
+                    </div>
+
+                    <div id="vaultRecoverAccountReadyBox" class="hidden space-y-2.5">
+                        <p class="text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
+                            Kayıtlı hesabınız: <strong id="vaultRecoverAccountEmailText" class="text-slate-900 dark:text-white break-all"></strong>
+                        </p>
+                        <button id="vaultRecoverGoogleReauthBtn" type="button" class="hidden w-full h-10 rounded-xl bg-white dark:bg-[#161A21] hover:bg-slate-50 dark:hover:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white text-xs font-bold items-center justify-center gap-2 shadow-xs transition">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                            <span>Google Hesabıyla Onayla ve Aç</span>
+                        </button>
+                        <div id="vaultRecoverPasswordWrap" class="hidden space-y-2">
+                            <div class="relative">
+                                <input type="password" id="vaultRecoverAccountPassInput" autocomplete="current-password" placeholder="SmartScan hesap şifrenizi girin..." class="w-full h-9 bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-xl pl-3 pr-9 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button id="toggleVaultRecoverPassVisBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 flex items-center justify-center">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <button id="vaultRecoverPassReauthBtn" type="button" class="w-full h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Hesap Şifresiyle Onayla ve Aç</button>
+                            <div class="flex justify-center">
+                                <button id="vaultRecoverSendResetEmailBtn" type="button" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline py-0.5">
+                                    Hesap şifremi de unuttum · Sıfırlama maili gönder
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="vaultRecoverAccountVerifyBox" class="hidden space-y-2">
+                        <p class="text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                            Hesabınız (<strong id="vaultRecoverVerifyEmailText" class="break-all"></strong>) henüz doğrulanmamış. E-postanızı doğrulayıp yeniden kontrol edin.
+                        </p>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button id="vaultRecoverResendVerifyBtn" type="button" class="h-8 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition">Doğrulama Maili Gönder</button>
+                            <button id="vaultRecoverCheckVerifyBtn" type="button" class="h-8 rounded-lg bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-200 text-[11px] font-bold transition">Kontrol Et</button>
+                        </div>
+                    </div>
+
+                    <div id="vaultRecoverAccountUnavailableBox" class="hidden text-[11px] text-slate-600 dark:text-zinc-300 leading-relaxed">
+                        <span id="vaultRecoverAccountUnavailableText"></span>
+                    </div>
+
+                    <p id="vaultRecoverAccountStatusMsg" class="hidden text-[11px] font-semibold leading-relaxed rounded-xl px-2.5 py-2"></p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button id="vaultBackToQuestionStepBtn" type="button" class="hidden flex-1 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition">← Güvenlik Sorusu</button>
+                    <button id="backToVaultUnlockBtn" type="button" class="flex-1 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition">Kilide Dön</button>
                 </div>
             </div>
             <p id="vaultPinErrorText" class="hidden text-xs font-semibold text-rose-500 text-center"></p>
@@ -2602,6 +2693,7 @@
         let isVaultUnlocked = false;
         let activeVaultCryptoKey = null;
         let vaultPinMode = 'unlock';
+        let vaultRecoverStep = 'question';
         let vaultUnlockCallback = null;
         let confirmCallback = null;
 
@@ -8019,12 +8111,44 @@
             const mainOcrLang = document.getElementById('ocrLangSelect')?.value || 'tur';
             const profOcrLang = document.getElementById('profileOcrLangSelect');
             if (profOcrLang) profOcrLang.value = mainOcrLang;
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+            const profThemeLabel = document.getElementById('profileThemeLabel');
+            if (profThemeLabel) profThemeLabel.textContent = isDarkTheme ? 'Koyu Mod' : 'Açık Mod';
+            document.getElementById('profileThemeIcon')?.setAttribute('data-lucide', isDarkTheme ? 'sun' : 'moon');
+            if (typeof syncTrashAndVaultBadges === 'function') syncTrashAndVaultBadges();
             if (typeof syncOfflineOcrPackUI === 'function') syncOfflineOcrPackUI();
             if (typeof syncProfileAccountBarUI === 'function') syncProfileAccountBarUI();
         }
 
-        function setHomeSection(section) {
-            activeHomeSection = ['tools', 'profile'].includes(section) ? section : 'library';
+        const HOME_SECTIONS_ORDER = ['library', 'tools', 'profile'];
+        const homeSectionScrollTopMap = { library: 0, tools: 0, profile: 0 };
+        let activeHomeSectionAnim = null;
+
+        function getHomeSectionElement(section) {
+            if (section === 'tools') return document.getElementById('homeToolsSection');
+            if (section === 'profile') return document.getElementById('homeProfileSection');
+            return document.getElementById('homeLibraryGrid');
+        }
+
+        function setHomeSection(section, options = {}) {
+            const prevSection = activeHomeSection;
+            const nextSection = HOME_SECTIONS_ORDER.includes(section) ? section : 'library';
+            const prevEl = getHomeSectionElement(prevSection);
+            if (prevEl) {
+                prevEl.style.transition = '';
+                prevEl.style.transform = '';
+                prevEl.style.opacity = '';
+            }
+
+            if (prevSection !== nextSection && emptyState) {
+                homeSectionScrollTopMap[prevSection] = emptyState.scrollTop || 0;
+            }
+
+            activeHomeSection = nextSection;
+            if (activeHomeSection !== 'library' && typeof isHomeMultiSelectMode !== 'undefined' && isHomeMultiSelectMode && typeof exitMultiSelectMode === 'function') {
+                exitMultiSelectMode();
+            }
+
             const libGrid = document.getElementById('homeLibraryGrid');
             const toolsSec = document.getElementById('homeToolsSection');
             const profSec = document.getElementById('homeProfileSection');
@@ -8038,11 +8162,189 @@
                     : 'home-section-tab px-4 py-2 rounded-xl text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-white/5 text-xs font-bold flex items-center gap-1.5 transition';
             });
             if (activeHomeSection === 'profile') syncProfileSectionUI();
+            if (prevSection !== nextSection && emptyState) {
+                emptyState.scrollTop = homeSectionScrollTopMap[nextSection] || 0;
+            }
+
+            const nextEl = getHomeSectionElement(activeHomeSection);
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (nextEl && prevSection !== nextSection && !reduceMotion && typeof nextEl.animate === 'function') {
+                const prevIdx = HOME_SECTIONS_ORDER.indexOf(prevSection);
+                const nextIdx = HOME_SECTIONS_ORDER.indexOf(nextSection);
+                const dir = Number.isFinite(options.swipeDir) && options.swipeDir !== 0
+                    ? Math.sign(options.swipeDir)
+                    : (nextIdx > prevIdx ? 1 : -1);
+                const offsetPx = options.swipeDir ? 42 : 20;
+                try {
+                    if (activeHomeSectionAnim) activeHomeSectionAnim.cancel();
+                    activeHomeSectionAnim = nextEl.animate(
+                        [
+                            { opacity: 0.62, transform: `translate3d(${dir * offsetPx}px, 0, 0)` },
+                            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+                        ],
+                        { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                    activeHomeSectionAnim.onfinish = () => { activeHomeSectionAnim = null; };
+                    activeHomeSectionAnim.oncancel = () => { activeHomeSectionAnim = null; };
+                } catch (_) {}
+            }
+
             lucide.createIcons();
         }
         document.querySelectorAll('.home-section-tab').forEach(btn => {
             btn.addEventListener('click', () => setHomeSection(btn.dataset.homeSection));
         });
+        (function initHomeSectionSwipeNavigation() {
+            const container = document.getElementById('emptyState');
+            if (!container) return;
+
+            let swipeState = null;
+
+            const hasBlockingOverlay = () => {
+                if (document.querySelector('.fixed.inset-0:not(.hidden)')) return true;
+                const notifDrop = document.getElementById('headerNotifDropdown');
+                if (notifDrop && !notifDrop.classList.contains('hidden')) return true;
+                return false;
+            };
+
+            const shouldIgnoreTarget = (target) => {
+                if (!(target instanceof Element)) return true;
+                if (target.closest('input, textarea, select, [contenteditable="true"], [data-no-tab-swipe], .select-all, #homeDefaultBottomBar, #homeMultiSelectBar')) {
+                    return true;
+                }
+                let el = target;
+                while (el && el !== container) {
+                    const style = window.getComputedStyle(el);
+                    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 4) {
+                        return true;
+                    }
+                    el = el.parentElement;
+                }
+                return false;
+            };
+
+            const resetSectionStyles = (el, animateBack = false) => {
+                if (!el) return;
+                if (!animateBack) {
+                    el.style.transition = '';
+                    el.style.transform = '';
+                    el.style.opacity = '';
+                    return;
+                }
+                el.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease';
+                el.style.transform = 'translate3d(0, 0, 0)';
+                el.style.opacity = '1';
+                window.setTimeout(() => {
+                    if (el.style.transform === 'translate3d(0, 0, 0)') {
+                        el.style.transition = '';
+                        el.style.transform = '';
+                        el.style.opacity = '';
+                    }
+                }, 220);
+            };
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) {
+                    if (swipeState?.locked === 'horizontal') resetSectionStyles(swipeState.el, true);
+                    swipeState = null;
+                    return;
+                }
+                if (container.classList.contains('hidden') || (typeof pages !== 'undefined' && pages.length > 0)) return;
+                if (hasBlockingOverlay()) return;
+
+                const touch = e.touches[0];
+                if (touch.clientX < 14 || touch.clientX > window.innerWidth - 14) return;
+                if (shouldIgnoreTarget(e.target)) return;
+
+                swipeState = {
+                    startX: touch.clientX,
+                    startY: touch.clientY,
+                    lastX: touch.clientX,
+                    startTime: Date.now(),
+                    locked: null,
+                    el: getHomeSectionElement(activeHomeSection),
+                    idx: HOME_SECTIONS_ORDER.indexOf(activeHomeSection)
+                };
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (!swipeState || e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                const dx = touch.clientX - swipeState.startX;
+                const dy = touch.clientY - swipeState.startY;
+                swipeState.lastX = touch.clientX;
+
+                if (swipeState.locked === null) {
+                    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+                        swipeState.locked = 'vertical';
+                        return;
+                    }
+                    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                        swipeState.locked = 'horizontal';
+                        if (activeHomeSectionAnim) {
+                            try { activeHomeSectionAnim.cancel(); } catch (_) {}
+                            activeHomeSectionAnim = null;
+                        }
+                    } else {
+                        return;
+                    }
+                }
+
+                if (swipeState.locked !== 'horizontal') return;
+                if (e.cancelable) e.preventDefault();
+
+                const atLeftEdge = swipeState.idx === 0 && dx > 0;
+                const atRightEdge = swipeState.idx === HOME_SECTIONS_ORDER.length - 1 && dx < 0;
+                const visualDx = (atLeftEdge || atRightEdge)
+                    ? Math.max(-36, Math.min(36, dx * 0.22))
+                    : Math.max(-140, Math.min(140, dx * 0.65));
+                const opacity = (atLeftEdge || atRightEdge)
+                    ? 1
+                    : Math.max(0.74, 1 - Math.abs(visualDx) / 360);
+
+                if (swipeState.el) {
+                    swipeState.el.style.transition = 'none';
+                    swipeState.el.style.transform = `translate3d(${visualDx.toFixed(1)}px, 0, 0)`;
+                    swipeState.el.style.opacity = opacity.toFixed(3);
+                }
+            }, { passive: false });
+
+            const finishSwipe = () => {
+                if (!swipeState) return;
+                const state = swipeState;
+                swipeState = null;
+
+                if (state.locked !== 'horizontal') {
+                    resetSectionStyles(state.el, false);
+                    return;
+                }
+
+                const dx = state.lastX - state.startX;
+                const dt = Math.max(1, Date.now() - state.startTime);
+                const velocity = Math.abs(dx) / dt;
+                const passedThreshold = Math.abs(dx) >= 56 || (Math.abs(dx) >= 28 && velocity >= 0.32);
+
+                let targetIdx = state.idx;
+                if (passedThreshold) {
+                    if (dx < 0 && state.idx < HOME_SECTIONS_ORDER.length - 1) targetIdx = state.idx + 1;
+                    else if (dx > 0 && state.idx > 0) targetIdx = state.idx - 1;
+                }
+
+                if (targetIdx !== state.idx) {
+                    resetSectionStyles(state.el, false);
+                    setHomeSection(HOME_SECTIONS_ORDER[targetIdx], { swipeDir: dx < 0 ? 1 : -1 });
+                } else {
+                    resetSectionStyles(state.el, true);
+                }
+            };
+
+            container.addEventListener('touchend', finishSwipe, { passive: true });
+            container.addEventListener('touchcancel', () => {
+                if (!swipeState) return;
+                if (swipeState.locked === 'horizontal') resetSectionStyles(swipeState.el, true);
+                swipeState = null;
+            }, { passive: true });
+        })();
         document.getElementById('headerProfileBtn')?.addEventListener('click', () => {
             if (pages.length > 0) return;
             setHomeSection(activeHomeSection === 'profile' ? 'library' : 'profile');
@@ -8112,12 +8414,14 @@
             const allCached = parts.length > 0 && parts.every(p => cached.includes(p));
             if (allCached) {
                 statusEl.textContent = `${lang.toUpperCase()} paketi çevrimdışı kullanım için hazır ✓`;
-                statusEl.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 truncate';
+                statusEl.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 leading-snug break-words mt-0.5';
                 btn.textContent = 'Hazır ✓';
+                btn.className = 'h-9 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold transition shrink-0 whitespace-nowrap';
             } else {
                 statusEl.textContent = `${lang.toUpperCase()} paketi çevrimdışı kullanım için indirilebilir`;
-                statusEl.className = 'text-[11px] text-slate-500 dark:text-zinc-400 truncate';
+                statusEl.className = 'text-[11px] text-slate-500 dark:text-zinc-400 leading-snug break-words mt-0.5';
                 btn.textContent = 'Paketi İndir';
+                btn.className = 'h-9 px-3 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 text-xs font-bold transition shrink-0 whitespace-nowrap';
             }
         }
 
@@ -8336,7 +8640,7 @@
             );
         }
 
-        async function deriveVaultWrappingKey(secretStr, saltBytes, usages) {
+        async function deriveVaultWrappingKey(secretStr, saltBytes, usages, iterations = 150000) {
             const keyMaterial = await window.crypto.subtle.importKey(
                 'raw',
                 new TextEncoder().encode(`smartscan-vault-kdf-v1:${secretStr}`),
@@ -8348,7 +8652,7 @@
                 {
                     name: 'PBKDF2',
                     salt: saltBytes,
-                    iterations: 150000,
+                    iterations,
                     hash: 'SHA-256'
                 },
                 keyMaterial,
@@ -8362,7 +8666,7 @@
             if (!hasWebCryptoAesGcm() || !masterKey || !secretStr) return null;
             const salt = window.crypto.getRandomValues(new Uint8Array(16));
             const iv = window.crypto.getRandomValues(new Uint8Array(12));
-            const kek = await deriveVaultWrappingKey(secretStr, salt, ['wrapKey']);
+            const kek = await deriveVaultWrappingKey(secretStr, salt, ['wrapKey'], 50000);
             const wrappedBuf = await window.crypto.subtle.wrapKey(
                 'raw',
                 masterKey,
@@ -8370,7 +8674,7 @@
                 { name: 'AES-GCM', iv }
             );
             return {
-                v: 1,
+                v: 2,
                 salt: uint8ToBase64(salt),
                 iv: uint8ToBase64(iv),
                 wk: uint8ToBase64(new Uint8Array(wrappedBuf))
@@ -8383,7 +8687,8 @@
                 const salt = base64ToUint8(wrappedObj.salt);
                 const iv = base64ToUint8(wrappedObj.iv);
                 const wk = base64ToUint8(wrappedObj.wk);
-                const kek = await deriveVaultWrappingKey(secretStr, salt, ['unwrapKey']);
+                const iterations = wrappedObj.v === 2 ? 50000 : 150000;
+                const kek = await deriveVaultWrappingKey(secretStr, salt, ['unwrapKey'], iterations);
                 return await window.crypto.subtle.unwrapKey(
                     'raw',
                     wk,
@@ -8494,15 +8799,13 @@
         async function hydrateUnlockedVaultDocsInMemory() {
             if (!activeVaultCryptoKey || !hasWebCryptoAesGcm()) return;
             await encryptPlaintextVaultDocsForStorage();
-            const hydrated = [];
-            for (const docItem of archiveDocsCache) {
-                if ((docItem.folder || 'Genel') === 'Kilitli' && docItem.isVaultEncrypted) {
-                    hydrated.push(await decryptVaultDocRecord(docItem));
-                } else {
-                    hydrated.push(docItem);
-                }
-            }
-            archiveDocsCache = hydrated;
+            const hasAnyEncrypted = archiveDocsCache.some(d => (d.folder || 'Genel') === 'Kilitli' && d.isVaultEncrypted);
+            if (!hasAnyEncrypted) return;
+            archiveDocsCache = await Promise.all(archiveDocsCache.map(docItem => (
+                (docItem.folder || 'Genel') === 'Kilitli' && docItem.isVaultEncrypted
+                    ? decryptVaultDocRecord(docItem)
+                    : docItem
+            )));
         }
 
         async function decryptAllVaultDocsToPlaintextForLockRemoval() {
@@ -8601,6 +8904,12 @@
             }
         }
 
+        function syncDraftPatternControls() {
+            const clearBtn = document.getElementById('clearDraftVaultPatternBtn');
+            const isConfigMode = vaultPinMode === 'setup' || vaultPinMode === 'manage';
+            clearBtn?.classList.toggle('hidden', !(isConfigMode && patternSequence.length > 0 && !isDrawingPattern));
+        }
+
         function resetPatternState() {
             clearTimeout(patternErrorTimer);
             patternSequence = [];
@@ -8610,8 +8919,9 @@
             if (hintEl) {
                 hintEl.textContent = vaultPinMode === 'unlock'
                     ? 'Kilidi açmak için kayıtlı deseninizi çizin'
-                    : 'Parmağınızı kaydırarak en az 4 nokta birleştirin (tek seferde kaydedilir)';
+                    : 'En az 4 nokta çizin, ardından aşağıdaki Kaydet butonuna dokunun';
             }
+            syncDraftPatternControls();
             renderVaultPatternBoard(false);
         }
 
@@ -8626,6 +8936,7 @@
             patternErrorTimer = setTimeout(() => {
                 patternSequence = [];
                 patternLiveCursor = null;
+                syncDraftPatternControls();
                 renderVaultPatternBoard(false);
             }, 650);
         }
@@ -8742,6 +9053,23 @@
             setupSec?.classList.toggle('hidden', !isConfigMode);
             recoverSection?.classList.toggle('hidden', !isRecover);
 
+            if (isConfigMode) {
+                const cloudNoteEl = document.getElementById('vaultCloudRecoveryStatusNote');
+                if (cloudNoteEl) {
+                    const u = fbAuth?.currentUser || currentCloudUser;
+                    if (u && !u.isAnonymous && u.emailVerified) {
+                        cloudNoteEl.textContent = `Doğrulanmış hesabınız (${u.email || ''}) ile kurtarma yedeği otomatik kaydedilir.`;
+                        cloudNoteEl.className = 'text-[11px] leading-relaxed text-emerald-700 dark:text-emerald-400 pt-0.5';
+                    } else if (u && !u.isAnonymous) {
+                        cloudNoteEl.textContent = 'E-posta doğrulamasını tamamladığınızda hesabınızla kurtarma yedeği de aktif olur.';
+                        cloudNoteEl.className = 'text-[11px] leading-relaxed text-amber-700 dark:text-amber-300 pt-0.5';
+                    } else {
+                        cloudNoteEl.textContent = 'Misafir modunda şifre kurtarma yalnızca güvenlik sorusu ile çalışır.';
+                        cloudNoteEl.className = 'text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400 pt-0.5';
+                    }
+                }
+            }
+
             patternBadge?.classList.toggle('hidden', !(isConfigMode && vaultPatternHash));
             pinBadge?.classList.toggle('hidden', !(isConfigMode && vaultPinCodeHash));
 
@@ -8772,32 +9100,35 @@
                 pinSection?.classList.add('hidden');
                 patternSection?.classList.add('hidden');
                 confirmBtn?.classList.add('hidden');
-                const hasQBox = document.getElementById('vaultRecoverHasQuestionBox');
-                const noQBox = document.getElementById('vaultRecoverNoQuestionBox');
-                const qText = document.getElementById('vaultRecoverQuestionText');
-                const recInput = document.getElementById('vaultRecoverAnswerInput');
-                const resetBtn = document.getElementById('vaultEmergencyResetBtn');
                 const hasQuestion = Boolean(vaultSecurityAnswerHash && vaultSecurityQuestion);
-
-                hasQBox?.classList.toggle('hidden', !hasQuestion);
-                noQBox?.classList.toggle('hidden', hasQuestion);
+                vaultRecoverStep = hasQuestion ? 'question' : 'account';
+                const recInput = document.getElementById('vaultRecoverAnswerInput');
+                const passInput = document.getElementById('vaultRecoverAccountPassInput');
                 if (recInput) recInput.value = '';
-                if (hasQuestion) {
-                    if (qText) qText.textContent = vaultSecurityQuestion;
-                    if (resetBtn) resetBtn.textContent = 'Cevabı da Unuttum · Kasayı Sıfırla';
-                    if (descEl) descEl.textContent = 'Kilitli Kasa şifrenizi sıfırlamak için kayıtlı güvenlik sorunuzu yanıtlayın.';
-                    setTimeout(() => recInput?.focus(), 50);
-                } else {
-                    if (resetBtn) resetBtn.textContent = 'Kilitli Kasayı Sıfırla ve Kilidi Kaldır';
-                    if (descEl) descEl.textContent = 'Şifre kurtarma için kayıtlı bir güvenlik sorusu bulunamadı.';
+                if (passInput) {
+                    passInput.value = '';
+                    passInput.type = 'password';
                 }
+                syncVaultRecoverStepUI(false);
                 return;
             }
 
             const isPattern = vaultModalLockMethod === 'pattern';
             pinSection?.classList.toggle('hidden', isPattern);
             patternSection?.classList.toggle('hidden', !isPattern);
-            confirmBtn?.classList.toggle('hidden', isPattern);
+            confirmBtn?.classList.toggle('hidden', isPattern && vaultPinMode === 'unlock');
+
+            if (confirmBtn) {
+                if (vaultPinMode === 'setup') {
+                    confirmBtn.textContent = isPattern ? 'Desen Kilidini Kaydet' : 'PIN Kilidini Kaydet';
+                } else if (vaultPinMode === 'manage') {
+                    confirmBtn.textContent = isPattern
+                        ? (vaultPatternHash ? 'Desen Kilidini Güncelle' : 'Desen Kilidini Kaydet')
+                        : (vaultPinCodeHash ? 'PIN Kodunu Güncelle' : 'PIN Kilidini Kaydet');
+                } else if (vaultPinMode === 'unlock') {
+                    confirmBtn.textContent = 'Kilidi Aç';
+                }
+            }
 
             if (isPattern) {
                 resetPatternState();
@@ -8808,11 +9139,12 @@
                             : 'Kilitli Kasa klasöründeki belgeleri görüntülemek için deseninizi çizin.';
                     } else {
                         descEl.textContent = vaultPinMode === 'manage' && vaultPinCodeHash
-                            ? 'Desen ekleyebilir veya güncelleyebilirsiniz; kayıtlı PIN kodunuz da korunur.'
-                            : 'Önce güvenlik sorunuzu doldurun, ardından dokunmatik alanda deseninizi çizin (tek seferde kaydedilir).';
+                            ? 'Güvenlik sorunuzu kontrol edin, yeni deseninizi çizin ve Kaydet butonuna dokunun (PIN kodunuz korunur).'
+                            : 'Güvenlik sorunuzu doldurun, deseninizi çizin ve Kaydet butonuna dokunun.';
                     }
                 }
             } else {
+                syncDraftPatternControls();
                 if (vaultPinMode === 'unlock') {
                     if (descEl) {
                         descEl.textContent = hasBothLocks
@@ -8913,29 +9245,41 @@
             if (vaultPinMode === 'setup' || vaultPinMode === 'manage') {
                 const secRes = await resolveSecuritySetupForSave();
                 if (!secRes.ok) {
-                    flashPatternError(secRes.error);
+                    const errEl = document.getElementById('vaultPinErrorText');
+                    if (errEl) {
+                        errEl.textContent = secRes.error;
+                        errEl.classList.remove('hidden');
+                    }
                     if (secRes.focusId) document.getElementById(secRes.focusId)?.focus();
                     return;
                 }
-                const hashed = await hashVaultPin(patternSecret);
-                if (!activeVaultCryptoKey) {
-                    activeVaultCryptoKey = await generateVaultMasterKey();
-                }
+                const [hashed] = await Promise.all([
+                    hashVaultPin(patternSecret),
+                    (async () => {
+                        if (!activeVaultCryptoKey) {
+                            activeVaultCryptoKey = await generateVaultMasterKey();
+                        }
+                    })()
+                ]);
                 vaultPatternHash = hashed;
                 vaultLockType = 'pattern';
                 syncVaultLockSummaryState();
                 vaultSecurityQuestion = secRes.question;
                 vaultSecurityAnswerHash = secRes.answerHash;
                 isVaultUnlocked = true;
-                await SmartScanDB.setKV(VAULT_PATTERN_HASH_KEY, hashed);
-                await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern');
-                await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, secRes.question);
-                await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, secRes.answerHash);
-                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PATTERN, patternSecret);
+                const persistTasks = [
+                    SmartScanDB.setKV(VAULT_PATTERN_HASH_KEY, hashed),
+                    SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern'),
+                    SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, secRes.question),
+                    SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, secRes.answerHash),
+                    wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PATTERN, patternSecret),
+                    hydrateUnlockedVaultDocsInMemory()
+                ];
                 if (secRes.rawAnswer) {
-                    await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_SEC, `secans:${normalizeSecurityAnswer(secRes.rawAnswer)}`);
+                    persistTasks.push(wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_SEC, `secans:${normalizeSecurityAnswer(secRes.rawAnswer)}`));
                 }
-                await hydrateUnlockedVaultDocsInMemory();
+                await Promise.all(persistTasks);
+                void syncVaultCloudRecoveryBackup(true).catch(() => false);
                 const cb = vaultUnlockCallback;
                 vaultUnlockCallback = null;
                 document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -8957,18 +9301,23 @@
 
             const wrappedPatObj = await SmartScanDB.getKV(VAULT_WRAPPED_KEY_PATTERN, null);
             let unlockedKey = wrappedPatObj ? await unwrapVaultMasterKeyWithSecret(wrappedPatObj, patternSecret) : null;
-            if (!unlockedKey && !wrappedPatObj && hasWebCryptoAesGcm()) {
+            let wrapFreshTask = Promise.resolve();
+            if (!unlockedKey && (!wrappedPatObj || !hasEncryptedVaultDocuments()) && hasWebCryptoAesGcm()) {
                 unlockedKey = await generateVaultMasterKey();
                 activeVaultCryptoKey = unlockedKey;
-                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PATTERN, patternSecret);
+                wrapFreshTask = wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PATTERN, patternSecret);
             } else {
                 activeVaultCryptoKey = unlockedKey;
             }
 
             vaultLockType = 'pattern';
-            await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern');
             isVaultUnlocked = true;
-            await hydrateUnlockedVaultDocsInMemory();
+            await Promise.all([
+                SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pattern'),
+                wrapFreshTask,
+                hydrateUnlockedVaultDocsInMemory()
+            ]);
+            void syncVaultCloudRecoveryBackup(false).catch(() => false);
             const cb = vaultUnlockCallback;
             vaultUnlockCallback = null;
             document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -9021,6 +9370,7 @@
                 board.setPointerCapture?.(e.pointerId);
                 isDrawingPattern = true;
                 patternSequence = [];
+                syncDraftPatternControls();
                 const pt = toBoardPoint(e);
                 patternLiveCursor = pt;
                 pushDot(findHitDot(pt));
@@ -9042,14 +9392,32 @@
                 patternLiveCursor = null;
                 try { board.releasePointerCapture?.(e.pointerId); } catch (_) {}
                 renderVaultPatternBoard(false);
-                if (patternSequence.length > 0) {
-                    await handlePatternComplete([...patternSequence]);
+                if (patternSequence.length === 0) {
+                    syncDraftPatternControls();
+                    return;
                 }
+                if (vaultPinMode === 'setup' || vaultPinMode === 'manage') {
+                    if (patternSequence.length < 4) {
+                        flashPatternError('En az 4 nokta birleştirmelisiniz.');
+                        return;
+                    }
+                    const hintEl = document.getElementById('vaultPatternHintText');
+                    if (hintEl) {
+                        hintEl.textContent = `Desen seçildi (${patternSequence.length} nokta). Değiştirmek için tekrar çizin veya Kaydet'e dokunun.`;
+                    }
+                    syncDraftPatternControls();
+                    return;
+                }
+                await handlePatternComplete([...patternSequence]);
             };
 
             board.addEventListener('pointerup', finishGesture);
             board.addEventListener('pointercancel', finishGesture);
         })();
+
+        document.getElementById('clearDraftVaultPatternBtn')?.addEventListener('click', () => {
+            resetPatternState();
+        });
 
         document.querySelectorAll('[data-vault-method]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -9072,7 +9440,16 @@
         });
 
         async function handleConfirmVaultPin() {
-            if (vaultModalLockMethod === 'pattern') return;
+            if (vaultModalLockMethod === 'pattern') {
+                if (vaultPinMode === 'setup' || vaultPinMode === 'manage') {
+                    if (patternSequence.length < 4) {
+                        flashPatternError('Lütfen en az 4 noktalı bir desen çizin.');
+                        return;
+                    }
+                    await handlePatternComplete([...patternSequence]);
+                }
+                return;
+            }
             const pin = (document.getElementById('vaultPinInput')?.value || '').trim();
             const errEl = document.getElementById('vaultPinErrorText');
             const showErr = (msg) => {
@@ -9094,25 +9471,33 @@
                     if (secRes.focusId) document.getElementById(secRes.focusId)?.focus();
                     return;
                 }
-                const hashed = await hashVaultPin(pin);
-                if (!activeVaultCryptoKey) {
-                    activeVaultCryptoKey = await generateVaultMasterKey();
-                }
+                const [hashed] = await Promise.all([
+                    hashVaultPin(pin),
+                    (async () => {
+                        if (!activeVaultCryptoKey) {
+                            activeVaultCryptoKey = await generateVaultMasterKey();
+                        }
+                    })()
+                ]);
                 vaultPinCodeHash = hashed;
                 vaultLockType = 'pin';
                 syncVaultLockSummaryState();
                 vaultSecurityQuestion = secRes.question;
                 vaultSecurityAnswerHash = secRes.answerHash;
                 isVaultUnlocked = true;
-                await SmartScanDB.setKV(VAULT_PIN_HASH_KEY, hashed);
-                await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
-                await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, secRes.question);
-                await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, secRes.answerHash);
-                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PIN, pin);
+                const persistTasks = [
+                    SmartScanDB.setKV(VAULT_PIN_HASH_KEY, hashed),
+                    SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin'),
+                    SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, secRes.question),
+                    SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, secRes.answerHash),
+                    wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PIN, pin),
+                    hydrateUnlockedVaultDocsInMemory()
+                ];
                 if (secRes.rawAnswer) {
-                    await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_SEC, `secans:${normalizeSecurityAnswer(secRes.rawAnswer)}`);
+                    persistTasks.push(wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_SEC, `secans:${normalizeSecurityAnswer(secRes.rawAnswer)}`));
                 }
-                await hydrateUnlockedVaultDocsInMemory();
+                await Promise.all(persistTasks);
+                void syncVaultCloudRecoveryBackup(true).catch(() => false);
                 const cb = vaultUnlockCallback;
                 vaultUnlockCallback = null;
                 document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -9134,18 +9519,23 @@
 
             const wrappedPinObj = await SmartScanDB.getKV(VAULT_WRAPPED_KEY_PIN, null);
             let unlockedPinKey = wrappedPinObj ? await unwrapVaultMasterKeyWithSecret(wrappedPinObj, pin) : null;
-            if (!unlockedPinKey && !wrappedPinObj && hasWebCryptoAesGcm()) {
+            let wrapFreshTask = Promise.resolve();
+            if (!unlockedPinKey && (!wrappedPinObj || !hasEncryptedVaultDocuments()) && hasWebCryptoAesGcm()) {
                 unlockedPinKey = await generateVaultMasterKey();
                 activeVaultCryptoKey = unlockedPinKey;
-                await wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PIN, pin);
+                wrapFreshTask = wrapAndPersistVaultKeyForFactor(VAULT_WRAPPED_KEY_PIN, pin);
             } else {
                 activeVaultCryptoKey = unlockedPinKey;
             }
 
             vaultLockType = 'pin';
-            await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
             isVaultUnlocked = true;
-            await hydrateUnlockedVaultDocsInMemory();
+            await Promise.all([
+                SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin'),
+                wrapFreshTask,
+                hydrateUnlockedVaultDocsInMemory()
+            ]);
+            void syncVaultCloudRecoveryBackup(false).catch(() => false);
             const cb = vaultUnlockCallback;
             vaultUnlockCallback = null;
             document.getElementById('vaultPinModal')?.classList.add('hidden');
@@ -9154,6 +9544,57 @@
             renderCloudDocs();
             showToast('Kilitli Kasa açıldı.');
             if (typeof cb === 'function') await cb();
+        }
+
+        function syncVaultRecoverStepUI(highlightAccountCta = false) {
+            const hasQBox = document.getElementById('vaultRecoverHasQuestionBox');
+            const noQBox = document.getElementById('vaultRecoverNoQuestionBox');
+            const goAccBtn = document.getElementById('vaultGoToAccountRecoverBtn');
+            const accSection = document.getElementById('vaultRecoverAccountSection');
+            const backToQBtn = document.getElementById('vaultBackToQuestionStepBtn');
+            const qText = document.getElementById('vaultRecoverQuestionText');
+            const recInput = document.getElementById('vaultRecoverAnswerInput');
+            const descEl = document.getElementById('vaultPinModalDesc');
+            const errEl = document.getElementById('vaultPinErrorText');
+
+            const hasQuestion = Boolean(vaultSecurityAnswerHash && vaultSecurityQuestion);
+            const isAccountStep = vaultRecoverStep === 'account' || !hasQuestion;
+
+            if (errEl && !highlightAccountCta) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+
+            hasQBox?.classList.toggle('hidden', isAccountStep || !hasQuestion);
+            noQBox?.classList.toggle('hidden', !isAccountStep || hasQuestion);
+            accSection?.classList.toggle('hidden', !isAccountStep);
+            backToQBtn?.classList.toggle('hidden', !isAccountStep || !hasQuestion);
+
+            if (goAccBtn) {
+                const showGoAccBtn = !isAccountStep && hasQuestion;
+                goAccBtn.className = highlightAccountCta
+                    ? 'w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold items-center justify-center gap-1.5 shadow-sm transition'
+                    : 'w-full h-9 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold items-center justify-center gap-1.5 transition';
+                goAccBtn.classList.toggle('hidden', !showGoAccBtn);
+                goAccBtn.classList.toggle('flex', showGoAccBtn);
+                goAccBtn.innerHTML = highlightAccountCta
+                    ? '<i data-lucide="mail-check" class="w-4 h-4 shrink-0"></i><span>Hesap / E-posta ile Kurtarmaya Geç →</span>'
+                    : '<i data-lucide="mail-check" class="w-3.5 h-3.5 shrink-0"></i><span>Soruyu da mı unuttun? Hesap / E-posta ile kurtar</span>';
+            }
+
+            if (!isAccountStep) {
+                if (qText) qText.textContent = vaultSecurityQuestion;
+                if (descEl) descEl.textContent = 'Adım 1/2 · Kayıtlı güvenlik sorunuzu yanıtlayarak yeni kasa kilidi belirleyin.';
+                setTimeout(() => recInput?.focus(), 50);
+            } else {
+                if (descEl) {
+                    descEl.textContent = hasQuestion
+                        ? 'Adım 2/2 · Doğrulanmış hesabınızla kasayı belgeleriniz silinmeden açabilirsiniz.'
+                        : 'Doğrulanmış hesabınızla kasayı belgeleriniz silinmeden açabilirsiniz.';
+                }
+                refreshVaultAccountRecoveryPanelUI().catch(() => {});
+            }
+            lucide.createIcons();
         }
 
         async function handleVerifyVaultRecoveryAnswer() {
@@ -9171,9 +9612,10 @@
             const hashed = await hashSecurityAnswer(raw);
             if (hashed !== vaultSecurityAnswerHash) {
                 if (errEl) {
-                    errEl.textContent = 'Güvenlik cevabı hatalı. Lütfen tekrar deneyin.';
+                    errEl.textContent = 'Güvenlik cevabı hatalı. Tekrar deneyebilir veya alttan hesap / e-posta ile kurtarabilirsiniz.';
                     errEl.classList.remove('hidden');
                 }
+                syncVaultRecoverStepUI(true);
                 return;
             }
             const secSecret = `secans:${normalizeSecurityAnswer(raw)}`;
@@ -9185,12 +9627,444 @@
             activeVaultCryptoKey = unlockedSecKey;
             isVaultUnlocked = true;
             await hydrateUnlockedVaultDocsInMemory();
+            syncVaultCloudRecoveryBackup(false).catch(() => {});
             vaultUnlockCallback = null;
             syncTrashAndVaultBadges();
             renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
             renderCloudDocs();
             showToast('Güvenlik sorusu doğrulandı! Kasa anahtarınız çözüldü; yeni kilidinizi belirleyebilirsiniz.');
             openVaultPinModal('manage', null, vaultLockType);
+        }
+
+        const VAULT_CLOUD_RECOVERY_UID_KEY = 'smartscan_vault_cloud_rec_uid_v1';
+        let vaultCloudRecoverySyncedSessionUid = null;
+        let vaultCloudRecoverySyncPromise = null;
+        let vaultCloudRecoveryDocCache = null;
+
+        function hasEncryptedVaultDocuments() {
+            const inArchive = archiveDocsCache.some(d => (d.folder || 'Genel') === 'Kilitli' && d.isVaultEncrypted && d.vaultCipher);
+            const inTrash = trashDocsCache.some(d => (d.folder || 'Genel') === 'Kilitli' && d.isVaultEncrypted && d.vaultCipher);
+            return inArchive || inTrash;
+        }
+
+        function generateVaultCloudWrapSecret() {
+            const bytes = new Uint8Array(24);
+            window.crypto.getRandomValues(bytes);
+            return uint8ToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        }
+
+        function setVaultRecoverAccountStatus(msg = '', isSuccess = false) {
+            const el = document.getElementById('vaultRecoverAccountStatusMsg');
+            if (!el) return;
+            if (!msg) {
+                el.textContent = '';
+                el.classList.add('hidden');
+                return;
+            }
+            el.textContent = msg;
+            el.className = isSuccess
+                ? 'text-[11px] font-semibold leading-relaxed rounded-xl px-2.5 py-2 bg-emerald-100/80 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/20'
+                : 'text-[11px] font-semibold leading-relaxed rounded-xl px-2.5 py-2 bg-rose-100/80 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/20';
+        }
+
+        function formatVaultAccountAuthErr(err) {
+            const code = err?.code || '';
+            if (code === 'auth/popup-blocked') {
+                return 'Açılır pencere tarayıcı tarafından engellendi. Lütfen açılır pencereye izin verip tekrar deneyin.';
+            }
+            if (typeof window.formatFirebaseAuthErrorTr === 'function') {
+                return window.formatFirebaseAuthErrorTr(err);
+            }
+            if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+                return 'Hesap şifresi hatalı. Unuttuysanız alttan şifre sıfırlama maili gönderebilirsiniz.';
+            }
+            if (code === 'auth/user-mismatch') {
+                return 'Seçilen Google hesabı şu an oturum açık olan hesapla eşleşmiyor.';
+            }
+            if (code === 'auth/too-many-requests') {
+                return 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.';
+            }
+            if (code === 'auth/requires-recent-login') {
+                return 'Güvenlik gereği yeniden doğrulama gerekiyor.';
+            }
+            if (code === 'auth/network-request-failed') {
+                return 'İnternet bağlantınızı kontrol edip tekrar deneyin.';
+            }
+            return `Doğrulama tamamlanamadı (${code || 'hata'}). Lütfen tekrar deneyin.`;
+        }
+
+        async function syncVaultCloudRecoveryBackup(forceUpdate = false) {
+            if (vaultCloudRecoverySyncPromise && !forceUpdate) {
+                return await vaultCloudRecoverySyncPromise;
+            }
+            const task = (async () => {
+                if (!hasWebCryptoAesGcm() || !activeVaultCryptoKey || !vaultPinHash) return false;
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+                const user = fbAuth?.currentUser || currentCloudUser;
+                if (!fbDb || !user || user.isAnonymous || !user.emailVerified) return false;
+                if (!window.FirebaseSDK?.doc || !window.FirebaseSDK?.getDoc || !window.FirebaseSDK?.setDoc || !window.FirebaseSDK?.updateDoc) return false;
+
+                const uid = user.uid;
+                if (!forceUpdate && vaultCloudRecoverySyncedSessionUid === uid) {
+                    return true;
+                }
+
+                if (typeof ensureCloudUserProfile === 'function' && (!currentCloudProfile || currentCloudProfile.uid !== uid)) {
+                    await ensureCloudUserProfile(user).catch(() => {});
+                }
+
+                const { doc, getDoc, setDoc, updateDoc, serverTimestamp } = window.FirebaseSDK;
+                const recoveryPath = `users/${uid}/vaultRecovery/primary`;
+                const recoveryRef = doc(fbDb, 'users', uid, 'vaultRecovery', 'primary');
+
+                let existingSnap = null;
+                if (vaultCloudRecoveryDocCache?.uid === uid && vaultCloudRecoveryDocCache.exists) {
+                    existingSnap = { exists: () => true, data: () => vaultCloudRecoveryDocCache.data };
+                } else {
+                    try {
+                        existingSnap = await getDoc(recoveryRef);
+                    } catch (error) {
+                        if (error?.code === 'permission-denied' || String(error?.message || '').includes('Missing or insufficient permissions')) {
+                            handleFirestoreError(error, OperationType.GET, recoveryPath, fbAuth);
+                        }
+                        return false;
+                    }
+                }
+
+                if (!forceUpdate && existingSnap.exists()) {
+                    vaultCloudRecoverySyncedSessionUid = uid;
+                    vaultCloudRecoveryDocCache = { uid, exists: true, data: existingSnap.data() };
+                    try { localStorage.setItem(VAULT_CLOUD_RECOVERY_UID_KEY, uid); } catch (_) {}
+                    return true;
+                }
+
+                const wrapSecret = generateVaultCloudWrapSecret();
+                const wrapped = await wrapVaultMasterKeyWithSecret(activeVaultCryptoKey, `cloudrec:${uid}:${wrapSecret}`);
+                if (!wrapped?.salt || !wrapped?.iv || !wrapped?.wk) return false;
+
+                const providerHint = (Array.isArray(user.providerData) ? user.providerData : [])
+                    .map(p => p?.providerId)
+                    .filter(Boolean)
+                    .join(',')
+                    .slice(0, 48) || 'account';
+
+                const cachedPayload = {
+                    recoveryId: 'primary',
+                    ownerUid: uid,
+                    salt: wrapped.salt,
+                    iv: wrapped.iv,
+                    wk: wrapped.wk,
+                    wrapSecret,
+                    providerHint
+                };
+
+                try {
+                    if (!existingSnap.exists()) {
+                        await setDoc(recoveryRef, {
+                            ...cachedPayload,
+                            createdAt: serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        });
+                    } else {
+                        await updateDoc(recoveryRef, {
+                            salt: wrapped.salt,
+                            iv: wrapped.iv,
+                            wk: wrapped.wk,
+                            wrapSecret,
+                            providerHint,
+                            updatedAt: serverTimestamp()
+                        });
+                    }
+                    vaultCloudRecoverySyncedSessionUid = uid;
+                    vaultCloudRecoveryDocCache = { uid, exists: true, data: cachedPayload };
+                    try { localStorage.setItem(VAULT_CLOUD_RECOVERY_UID_KEY, uid); } catch (_) {}
+                    return true;
+                } catch (error) {
+                    if (error?.code === 'permission-denied' || String(error?.message || '').includes('Missing or insufficient permissions')) {
+                        handleFirestoreError(error, existingSnap.exists() ? OperationType.UPDATE : OperationType.CREATE, recoveryPath, fbAuth);
+                    }
+                    return false;
+                }
+            })();
+
+            vaultCloudRecoverySyncPromise = task;
+            try {
+                return await task;
+            } finally {
+                if (vaultCloudRecoverySyncPromise === task) {
+                    vaultCloudRecoverySyncPromise = null;
+                }
+            }
+        }
+
+        async function deleteVaultCloudRecoveryBackup() {
+            vaultCloudRecoverySyncedSessionUid = null;
+            vaultCloudRecoveryDocCache = null;
+            try { localStorage.removeItem(VAULT_CLOUD_RECOVERY_UID_KEY); } catch (_) {}
+            const user = fbAuth?.currentUser || currentCloudUser;
+            if (!fbDb || !user || user.isAnonymous || !user.emailVerified) return;
+            if (!window.FirebaseSDK?.doc || !window.FirebaseSDK?.deleteDoc) return;
+            const uid = user.uid;
+            const recoveryPath = `users/${uid}/vaultRecovery/primary`;
+            try {
+                await window.FirebaseSDK.deleteDoc(window.FirebaseSDK.doc(fbDb, 'users', uid, 'vaultRecovery', 'primary'));
+            } catch (error) {
+                if (error?.code === 'permission-denied' || String(error?.message || '').includes('Missing or insufficient permissions')) {
+                    handleFirestoreError(error, OperationType.DELETE, recoveryPath, fbAuth);
+                }
+            }
+        }
+
+        async function refreshVaultAccountRecoveryPanelUI() {
+            const loadingBox = document.getElementById('vaultRecoverAccountLoadingBox');
+            const readyBox = document.getElementById('vaultRecoverAccountReadyBox');
+            const verifyBox = document.getElementById('vaultRecoverAccountVerifyBox');
+            const unavailBox = document.getElementById('vaultRecoverAccountUnavailableBox');
+            const unavailText = document.getElementById('vaultRecoverAccountUnavailableText');
+            const headerTitle = document.getElementById('vaultRecoverAccountHeaderTitle');
+            const emailText = document.getElementById('vaultRecoverAccountEmailText');
+            const verifyEmailText = document.getElementById('vaultRecoverVerifyEmailText');
+            const googleBtn = document.getElementById('vaultRecoverGoogleReauthBtn');
+            const passWrap = document.getElementById('vaultRecoverPasswordWrap');
+
+            setVaultRecoverAccountStatus('');
+            loadingBox?.classList.add('hidden');
+            readyBox?.classList.add('hidden');
+            verifyBox?.classList.add('hidden');
+            unavailBox?.classList.add('hidden');
+
+            const user = fbAuth?.currentUser || currentCloudUser;
+            if (!user || user.isAnonymous) {
+                if (unavailText) {
+                    unavailText.textContent = 'Misafir oturumunda hesapla kurtarma kullanılamaz. Hesap bağlamak için Profil sekmesinden Google veya E-posta hesabı ekleyin.';
+                }
+                unavailBox?.classList.remove('hidden');
+                return;
+            }
+
+            if (!user.emailVerified) {
+                if (verifyEmailText) verifyEmailText.textContent = user.email || 'Hesabınız';
+                verifyBox?.classList.remove('hidden');
+                return;
+            }
+
+            if (!fbDb || !window.FirebaseSDK?.doc || !window.FirebaseSDK?.getDoc) {
+                if (unavailText) unavailText.textContent = 'Bulut bağlantısı henüz hazır değil.';
+                unavailBox?.classList.remove('hidden');
+                return;
+            }
+
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                if (unavailText) unavailText.textContent = 'Hesapla kurtarma için internet bağlantısı gerekir.';
+                unavailBox?.classList.remove('hidden');
+                return;
+            }
+
+            const renderReadyAccountButtons = () => {
+                if (emailText) emailText.textContent = user.email || 'Doğrulanmış Hesap';
+                const providers = (Array.isArray(user.providerData) ? user.providerData : []).map(p => p?.providerId);
+                const hasGoogle = providers.includes('google.com');
+                const hasPassword = providers.includes('password') || (!hasGoogle && Boolean(user.email));
+                if (headerTitle) {
+                    headerTitle.textContent = hasGoogle && !hasPassword
+                        ? 'Google Hesabıyla Kurtar'
+                        : (hasPassword && !hasGoogle ? 'E-posta Şifresiyle Kurtar' : 'Hesap / E-posta ile Kurtar');
+                }
+                googleBtn?.classList.toggle('hidden', !hasGoogle);
+                googleBtn?.classList.toggle('flex', hasGoogle);
+                passWrap?.classList.toggle('hidden', !hasPassword);
+                readyBox?.classList.remove('hidden');
+                lucide.createIcons();
+            };
+
+            const uid = user.uid;
+            if (!hasEncryptedVaultDocuments() || (vaultCloudRecoveryDocCache?.uid === uid && vaultCloudRecoveryDocCache.exists)) {
+                renderReadyAccountButtons();
+                return;
+            }
+
+            loadingBox?.classList.remove('hidden');
+            if (vaultCloudRecoverySyncPromise) {
+                await vaultCloudRecoverySyncPromise.catch(() => false);
+            }
+
+            if (vaultCloudRecoveryDocCache?.uid === uid && vaultCloudRecoveryDocCache.exists) {
+                loadingBox?.classList.add('hidden');
+                renderReadyAccountButtons();
+                return;
+            }
+
+            const recoveryPath = `users/${uid}/vaultRecovery/primary`;
+            try {
+                const snap = await window.FirebaseSDK.getDoc(window.FirebaseSDK.doc(fbDb, 'users', uid, 'vaultRecovery', 'primary'));
+                loadingBox?.classList.add('hidden');
+                vaultCloudRecoveryDocCache = snap.exists()
+                    ? { uid, exists: true, data: snap.data() }
+                    : { uid, exists: false, data: null };
+                if (!snap.exists()) {
+                    if (unavailText) {
+                        unavailText.textContent = 'Bu kasadaki şifreli belgeler için henüz bulut kurtarma anahtarı kaydedilmemiş. Mevcut kilitle bir kez normal açtığınızda hesabınıza otomatik yedeklenir.';
+                    }
+                    unavailBox?.classList.remove('hidden');
+                    return;
+                }
+                renderReadyAccountButtons();
+            } catch (error) {
+                loadingBox?.classList.add('hidden');
+                if (error?.code === 'permission-denied' || String(error?.message || '').includes('Missing or insufficient permissions')) {
+                    handleFirestoreError(error, OperationType.GET, recoveryPath, fbAuth);
+                }
+                if (unavailText) unavailText.textContent = 'Kurtarma yedeği kontrol edilirken bağlantı hatası oluştu.';
+                unavailBox?.classList.remove('hidden');
+            }
+        }
+
+        async function completeVaultCloudRecoveryUnlock(providerLabel) {
+            const user = fbAuth?.currentUser || currentCloudUser;
+            if (!fbDb || !user || user.isAnonymous) return;
+            const uid = user.uid;
+            const recoveryPath = `users/${uid}/vaultRecovery/primary`;
+            let recoveryData = (vaultCloudRecoveryDocCache?.uid === uid && vaultCloudRecoveryDocCache.exists)
+                ? vaultCloudRecoveryDocCache.data
+                : null;
+            if (!recoveryData) {
+                let snap;
+                try {
+                    snap = await window.FirebaseSDK.getDoc(window.FirebaseSDK.doc(fbDb, 'users', uid, 'vaultRecovery', 'primary'));
+                } catch (error) {
+                    if (error?.code === 'permission-denied' || String(error?.message || '').includes('Missing or insufficient permissions')) {
+                        handleFirestoreError(error, OperationType.GET, recoveryPath, fbAuth);
+                    }
+                    setVaultRecoverAccountStatus('Kurtarma verisi alınamadı. İnternet bağlantınızı kontrol edin.');
+                    return;
+                }
+                if (snap.exists()) {
+                    recoveryData = snap.data();
+                    vaultCloudRecoveryDocCache = { uid, exists: true, data: recoveryData };
+                } else {
+                    vaultCloudRecoveryDocCache = { uid, exists: false, data: null };
+                }
+            }
+            let unlockedKey = null;
+            if (recoveryData) {
+                unlockedKey = await unwrapVaultMasterKeyWithSecret(
+                    { v: 2, salt: recoveryData.salt, iv: recoveryData.iv, wk: recoveryData.wk },
+                    `cloudrec:${uid}:${recoveryData.wrapSecret}`
+                );
+                if (!unlockedKey) {
+                    unlockedKey = await unwrapVaultMasterKeyWithSecret(
+                        { v: 1, salt: recoveryData.salt, iv: recoveryData.iv, wk: recoveryData.wk },
+                        `cloudrec:${uid}:${recoveryData.wrapSecret}`
+                    );
+                }
+                if (!unlockedKey) {
+                    setVaultRecoverAccountStatus('Kasa anahtarı çözülemedi. Farklı bir cihazda kasa kilidi sıfırlanmış olabilir.');
+                    return;
+                }
+            } else if (!hasEncryptedVaultDocuments()) {
+                unlockedKey = hasWebCryptoAesGcm() ? await generateVaultMasterKey() : null;
+            } else {
+                setVaultRecoverAccountStatus('Bu hesap için kayıtlı kasa kurtarma anahtarı bulunamadı.');
+                return;
+            }
+            activeVaultCryptoKey = unlockedKey;
+            isVaultUnlocked = true;
+            await hydrateUnlockedVaultDocsInMemory();
+            void syncVaultCloudRecoveryBackup(true).catch(() => false);
+            vaultUnlockCallback = null;
+            syncTrashAndVaultBadges();
+            renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
+            renderCloudDocs();
+            showToast(`${providerLabel} doğrulandı! Kasa kilidiniz açıldı; yeni kilidinizi belirleyebilirsiniz.`);
+            openVaultPinModal('manage', null, vaultLockType);
+        }
+
+        async function handleVaultGoogleReauthRecover() {
+            const user = fbAuth?.currentUser;
+            if (!user || user.isAnonymous) return;
+            if (window.location.protocol === 'file:') {
+                setVaultRecoverAccountStatus('Google doğrulaması APK içindeki yerel dosyada açılamaz. Hesap şifreniz varsa şifre ile doğrulayabilirsiniz.');
+                return;
+            }
+            if (!window.FirebaseSDK?.GoogleAuthProvider || typeof window.FirebaseSDK?.reauthenticateWithPopup !== 'function') {
+                setVaultRecoverAccountStatus('Google yeniden doğrulama servisi henüz hazır değil.');
+                return;
+            }
+            const btn = document.getElementById('vaultRecoverGoogleReauthBtn');
+            if (btn) btn.disabled = true;
+            setVaultRecoverAccountStatus('');
+            try {
+                const provider = new window.FirebaseSDK.GoogleAuthProvider();
+                const params = { prompt: 'select_account' };
+                if (user.email) params.login_hint = user.email;
+                provider.setCustomParameters(params);
+                await window.FirebaseSDK.reauthenticateWithPopup(user, provider);
+                await completeVaultCloudRecoveryUnlock('Google hesabınız');
+            } catch (err) {
+                const code = err?.code || '';
+                if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                    setVaultRecoverAccountStatus(formatVaultAccountAuthErr(err));
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function handleVaultPasswordReauthRecover() {
+            const user = fbAuth?.currentUser;
+            const passInput = document.getElementById('vaultRecoverAccountPassInput');
+            const password = passInput?.value || '';
+            if (!user || !user.email) return;
+            if (password.length < 6) {
+                setVaultRecoverAccountStatus('Lütfen en az 6 karakterlik SmartScan hesap şifrenizi girin.');
+                passInput?.focus();
+                return;
+            }
+            if (!window.FirebaseSDK?.EmailAuthProvider?.credential || typeof window.FirebaseSDK?.reauthenticateWithCredential !== 'function') {
+                setVaultRecoverAccountStatus('Şifre doğrulama servisi henüz hazır değil.');
+                return;
+            }
+            const btn = document.getElementById('vaultRecoverPassReauthBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Doğrulanıyor...';
+            }
+            setVaultRecoverAccountStatus('');
+            try {
+                const cred = window.FirebaseSDK.EmailAuthProvider.credential(user.email, password);
+                await window.FirebaseSDK.reauthenticateWithCredential(user, cred);
+                if (passInput) passInput.value = '';
+                await completeVaultCloudRecoveryUnlock('Hesap şifreniz');
+            } catch (err) {
+                setVaultRecoverAccountStatus(formatVaultAccountAuthErr(err));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Hesap Şifresiyle Onayla ve Aç';
+                }
+            }
+        }
+
+        async function handleVaultSendAccountPasswordReset() {
+            const user = fbAuth?.currentUser;
+            if (!user?.email) {
+                setVaultRecoverAccountStatus('Bu hesap için kayıtlı bir e-posta adresi bulunamadı.');
+                return;
+            }
+            if (typeof window.FirebaseSDK?.sendPasswordResetEmail !== 'function') {
+                setVaultRecoverAccountStatus('Şifre sıfırlama servisi henüz hazır değil.');
+                return;
+            }
+            const btn = document.getElementById('vaultRecoverSendResetEmailBtn');
+            if (btn) btn.disabled = true;
+            try {
+                await window.FirebaseSDK.sendPasswordResetEmail(fbAuth, user.email);
+                setVaultRecoverAccountStatus(`Şifre sıfırlama bağlantısı ${user.email} adresine gönderildi. Gelen kutunuzdan yeni hesap şifrenizi belirleyip yukarıya yazarak kasayı açabilirsiniz.`, true);
+            } catch (err) {
+                setVaultRecoverAccountStatus(formatVaultAccountAuthErr(err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         document.getElementById('vaultSecQuestionSelect')?.addEventListener('change', (e) => {
@@ -9213,46 +10087,61 @@
         document.getElementById('vaultRecoverAnswerInput')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') handleVerifyVaultRecoveryAnswer();
         });
-        document.getElementById('vaultEmergencyResetBtn')?.addEventListener('click', () => {
-            document.getElementById('vaultPinModal')?.classList.add('hidden');
-            openConfirmModal({
-                title: 'Kilitli Kasayı Sıfırla',
-                message: 'Güvenlik gereği Kilitli Kasa klasöründeki belgeler ve şifreleme anahtarları silinecek, kasa kilidi kaldırılacaktır. Diğer klasörlerdeki belgeleriniz korunur.',
-                okLabel: 'Kasayı Sıfırla',
-                onConfirm: async () => {
-                    const lockedDocs = archiveDocsCache.filter(d => (d.folder || 'Genel') === 'Kilitli');
-                    for (const doc of lockedDocs) {
-                        await SmartScanDB.deleteDoc(doc.id);
-                    }
-                    archiveDocsCache = archiveDocsCache.filter(d => (d.folder || 'Genel') !== 'Kilitli');
-                    trashDocsCache = trashDocsCache.filter(d => (d.folder || 'Genel') !== 'Kilitli');
-                    await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
-                    if (lastClosedDocSnapshot && (lastClosedDocSnapshot.folder || 'Genel') === 'Kilitli') {
-                        lastClosedDocSnapshot = null;
-                    }
-                    vaultPinCodeHash = null;
-                    vaultPatternHash = null;
-                    syncVaultLockSummaryState();
-                    vaultSecurityQuestion = '';
-                    vaultSecurityAnswerHash = null;
-                    isVaultUnlocked = false;
-                    activeVaultCryptoKey = null;
-                    vaultUnlockCallback = null;
-                    if (selectedHomeFolder === 'Kilitli') selectedHomeFolder = 'ALL';
-                    await SmartScanDB.setKV(VAULT_PIN_HASH_KEY, null);
-                    await SmartScanDB.setKV(VAULT_PATTERN_HASH_KEY, null);
-                    await SmartScanDB.setKV(VAULT_LOCK_TYPE_KEY, 'pin');
-                    await SmartScanDB.setKV(VAULT_SEC_QUESTION_KEY, '');
-                    await SmartScanDB.setKV(VAULT_SEC_ANSWER_HASH_KEY, null);
-                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PIN, null);
-                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PATTERN, null);
-                    await SmartScanDB.setKV(VAULT_WRAPPED_KEY_SEC, null);
-                    syncTrashAndVaultBadges();
-                    renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
-                    renderCloudDocs();
-                    showToast('Kilitli Kasa sıfırlandı ve kasa kilidi kaldırıldı.');
+        document.getElementById('vaultGoToAccountRecoverBtn')?.addEventListener('click', () => {
+            vaultRecoverStep = 'account';
+            syncVaultRecoverStepUI(false);
+        });
+        document.getElementById('vaultBackToQuestionStepBtn')?.addEventListener('click', () => {
+            vaultRecoverStep = 'question';
+            syncVaultRecoverStepUI(false);
+        });
+        document.getElementById('vaultRecoverGoogleReauthBtn')?.addEventListener('click', handleVaultGoogleReauthRecover);
+        document.getElementById('vaultRecoverPassReauthBtn')?.addEventListener('click', handleVaultPasswordReauthRecover);
+        document.getElementById('vaultRecoverAccountPassInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleVaultPasswordReauthRecover();
+        });
+        document.getElementById('toggleVaultRecoverPassVisBtn')?.addEventListener('click', () => {
+            const input = document.getElementById('vaultRecoverAccountPassInput');
+            const btn = document.getElementById('toggleVaultRecoverPassVisBtn');
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>`;
+                lucide.createIcons();
+            }
+        });
+        document.getElementById('vaultRecoverSendResetEmailBtn')?.addEventListener('click', handleVaultSendAccountPasswordReset);
+        document.getElementById('vaultRecoverResendVerifyBtn')?.addEventListener('click', async () => {
+            if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.sendEmailVerification !== 'function') return;
+            const btn = document.getElementById('vaultRecoverResendVerifyBtn');
+            if (btn) btn.disabled = true;
+            try {
+                await window.FirebaseSDK.sendEmailVerification(fbAuth.currentUser);
+                setVaultRecoverAccountStatus('Doğrulama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzdan onayladıktan sonra "Kontrol Et"e dokunun.', true);
+            } catch (err) {
+                setVaultRecoverAccountStatus(formatVaultAccountAuthErr(err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        });
+        document.getElementById('vaultRecoverCheckVerifyBtn')?.addEventListener('click', async () => {
+            if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.reload !== 'function') return;
+            const btn = document.getElementById('vaultRecoverCheckVerifyBtn');
+            if (btn) btn.disabled = true;
+            try {
+                await window.FirebaseSDK.reload(fbAuth.currentUser);
+                currentCloudUser = fbAuth.currentUser;
+                if (typeof window.syncProfileAccountBarUI === 'function') window.syncProfileAccountBarUI();
+                await refreshVaultAccountRecoveryPanelUI();
+                if (!currentCloudUser?.emailVerified) {
+                    setVaultRecoverAccountStatus('E-posta henüz doğrulanmamış görünüyor. Maildeki bağlantıya tıkladıktan sonra tekrar deneyin.');
                 }
-            });
+            } catch (err) {
+                setVaultRecoverAccountStatus(formatVaultAccountAuthErr(err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         });
         document.getElementById('vaultLockQuickBtn')?.addEventListener('click', async () => {
             await lockVaultSessionNow();
@@ -9321,6 +10210,7 @@
                     await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PIN, null);
                     await SmartScanDB.setKV(VAULT_WRAPPED_KEY_PATTERN, null);
                     await SmartScanDB.setKV(VAULT_WRAPPED_KEY_SEC, null);
+                    await deleteVaultCloudRecoveryBackup().catch(() => {});
                     await SmartScanDB.saveAllDocs(archiveDocsCache);
                     syncTrashAndVaultBadges();
                     renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
@@ -10310,6 +11200,8 @@
         let unsubSent = null;
         let unsubAdminFeedback = null;
         let unsubMyFeedback = null;
+        let activeCloudListenerUid = null;
+        let authChangeSeq = 0;
         let hasLoadedIncomingFriendReqsOnce = false;
         const syncingAcceptedFriendUids = new Set();
         const respondingFriendReqIds = new Set();
@@ -10389,14 +11281,20 @@
         }
 
         function clearCloudListeners() {
+            activeCloudListenerUid = null;
+            vaultCloudRecoverySyncedSessionUid = null;
+            vaultCloudRecoveryDocCache = null;
             if (typeof unsubFriends === 'function') { unsubFriends(); unsubFriends = null; }
             if (typeof unsubIncomingFriendReqs === 'function') { unsubIncomingFriendReqs(); unsubIncomingFriendReqs = null; }
             if (typeof unsubSentFriendReqs === 'function') { unsubSentFriendReqs(); unsubSentFriendReqs = null; }
             if (typeof unsubInbox === 'function') { unsubInbox(); unsubInbox = null; }
             if (typeof unsubSent === 'function') { unsubSent(); unsubSent = null; }
             if (typeof unsubMyFeedback === 'function') { unsubMyFeedback(); unsubMyFeedback = null; }
+            cloudFriendsList = [];
             cloudIncomingFriendRequests = [];
             cloudSentFriendRequests = [];
+            cloudInboxList = [];
+            cloudSentList = [];
             hasLoadedIncomingFriendReqsOnce = false;
             syncingAcceptedFriendUids.clear();
             respondingFriendReqIds.clear();
@@ -10412,6 +11310,22 @@
                 currentAdminUser.email === ADMIN_FEEDBACK_EMAIL &&
                 currentAdminUser.emailVerified === true
             );
+        }
+
+        function canShowAdminFeedbackEntry() {
+            const isMainAdmin = Boolean(
+                currentCloudUser &&
+                !currentCloudUser.isAnonymous &&
+                currentCloudUser.email === ADMIN_FEEDBACK_EMAIL &&
+                currentCloudUser.emailVerified === true
+            );
+            return isMainAdmin || isCurrentUserAdmin();
+        }
+
+        function syncAdminFeedbackEntryVisibility() {
+            const show = canShowAdminFeedbackEntry();
+            document.getElementById('profileAdminFeedbackBtn')?.classList.toggle('hidden', !show);
+            document.getElementById('openAdminFromFeedbackWrap')?.classList.toggle('hidden', !show);
         }
 
         function renderUserFeedbackHistoryUI() {
@@ -10611,6 +11525,7 @@
                     wrongSignOutBtn?.classList.add('hidden');
                 }
             }
+            syncAdminFeedbackEntryVisibility();
             lucide.createIcons();
         }
 
@@ -10955,14 +11870,19 @@
         }
 
         async function ensureCloudUserProfile(user) {
+            if (!fbDb || !user?.uid) return null;
+            if (fbAuth?.currentUser && fbAuth.currentUser.uid !== user.uid) return null;
             const { doc, getDoc, writeBatch, serverTimestamp } = window.FirebaseSDK;
             const userRef = doc(fbDb, 'users', user.uid);
             let userSnap = null;
             try {
                 userSnap = await getDoc(userRef);
             } catch (error) {
+                if (fbAuth?.currentUser && fbAuth.currentUser.uid !== user.uid) return null;
                 handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
             }
+
+            if (fbAuth?.currentUser && fbAuth.currentUser.uid !== user.uid) return null;
 
             if (userSnap && userSnap.exists()) {
                 const data = userSnap.data();
@@ -11071,13 +11991,25 @@
         }
 
         function attachCloudRealtimeListeners(uid) {
+            if (!fbDb || !uid || (fbAuth?.currentUser && fbAuth.currentUser.uid !== uid)) return;
             const { collection, query, where, orderBy, limit, onSnapshot } = window.FirebaseSDK;
             clearCloudListeners();
+            activeCloudListenerUid = uid;
+
+            const isStaleListener = () => !fbAuth?.currentUser || fbAuth.currentUser.uid !== uid || activeCloudListenerUid !== uid;
+            const handleScopedListError = (error, path) => {
+                if (isStaleListener()) {
+                    clearCloudListeners();
+                    return;
+                }
+                handleFirestoreError(error, OperationType.LIST, path);
+            };
 
             const friendsPath = `users/${uid}/friends`;
             unsubFriends = onSnapshot(
                 query(collection(fbDb, 'users', uid, 'friends'), where('ownerUid', '==', uid), limit(100)),
                 (snap) => {
+                    if (isStaleListener()) return;
                     cloudFriendsList = snap.docs.map(d => d.data());
                     cloudFriendsList.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || '', 'tr'));
                     renderFriendsListUI();
@@ -11085,12 +12017,13 @@
                     syncAcceptedFriendRequests();
                     if (pendingFoundProfileCard) syncFoundCodeCardActionButton(pendingFoundProfileCard);
                 },
-                (error) => handleFirestoreError(error, OperationType.LIST, friendsPath)
+                (error) => handleScopedListError(error, friendsPath)
             );
 
             unsubIncomingFriendReqs = onSnapshot(
                 query(collection(fbDb, 'friendRequests'), where('recipientUid', '==', uid), limit(50)),
                 (snap) => {
+                    if (isStaleListener()) return;
                     const prevPendingIds = new Set(
                         cloudIncomingFriendRequests.filter(r => r.status === 'pending').map(r => r.requestId)
                     );
@@ -11109,12 +12042,13 @@
                     renderIncomingFriendRequestsUI();
                     if (pendingFoundProfileCard) syncFoundCodeCardActionButton(pendingFoundProfileCard);
                 },
-                (error) => handleFirestoreError(error, OperationType.LIST, 'friendRequests')
+                (error) => handleScopedListError(error, 'friendRequests')
             );
 
             unsubSentFriendReqs = onSnapshot(
                 query(collection(fbDb, 'friendRequests'), where('senderUid', '==', uid), limit(50)),
                 (snap) => {
+                    if (isStaleListener()) return;
                     cloudSentFriendRequests = snap.docs
                         .map(d => d.data())
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
@@ -11122,7 +12056,7 @@
                     if (pendingFoundProfileCard) syncFoundCodeCardActionButton(pendingFoundProfileCard);
                     if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
                 },
-                (error) => handleFirestoreError(error, OperationType.LIST, 'friendRequests')
+                (error) => handleScopedListError(error, 'friendRequests')
             );
 
             const inboxQuery = query(
@@ -11133,12 +12067,13 @@
             unsubInbox = onSnapshot(
                 inboxQuery,
                 (snap) => {
+                    if (isStaleListener()) return;
                     cloudInboxList = snap.docs
                         .map(d => d.data())
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
                 },
-                (error) => handleFirestoreError(error, OperationType.LIST, 'sharedDocuments')
+                (error) => handleScopedListError(error, 'sharedDocuments')
             );
 
             const sentQuery = query(
@@ -11149,12 +12084,13 @@
             unsubSent = onSnapshot(
                 sentQuery,
                 (snap) => {
+                    if (isStaleListener()) return;
                     cloudSentList = snap.docs
                         .map(d => d.data())
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
                 },
-                (error) => handleFirestoreError(error, OperationType.LIST, 'sharedDocuments')
+                (error) => handleScopedListError(error, 'sharedDocuments')
             );
 
             const myFeedbackQuery = query(
@@ -11165,12 +12101,13 @@
             unsubMyFeedback = onSnapshot(
                 myFeedbackQuery,
                 (snap) => {
+                    if (isStaleListener()) return;
                     myFeedbackList = snap.docs
                         .map(d => d.data())
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderUserFeedbackHistoryUI();
                 },
-                (error) => handleFirestoreError(error, OperationType.LIST, 'feedback')
+                (error) => handleScopedListError(error, 'feedback')
             );
         }
 
@@ -11722,6 +12659,7 @@
                 }
                 return `İşlem tamamlanamadı (${code || 'hata'}). Lütfen tekrar deneyin.`;
             }
+            window.formatFirebaseAuthErrorTr = formatFirebaseAuthErrorTr;
 
             function syncAuthWelcomeTabUI() {
                 const isRegister = authWelcomeMode === 'register';
@@ -11860,12 +12798,16 @@
                             syncLocalAndCloudDocuments(false).catch(() => {});
                         }
                     } else {
+                        clearCloudListeners();
                         await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
                     }
                     preferDirectGoogleSignIn = false;
                     closeAuthWelcomeModal(true);
                     showToast('Google hesabınızla giriş yapıldı!');
                 } catch (err) {
+                    if (fbAuth?.currentUser?.uid && activeCloudListenerUid !== fbAuth.currentUser.uid) {
+                        attachCloudRealtimeListeners(fbAuth.currentUser.uid);
+                    }
                     const code = err?.code || '';
                     if (code === 'auth/credential-already-in-use') {
                         preferDirectGoogleSignIn = true;
@@ -11925,6 +12867,7 @@
                             const res = await window.FirebaseSDK.linkWithCredential(fbAuth.currentUser, cred);
                             signedUser = res?.user || fbAuth.currentUser;
                         } else {
+                            clearCloudListeners();
                             const res = await window.FirebaseSDK.createUserWithEmailAndPassword(fbAuth, email, password);
                             signedUser = res?.user || fbAuth.currentUser;
                         }
@@ -11956,11 +12899,15 @@
                             ? `Hoş geldiniz, ${fullName}! Doğrulama bağlantısı ${email} adresine gönderildi.`
                             : `Hoş geldiniz, ${fullName}!`);
                     } else {
+                        clearCloudListeners();
                         await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, email, password);
                         closeAuthWelcomeModal(true);
                         showToast('Hesabınıza giriş yapıldı!');
                     }
                 } catch (err) {
+                    if (fbAuth?.currentUser?.uid && activeCloudListenerUid !== fbAuth.currentUser.uid) {
+                        attachCloudRealtimeListeners(fbAuth.currentUser.uid);
+                    }
                     pendingSignupDisplayName = '';
                     setAuthStatusMsg(formatFirebaseAuthErrorTr(err));
                 } finally {
@@ -12072,8 +13019,8 @@
                         subEl.textContent = currentCloudUser.email || currentCloudProfile?.displayName || 'Aktif hesap';
                         if (iconBox) {
                             iconBox.className = isVerified
-                                ? 'w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0'
-                                : 'w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0';
+                                ? 'w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0'
+                                : 'w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0';
                             iconBox.innerHTML = `<i data-lucide="${isGoogle ? 'shield-check' : (isVerified ? 'mail-check' : 'mail-warning')}" class="w-4 h-4"></i>`;
                         }
                         if (verifyBar) {
@@ -12088,7 +13035,7 @@
                         titleEl.textContent = 'Misafir Oturumu';
                         subEl.textContent = 'Hesap bağlayarak profilinizi ve arkadaş kodunuzu koruyun';
                         if (iconBox) {
-                            iconBox.className = 'w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0';
+                            iconBox.className = 'w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0';
                             iconBox.innerHTML = '<i data-lucide="user" class="w-4 h-4"></i>';
                         }
                         verifyBar?.classList.add('hidden');
@@ -12096,6 +13043,7 @@
                         signOutBtn?.classList.add('hidden');
                     }
                     syncProfileCloudSyncBarUI();
+                    syncAdminFeedbackEntryVisibility();
                     if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
                 }
 
@@ -12463,16 +13411,14 @@
                 }
 
                 onAuthStateChanged(fbAuth, async (user) => {
+                    const mySeq = ++authChangeSeq;
                     currentCloudUser = user || null;
+                    if (!user || (activeCloudListenerUid && activeCloudListenerUid !== user.uid)) {
+                        clearCloudListeners();
+                    }
                     if (!user) {
                         currentCloudProfile = null;
-                        cloudFriendsList = [];
-                        cloudIncomingFriendRequests = [];
-                        cloudSentFriendRequests = [];
-                        cloudInboxList = [];
-                        cloudSentList = [];
                         lastCloudSyncTimeLabel = '';
-                        clearCloudListeners();
                         renderCloudAuthUI();
                         if (typeof renderHeaderNotificationsUI === 'function') renderHeaderNotificationsUI();
                         if (!triedAutoAnon && isAuthOnboardingDismissed()) {
@@ -12487,10 +13433,16 @@
                     }
                     try {
                         await ensureCloudUserProfile(user);
+                        if (mySeq !== authChangeSeq || fbAuth?.currentUser?.uid !== user.uid) {
+                            return;
+                        }
                         attachCloudRealtimeListeners(user.uid);
                         renderCloudAuthUI();
                         if (!user.isAnonymous) {
                             syncLocalAndCloudDocuments(false).catch(() => {});
+                            if (user.emailVerified && isVaultUnlocked && activeVaultCryptoKey && vaultPinHash) {
+                                syncVaultCloudRecoveryBackup(false).catch(() => {});
+                            }
                         }
                     } catch (error) {
                         console.error('Bulut profil başlatma hatası:', error);
@@ -12514,6 +13466,9 @@
                         if (currentCloudUser?.emailVerified) {
                             showToast('E-posta adresiniz doğrulandı! Bulut yedekleme başlatılıyor.');
                             syncLocalAndCloudDocuments(false).catch(() => {});
+                            if (isVaultUnlocked && activeVaultCryptoKey && vaultPinHash) {
+                                syncVaultCloudRecoveryBackup(false).catch(() => {});
+                            }
                         } else {
                             showToast('E-posta henüz doğrulanmamış görünüyor. Gelen kutunuzu veya spam klasörünü kontrol edin.', 'error');
                         }
@@ -12546,6 +13501,7 @@
                         okLabel: 'Çıkış Yap',
                         onConfirm: async () => {
                             try { localStorage.removeItem(AUTH_ONBOARDING_DISMISSED_KEY); } catch (_) {}
+                            clearCloudListeners();
                             if (fbAuth && typeof window.FirebaseSDK?.signOut === 'function') {
                                 await window.FirebaseSDK.signOut(fbAuth);
                             }
@@ -12694,6 +13650,48 @@
             }
         }
 
+        const SEEN_NOTIF_KEYS_STORAGE_KEY = 'smartscan_seen_notif_keys_v1';
+
+        function getSeenNotifKeysSet() {
+            try {
+                const raw = localStorage.getItem(SEEN_NOTIF_KEYS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed.filter(k => typeof k === 'string') : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function saveSeenNotifKeysSet(keysSet) {
+            try {
+                const arr = Array.from(keysSet).slice(-120);
+                localStorage.setItem(SEEN_NOTIF_KEYS_STORAGE_KEY, JSON.stringify(arr));
+            } catch (_) {}
+        }
+
+        let currentHeaderNotifKeys = [];
+
+        function markHeaderNotificationsSeen(keys = currentHeaderNotifKeys) {
+            const list = Array.isArray(keys) ? keys.filter(Boolean) : [];
+            if (list.length === 0) return;
+            const seenSet = getSeenNotifKeysSet();
+            let changed = false;
+            list.forEach(k => {
+                if (!seenSet.has(k)) {
+                    seenSet.add(k);
+                    changed = true;
+                }
+            });
+            if (changed) {
+                saveSeenNotifKeysSet(seenSet);
+            }
+            const badge = document.getElementById('headerNotifBadge');
+            if (badge) {
+                badge.textContent = '0';
+                badge.classList.add('hidden');
+            }
+        }
+
         function renderHeaderNotificationsUI() {
             const badge = document.getElementById('headerNotifBadge');
             const pill = document.getElementById('headerNotifCountPill');
@@ -12705,6 +13703,7 @@
             if (window.__smartscanPendingUpdate) {
                 const u = window.__smartscanPendingUpdate;
                 items.push({
+                    notifKey: `update:${u.type || 'pwa'}:${u.version || appVer}`,
                     kind: 'update',
                     icon: 'sparkles',
                     iconColor: 'text-scan-mint bg-emerald-500/12',
@@ -12722,6 +13721,7 @@
                 .filter(r => r.status === 'pending');
             pendingReqs.forEach(req => {
                 items.push({
+                    notifKey: `freq:${req.requestId || req.senderUid || ''}`,
                     kind: 'friend_request',
                     requestId: req.requestId,
                     avatarInitial: escapeHtmlReaderText(req.senderAvatar || 'AR'),
@@ -12732,6 +13732,7 @@
 
             if (currentCloudUser && !currentCloudUser.isAnonymous && !currentCloudUser.emailVerified) {
                 items.push({
+                    notifKey: `verify:${currentCloudUser.uid || 'user'}`,
                     kind: 'verify_email',
                     icon: 'mail-warning',
                     iconColor: 'text-amber-600 dark:text-amber-400 bg-amber-500/12',
@@ -12745,6 +13746,7 @@
             const unreadDocs = (Array.isArray(cloudInboxList) ? cloudInboxList : []).filter(d => d.status === 'sent');
             unreadDocs.forEach(docItem => {
                 items.push({
+                    notifKey: `inbox:${docItem.shareId || docItem.title || ''}`,
                     kind: 'inbox',
                     icon: 'file-down',
                     iconColor: 'text-blue-600 dark:text-blue-400 bg-blue-500/12',
@@ -12757,7 +13759,9 @@
 
             const repliedFeedbacks = (Array.isArray(myFeedbackList) ? myFeedbackList : []).filter(f => f.adminReply && String(f.adminReply).trim());
             repliedFeedbacks.forEach(fb => {
+                const replyStamp = fb.repliedAt?.seconds || String(fb.adminReply).trim().slice(0, 32);
                 items.push({
+                    notifKey: `fb:${fb.feedbackId || ''}:${replyStamp}`,
                     kind: 'feedback',
                     icon: 'message-square-text',
                     iconColor: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/12',
@@ -12768,13 +13772,24 @@
                 });
             });
 
+            currentHeaderNotifKeys = items.map(it => it.notifKey).filter(Boolean);
+            const seenSet = getSeenNotifKeysSet();
+            const unseenCount = items.filter(it => !seenSet.has(it.notifKey)).length;
+
             if (badge) {
-                badge.textContent = items.length > 9 ? '9+' : String(items.length);
-                badge.classList.toggle('hidden', items.length === 0);
+                badge.textContent = unseenCount > 9 ? '9+' : String(unseenCount);
+                badge.classList.toggle('hidden', unseenCount === 0);
             }
             if (pill) {
-                pill.textContent = `${items.length} yeni`;
-                pill.classList.toggle('hidden', items.length === 0);
+                if (unseenCount > 0) {
+                    pill.textContent = `${unseenCount} yeni`;
+                    pill.className = 'px-1.5 py-0.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-400 text-[10px] font-bold';
+                } else if (items.length > 0) {
+                    pill.textContent = `${items.length} bildirim`;
+                    pill.className = 'px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-zinc-400 text-[10px] font-semibold';
+                } else {
+                    pill.className = 'hidden px-1.5 py-0.5 rounded-md bg-rose-500/12 text-rose-600 dark:text-rose-400 text-[10px] font-bold';
+                }
             }
             if (versionFooter) {
                 if (window.__smartscanPendingUpdate) {
@@ -12884,8 +13899,14 @@
 
             btn?.addEventListener('click', (e) => {
                 e.stopPropagation();
-                renderHeaderNotificationsUI();
-                dropdown?.classList.toggle('hidden');
+                const willOpen = dropdown?.classList.contains('hidden');
+                if (willOpen) {
+                    renderHeaderNotificationsUI();
+                    dropdown?.classList.remove('hidden');
+                    markHeaderNotificationsSeen();
+                } else {
+                    dropdown?.classList.add('hidden');
+                }
             });
 
             quickUpdateBtn?.addEventListener('click', (e) => {

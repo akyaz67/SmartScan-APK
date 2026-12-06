@@ -476,6 +476,67 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "VaultRecovery": {
+      "title": "VaultRecovery",
+      "description": "Account-bound wrapped AES-256 recovery envelope enabling verified owners to unlock their local vault after re-authentication without resetting vault documents.",
+      "type": "object",
+      "properties": {
+        "recoveryId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "wk": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256
+        },
+        "wrapSecret": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "providerHint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "recoveryId",
+        "ownerUid",
+        "salt",
+        "iv",
+        "wk",
+        "wrapSecret",
+        "providerHint",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -514,6 +575,10 @@
     "/friendRequests/{requestId}": {
       "schema": { "$ref": "#/entities/FriendRequest" },
       "description": "Friend requests sent between users via profile code."
+    },
+    "/users/{userId}/vaultRecovery/{recoveryId}": {
+      "schema": { "$ref": "#/entities/VaultRecovery" },
+      "description": "Verified-owner-only wrapped master key envelope for account-based Locked Vault recovery."
     }
   }
 }

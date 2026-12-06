@@ -108,6 +108,22 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
+    function isValidVaultRecovery(data) {
+      return data.keys().hasAll(['recoveryId', 'ownerUid', 'salt', 'iv', 'wk', 'wrapSecret', 'providerHint', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['recoveryId', 'ownerUid', 'salt', 'iv', 'wk', 'wrapSecret', 'providerHint', 'createdAt', 'updatedAt'])
+        && isValidId(data.recoveryId)
+        && data.recoveryId == 'primary'
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.salt is string && data.salt.size() >= 8 && data.salt.size() <= 64
+        && data.iv is string && data.iv.size() >= 8 && data.iv.size() <= 64
+        && data.wk is string && data.wk.size() >= 16 && data.wk.size() <= 256
+        && data.wrapSecret is string && data.wrapSecret.size() >= 16 && data.wrapSecret.size() <= 128
+        && data.providerHint is string && data.providerHint.size() >= 1 && data.providerHint.size() <= 48
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidUserDocument(data) {
       return data.keys().hasAll(['docId', 'ownerUid', 'localId', 'title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['docId', 'ownerUid', 'localId', 'title', 'folder', 'date', 'isFavorite', 'tags', 'pageCount', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
@@ -213,6 +229,48 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'theme', 'ocrLang', 'updatedAt']);
       allow delete: if false;
+
+      // --- Account-Bound Locked Vault Recovery Envelope (Verified Owner Only) ---
+      match /vaultRecovery/{recoveryId} {
+        allow get: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && recoveryId == 'primary'
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && recoveryId == 'primary'
+          && isValidVaultRecovery(incoming())
+          && incoming().recoveryId == recoveryId
+          && incoming().ownerUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow update: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && recoveryId == 'primary'
+          && isValidVaultRecovery(incoming())
+          && incoming().recoveryId == existing().recoveryId
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['salt', 'iv', 'wk', 'wrapSecret', 'providerHint', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow delete: if isOwner(userId)
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && existing().ownerUid == request.auth.uid;
+      }
 
       // --- Added Friends Subcollection ---
       match /friends/{friendUid} {

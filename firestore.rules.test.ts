@@ -160,5 +160,29 @@ export const DIRTY_DOZEN_CASES = [
     op: 'update',
     payload: { status: 'accepted' },
     expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '18. Cross-User Vault Recovery Read',
+    actor: 'attacker',
+    path: 'users/victim/vaultRecovery/primary',
+    op: 'get',
+    expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '19. Unverified or Shadow-Field Vault Recovery Write',
+    actor: 'unverifiedUser',
+    path: 'users/unverifiedUser/vaultRecovery/primary',
+    op: 'set',
+    payload: {
+      recoveryId: 'primary',
+      ownerUid: 'unverifiedUser',
+      salt: 'AAAAAAAAAAAAAAAAAAAAAA==',
+      iv: 'AAAAAAAAAAAAAAAA',
+      wk: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+      wrapSecret: 'secret-token-1234567890',
+      providerHint: 'password',
+      isAdmin: true
+    },
+    expected: 'PERMISSION_DENIED'
   }
 ];
