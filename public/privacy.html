@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gizlilik Politikası — SmartScan</title>
+    <meta name="description" content="SmartScan PDF Scanner & Belge Stüdyosu gizlilik politikası ve veri güvenliği bilgilendirmesi.">
+    <link rel="icon" type="image/svg+xml" href="/public/icon.svg">
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #f6f7f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: rgba(15, 23, 42, 0.1);
+            --accent: #10a37f;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b0d11;
+                --card: #12161d;
+                --text: #f1f5f9;
+                --muted: #94a3b8;
+                --border: rgba(255, 255, 255, 0.1);
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding: 24px 16px 48px;
+        }
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 24px;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        h1 { font-size: 24px; margin: 0 0 6px; }
+        .updated { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+        h2 { font-size: 16px; margin: 22px 0 8px; color: var(--accent); }
+        p, li { font-size: 14.5px; color: var(--muted); }
+        ul { padding-left: 20px; margin: 8px 0; }
+        a { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div class="top-bar">
+            <div class="brand">
+                <img src="/public/icon.svg" alt="SmartScan" width="28" height="28">
+                <span>SmartScan</span>
+            </div>
+            <a class="back-link" href="/">Uygulamaya Dön</a>
+        </div>
+
+        <h1>Gizlilik Politikası</h1>
+        <p class="updated">Son güncelleme: 17 Aralık 2026</p>
+
+        <p><strong>SmartScan — PDF Scanner &amp; Belge Stüdyosu</strong> olarak gizliliğinize ve belge güvenliğinize önem veriyoruz. Bu sayfa, uygulamayı kullanırken hangi verilerin nasıl işlendiğini açıkça özetler.</p>
+
+        <h2>1. Kamera, Fotoğraf ve Dosya Erişimi</h2>
+        <ul>
+            <li>Kamera izni yalnızca kullanıcının belge tarama ve QR arkadaş kodu okutma işlemleri için anlık olarak kullanılır.</li>
+            <li>Galeri ve dosya erişimi yalnızca kullanıcının seçtiği görselleri, PDF veya Office belgelerini düzenlemek ve dönüştürmek amacıyla çalışır.</li>
+            <li>Taranan ve içe aktarılan belgeler varsayılan olarak <strong>yalnızca kullanıcının kendi cihazında</strong> işlenir ve yerel depolamada saklanır.</li>
+        </ul>
+
+        <h2>2. Cihaz İçi İşleme (OCR, PDF ve Dönüştürme)</h2>
+        <p>Belge kırpma, perspektif düzeltme, filtreleme, imza ekleme, metin tanıma (OCR) ve PDF/Word dönüştürme işlemleri doğrudan cihazınız üzerinde çevrimdışı çalışacak şekilde tasarlanmıştır. Çevrimdışı OCR dil paketi indirmeyi seçerseniz yalnızca ilgili dil verisi cihaz önbelleğine kaydedilir.</p>
+
+        <h2>3. Hesap, Bulut Yedekleme ve Arkadaş Paylaşımı (İsteğe Bağlı)</h2>
+        <ul>
+            <li>Google veya e-posta hesabıyla giriş yapmayı tercih ederseniz kimlik doğrulama ve bulut yedekleme için Firebase Authentication ve Cloud Firestore altyapısı kullanılır.</li>
+            <li>Profil adınız, benzersiz arkadaş kodunuz (örn. <code>SS-XXXX-XXXX</code>), eklediğiniz arkadaşlarınız ve yalnızca sizin seçip yedeklediğiniz veya paylaştığınız belgeler güvenli biçimde saklanır.</li>
+            <li>Uygulama içinden gönderdiğiniz geri bildirim mesajları destek ve iyileştirme amacıyla saklanır ve yanıtlandığında size iletilir.</li>
+        </ul>
+
+        <h2>4. Üçüncü Taraf Reklam ve Takip</h2>
+        <p>SmartScan kullanıcı belgelerini üçüncü taraflara satmaz, kiralamaz veya reklam hedefleme amacıyla analiz etmez.</p>
+
+        <h2>5. Veri Silme ve Haklarınız</h2>
+        <p>Uygulama içinden taradığınız belgeleri, bulut paylaşımlarınızı ve çöp kutusundaki kayıtlarınızı istediğiniz zaman kalıcı olarak silebilirsiniz. Hesabınızın ve bulut verilerinizin tamamen silinmesini talep etmek için aşağıdaki iletişim adresi üzerinden bize ulaşabilirsiniz.</p>
+
+        <h2>6. İletişim</h2>
+        <p>Gizlilik politikası veya veri silme talepleri için: <a href="mailto:emrahakyaz7@gmail.com">emrahakyaz7@gmail.com</a></p>
+    </main>
+</body>
+</html>

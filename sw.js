@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v33';
+const APP_CACHE = 'smartscan-app-v34';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   './index.html',
   './manifest.json',
   './firebase-applet-config.json',
+  './public/privacy.html',
   './public/icon.svg',
   './public/pwa-192x192.png',
   './public/pwa-512x512.png',
@@ -61,6 +62,29 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  if (url.origin === self.location.origin && url.pathname.startsWith('/.well-known/')) {
+    return;
+  }
+
+  if (
+    request.mode === 'navigate' &&
+    url.origin === self.location.origin &&
+    (url.pathname === '/privacy' || url.pathname === '/privacy.html' || url.pathname === '/gizlilik-politikasi')
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(APP_CACHE).then((cache) => cache.put('./public/privacy.html', copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match('./public/privacy.html')) || Response.error())
+    );
+    return;
+  }
 
   // HTML sayfa gezinmeleri: Önce ağ, sunucu uyanıyorsa veya çevrimdışıysa önbellekten './' veya './index.html'
   if (request.mode === 'navigate') {
