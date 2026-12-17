@@ -4894,6 +4894,7 @@
             rightPanel.classList.remove('flex');
             closeAllDrawers();
             renderPageThumbnails();
+            window.applyPendingSwUpdateIfReady?.();
         }
 
         document.getElementById('homeLogoBtn')?.addEventListener('click', () => {
@@ -11584,9 +11585,65 @@
             });
 
             if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
-                    console.warn('Service Worker kaydı başarısız:', err);
+                const hadSwController = !!navigator.serviceWorker.controller;
+                let swReloadTriggered = false;
+                let pendingSwReload = false;
+                let lastSwUpdateCheckAt = 0;
+
+                window.applyPendingSwUpdateIfReady = () => {
+                    if (pendingSwReload && !swReloadTriggered) {
+                        swReloadTriggered = true;
+                        window.location.reload();
+                    }
+                };
+
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!hadSwController || swReloadTriggered) return;
+                    const hasActiveDoc = (typeof pages !== 'undefined' && pages.length > 0) || (typeof currentDocId !== 'undefined' && !!currentDocId);
+                    if (!hasActiveDoc) {
+                        swReloadTriggered = true;
+                        window.location.reload();
+                    } else {
+                        pendingSwReload = true;
+                        if (typeof showToast === 'function') {
+                            showToast('Yeni güncelleme hazır. Ana ekrana döndüğünüzde uygulanacak.');
+                        }
+                    }
                 });
+
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                    .then((reg) => {
+                        const checkForSwUpdate = () => {
+                            const now = Date.now();
+                            if (now - lastSwUpdateCheckAt < 15000) return;
+                            lastSwUpdateCheckAt = now;
+                            reg.update().catch(() => {});
+                        };
+
+                        if (reg.waiting && navigator.serviceWorker.controller) {
+                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            if (!newWorker) return;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                }
+                            });
+                        });
+
+                        checkForSwUpdate();
+                        document.addEventListener('visibilitychange', () => {
+                            if (document.visibilityState === 'visible') checkForSwUpdate();
+                        });
+                        window.addEventListener('focus', checkForSwUpdate);
+                        window.addEventListener('online', checkForSwUpdate);
+                    })
+                    .catch((err) => {
+                        console.warn('Service Worker kaydı başarısız:', err);
+                    });
             }
         }
 

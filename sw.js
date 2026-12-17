@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v30';
+const APP_CACHE = 'smartscan-app-v31';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -24,9 +24,22 @@ const PRECACHE_URLS = [
   './public/vendor/firebase-sdk.js'
 ];
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(APP_CACHE).then((cache) => cache.addAll(PRECACHE_URLS)).then(() => self.skipWaiting())
+    caches.open(APP_CACHE).then(async (cache) => {
+      const freshShellUrls = ['./', './index.html', './manifest.json'];
+      const assetUrls = PRECACHE_URLS.filter((u) => !freshShellUrls.includes(u));
+      await cache.addAll(assetUrls);
+      await Promise.all(
+        freshShellUrls.map((u) => cache.add(new Request(u, { cache: 'reload' })))
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
