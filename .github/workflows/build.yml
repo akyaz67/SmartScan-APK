@@ -7,7 +7,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,43 +17,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.5'
-
-      - name: Build Web Assets
-        shell: bash
-        run: |
-          if [ -f "package.json" ] && node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.build ? 0 : 1)"; then
-            if [ -f "package-lock.json" ]; then
-              npm ci
-            else
-              npm install
-            fi
-            npm run build
-          fi
-
       - name: Create Android Project
-        shell: bash
         run: |
           mkdir -p app/src/main/java/com/smartscan/app
           mkdir -p app/src/main/assets
-
-          if [ -f "package.json" ] && node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.build ? 0 : 1)" && [ -d "dist" ]; then
-            cp -r dist/. app/src/main/assets/
-          else
-            [ -f index.html ] && cp index.html app/src/main/assets/index.html
-            [ -f manifest.json ] && cp manifest.json app/src/main/assets/manifest.json
-            [ -f sw.js ] && cp sw.js app/src/main/assets/sw.js
-            [ -f firebase-applet-config.json ] && cp firebase-applet-config.json app/src/main/assets/firebase-applet-config.json
-            [ -d public ] && cp -r public app/src/main/assets/public
-          fi
+          cp index.html app/src/main/assets/index.html
+          [ -d public ] && cp -r public app/src/main/assets/public
+          [ -f firebase-applet-config.json ] && cp firebase-applet-config.json app/src/main/assets/firebase-applet-config.json
+          [ -f manifest.json ] && cp manifest.json app/src/main/assets/manifest.json
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -230,24 +200,6 @@ jobs:
                           runOnUiThread(() -> Toast.makeText(MainActivity.this, "Kaydetme hatası: " + e.getMessage(), Toast.LENGTH_LONG).show());
                       }
                   }
-
-                  @JavascriptInterface
-                  public String readAssetText(String assetPath) {
-                      try {
-                          if (assetPath == null || assetPath.contains("..")) return "";
-                          InputStream is = getAssets().open(assetPath);
-                          ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                          byte[] data = new byte[4096];
-                          int nRead;
-                          while ((nRead = is.read(data, 0, data.length)) != -1) {
-                              buffer.write(data, 0, nRead);
-                          }
-                          is.close();
-                          return buffer.toString("UTF-8");
-                      } catch (Exception e) {
-                          return "";
-                      }
-                  }
               }
 
               @Override
@@ -267,6 +219,7 @@ jobs:
                   settings.setAllowFileAccess(true);
                   settings.setAllowContentAccess(true);
                   settings.setAllowFileAccessFromFileURLs(true);
+                  settings.setAllowUniversalAccessFromFileURLs(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
                   webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
