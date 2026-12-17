@@ -169,18 +169,20 @@
             }
         }
         @keyframes slideInFromRight {
-            from { opacity: 0.4; transform: translateX(34px); }
-            to { opacity: 1; transform: translateX(0); }
+            from { opacity: 0.72; transform: translate3d(24px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         @keyframes slideInFromLeft {
-            from { opacity: 0.4; transform: translateX(-34px); }
-            to { opacity: 1; transform: translateX(0); }
+            from { opacity: 0.72; transform: translate3d(-24px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         .slide-in-right {
-            animation: slideInFromRight 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: slideInFromRight 0.13s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
         }
         .slide-in-left {
-            animation: slideInFromLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: slideInFromLeft 0.13s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
         }
         .modal-sheet-anim {
             animation: sheetIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -652,12 +654,17 @@
                         <div class="flex items-center gap-4">
                             <div id="profileAvatarCircle" class="w-12 h-12 rounded-lg bg-scan-mint text-white font-display font-bold text-lg flex items-center justify-center shrink-0">K</div>
                             <div class="min-w-0 flex-1">
-                                <h2 id="profileDisplayName" class="font-display font-bold text-lg text-slate-900 dark:text-white truncate">SmartScan Kullanıcısı</h2>
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <h2 id="profileDisplayName" class="font-display font-bold text-lg text-slate-900 dark:text-white truncate">SmartScan Kullanıcısı</h2>
+                                    <button id="editProfileNameBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.08] text-slate-400 hover:text-scan-mint flex items-center justify-center shrink-0 transition" title="İsmi Düzenle">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
                                 <p id="profileStatsText" class="text-xs text-slate-500 dark:text-zinc-400 font-mono tabular-nums mt-0.5">0 Belge · 0 Sayfa · 0 Klasör</p>
                             </div>
                         </div>
 
-                        <div class="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-end gap-3">
+                        <div id="profileEditRow" class="hidden pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-end gap-3">
                             <div class="flex-1">
                                 <label for="profileNameInput" class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Ad Soyad / Kullanıcı Adı</label>
                                 <input type="text" id="profileNameInput" placeholder="Adınız..." maxlength="48" class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 rounded-xl px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-scan-mint">
@@ -2994,15 +3001,61 @@
         let isInlineSigCardDismissed = false;
 
         const appNotificationsLog = [];
+        const DISMISSED_NOTIF_STORAGE_KEY = 'smartscan_dismissed_notifications_v1';
+        const DISMISSED_NOTIF_BAR_SIG_KEY = 'smartscan_dismissed_notif_bar_sig_v1';
         let isNotificationBarDismissed = false;
         let currentNotificationBarAction = null;
+        let currentNotificationBarSig = '';
+
+        function getDismissedNotificationKeys() {
+            try {
+                const raw = localStorage.getItem(DISMISSED_NOTIF_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+            } catch {
+                return new Set();
+            }
+        }
+
+        function saveDismissedNotificationKeys(keySet) {
+            try {
+                const arr = Array.from(keySet).slice(-250);
+                localStorage.setItem(DISMISSED_NOTIF_STORAGE_KEY, JSON.stringify(arr));
+            } catch {}
+        }
+
+        function getInboxNotificationKey(docItem) {
+            return `inbox:${String(docItem?.shareId || docItem?._docId || '')}`;
+        }
+
+        function getReplyNotificationKey(rep) {
+            const idPart = String(rep?.feedbackId || rep?._docId || rep?.createdAt?.toMillis?.() || '');
+            const replyPart = String(rep?.adminReply || '').trim();
+            return `reply:${idPart}:${replyPart}`;
+        }
+
+        function getCurrentDismissedBarSig() {
+            try {
+                return localStorage.getItem(DISMISSED_NOTIF_BAR_SIG_KEY) || '';
+            } catch {
+                return '';
+            }
+        }
+
+        function setCurrentDismissedBarSig(sig) {
+            try {
+                if (sig) localStorage.setItem(DISMISSED_NOTIF_BAR_SIG_KEY, sig);
+                else localStorage.removeItem(DISMISSED_NOTIF_BAR_SIG_KEY);
+            } catch {}
+        }
 
         function refreshNotificationCenterUI() {
+            const dismissedKeys = getDismissedNotificationKeys();
             const inboxUnread = (typeof cloudInboxList !== 'undefined' && Array.isArray(cloudInboxList))
-                ? cloudInboxList.filter(d => d.status === 'sent')
+                ? cloudInboxList.filter(d => d.status === 'sent' && !dismissedKeys.has(getInboxNotificationKey(d)))
                 : [];
             const repliedList = (typeof myFeedbackList !== 'undefined' && Array.isArray(myFeedbackList))
-                ? myFeedbackList.filter(f => f.adminReply && String(f.adminReply).trim())
+                ? myFeedbackList.filter(f => f.adminReply && String(f.adminReply).trim() && !dismissedKeys.has(getReplyNotificationKey(f)))
                 : [];
             const unreadTotal = inboxUnread.length + repliedList.length;
 
@@ -3026,8 +3079,15 @@
             const bar = document.getElementById('appNotificationBar');
             const barText = document.getElementById('appNotificationBarText');
             const barBtn = document.getElementById('appNotificationBarActionBtn');
+            const nextBarSig = [
+                ...inboxUnread.map(getInboxNotificationKey),
+                ...repliedList.map(getReplyNotificationKey)
+            ].join('|');
+            currentNotificationBarSig = nextBarSig;
+            const barSuppressed = !nextBarSig || (getCurrentDismissedBarSig() === nextBarSig);
+
             if (bar && barText && barBtn) {
-                if (!isNotificationBarDismissed && inboxUnread.length > 0) {
+                if (!barSuppressed && inboxUnread.length > 0) {
                     const latest = inboxUnread[0];
                     barText.textContent = inboxUnread.length === 1
                         ? `${latest.senderName || 'Arkadaşınız'} size "${latest.title || 'Belge'}" gönderdi.`
@@ -3042,7 +3102,7 @@
                         document.getElementById('sharedDocsSectionCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     };
                     bar.classList.remove('hidden');
-                } else if (!isNotificationBarDismissed && repliedList.length > 0) {
+                } else if (!barSuppressed && repliedList.length > 0) {
                     barText.textContent = repliedList.length === 1
                         ? 'Geri bildiriminize yönetici yanıtı geldi.'
                         : `${repliedList.length} geri bildiriminize yönetici yanıtı geldi.`;
@@ -3064,8 +3124,9 @@
             const itemsHtml = [];
 
             inboxUnread.forEach(docItem => {
+                const keyAttr = escapeHtmlReaderText(getInboxNotificationKey(docItem));
                 itemsHtml.push(`
-                    <button type="button" data-notif-inbox="1" class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-start gap-2.5 transition">
+                    <button type="button" data-notif-inbox="1" data-notif-key="${keyAttr}" class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-start gap-2.5 transition">
                         <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-scan-mint flex items-center justify-center shrink-0 mt-0.5">
                             <i data-lucide="inbox" class="w-3.5 h-3.5"></i>
                         </span>
@@ -3078,8 +3139,9 @@
             });
 
             repliedList.forEach(rep => {
+                const keyAttr = escapeHtmlReaderText(getReplyNotificationKey(rep));
                 itemsHtml.push(`
-                    <button type="button" data-notif-reply="1" class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-start gap-2.5 transition">
+                    <button type="button" data-notif-reply="1" data-notif-key="${keyAttr}" class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/[0.04] flex items-start gap-2.5 transition">
                         <span class="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
                             <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
                         </span>
@@ -3111,6 +3173,13 @@
                 listEl.innerHTML = itemsHtml.join('');
                 listEl.querySelectorAll('[data-notif-inbox]').forEach(btn => {
                     btn.addEventListener('click', async () => {
+                        const k = btn.getAttribute('data-notif-key');
+                        if (k) {
+                            const s = getDismissedNotificationKeys();
+                            s.add(k);
+                            saveDismissedNotificationKeys(s);
+                            refreshNotificationCenterUI();
+                        }
                         document.getElementById('notificationPopover')?.classList.add('hidden');
                         if (pages.length > 0 && typeof returnToHomeDashboard === 'function') {
                             await returnToHomeDashboard();
@@ -3121,6 +3190,13 @@
                 });
                 listEl.querySelectorAll('[data-notif-reply]').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        const k = btn.getAttribute('data-notif-key');
+                        if (k) {
+                            const s = getDismissedNotificationKeys();
+                            s.add(k);
+                            saveDismissedNotificationKeys(s);
+                            refreshNotificationCenterUI();
+                        }
                         document.getElementById('notificationPopover')?.classList.add('hidden');
                         document.getElementById('profileFeedbackBtn')?.click();
                     });
@@ -3163,12 +3239,22 @@
             document.getElementById('notificationPopover')?.classList.remove('hidden');
         });
         document.getElementById('clearNotificationsBtn')?.addEventListener('click', () => {
+            const dismissedKeys = getDismissedNotificationKeys();
+            if (typeof cloudInboxList !== 'undefined' && Array.isArray(cloudInboxList)) {
+                cloudInboxList.filter(d => d.status === 'sent').forEach(d => dismissedKeys.add(getInboxNotificationKey(d)));
+            }
+            if (typeof myFeedbackList !== 'undefined' && Array.isArray(myFeedbackList)) {
+                myFeedbackList.filter(f => f.adminReply && String(f.adminReply).trim()).forEach(f => dismissedKeys.add(getReplyNotificationKey(f)));
+            }
+            saveDismissedNotificationKeys(dismissedKeys);
             appNotificationsLog.length = 0;
             isNotificationBarDismissed = true;
+            if (currentNotificationBarSig) setCurrentDismissedBarSig(currentNotificationBarSig);
             refreshNotificationCenterUI();
         });
         document.getElementById('closeAppNotificationBarBtn')?.addEventListener('click', () => {
             isNotificationBarDismissed = true;
+            if (currentNotificationBarSig) setCurrentDismissedBarSig(currentNotificationBarSig);
             document.getElementById('appNotificationBar')?.classList.add('hidden');
         });
         document.getElementById('appNotificationBarActionBtn')?.addEventListener('click', () => {
@@ -4838,30 +4924,35 @@
             }
         }, { passive: false });
 
+        let readerScrollRafId = 0;
         continuousReaderEl?.addEventListener('scroll', () => {
-            if (pages.length === 0) return;
-            const cards = document.querySelectorAll('[data-reader-page]');
-            const rect = continuousReaderEl.getBoundingClientRect();
-            const isHorizontal = readerPrefs.direction === 'horizontal';
-            const anchor = isHorizontal ? rect.left + rect.width * 0.45 : rect.top + 80;
-            let closestIdx = activePageIndex;
-            let bestDist = Infinity;
+            if (pages.length === 0 || readerScrollRafId) return;
+            readerScrollRafId = requestAnimationFrame(() => {
+                readerScrollRafId = 0;
+                if (pages.length === 0) return;
+                const cards = document.querySelectorAll('[data-reader-page]');
+                const rect = continuousReaderEl.getBoundingClientRect();
+                const isHorizontal = readerPrefs.direction === 'horizontal';
+                const anchor = isHorizontal ? rect.left + rect.width * 0.45 : rect.top + 80;
+                let closestIdx = activePageIndex;
+                let bestDist = Infinity;
 
-            cards.forEach(c => {
-                const cRect = c.getBoundingClientRect();
-                const pos = isHorizontal ? (cRect.left + cRect.width / 2) : cRect.top;
-                const dist = Math.abs(pos - anchor);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    closestIdx = parseInt(c.dataset.readerPage, 10);
+                cards.forEach(c => {
+                    const cRect = c.getBoundingClientRect();
+                    const pos = isHorizontal ? (cRect.left + cRect.width / 2) : cRect.top;
+                    const dist = Math.abs(pos - anchor);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        closestIdx = parseInt(c.dataset.readerPage, 10);
+                    }
+                });
+
+                if (closestIdx !== activePageIndex && closestIdx >= 0) {
+                    activePageIndex = closestIdx;
+                    updateReaderPageNavControls();
                 }
             });
-
-            if (closestIdx !== activePageIndex && closestIdx >= 0) {
-                activePageIndex = closestIdx;
-                updateReaderPageNavControls();
-            }
-        });
+        }, { passive: true });
 
         async function returnToHomeDashboard() {
             if (pages.length > 0) {
@@ -5004,8 +5095,13 @@
         function animateHorizontalSlide(el, direction) {
             if (!el) return;
             el.classList.remove('slide-in-right', 'slide-in-left');
-            void el.offsetWidth;
-            el.classList.add(direction >= 0 ? 'slide-in-right' : 'slide-in-left');
+            el.style.transform = '';
+            el.style.willChange = '';
+            const cls = direction >= 0 ? 'slide-in-right' : 'slide-in-left';
+            requestAnimationFrame(() => {
+                el.classList.add(cls);
+                el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+            });
         }
 
         function switchStudioPageTo(targetIdx) {
@@ -7056,7 +7152,7 @@
             const dx = t.clientX - st.x;
             const dy = t.clientY - st.y;
             const dt = Date.now() - st.time;
-            if (dt < 650 && Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+            if (dt < 650 && (Math.abs(dx) >= 38 || (Math.abs(dx) >= 22 && dt < 280)) && Math.abs(dx) > Math.abs(dy) * 1.2) {
                 if (dx < 0) switchStudioPageTo(activePageIndex + 1);
                 else switchStudioPageTo(activePageIndex - 1);
             }
@@ -9400,9 +9496,10 @@
         // --- ANA ARAÇLAR & PROFİL SEKMELERİ ---
         let activeHomeSection = 'library';
         const USER_PROFILE_KEY = 'smartscan_user_profile_v1';
+        let isEditingProfileName = false;
 
         function syncProfileSectionUI() {
-            let profile = { name: 'SmartScan Kullanıcısı' };
+            let profile = { name: 'SmartScan Kullanıcısı', saved: false };
             try {
                 const raw = localStorage.getItem(USER_PROFILE_KEY);
                 if (raw) profile = { ...profile, ...JSON.parse(raw) };
@@ -9418,6 +9515,7 @@
             const headerAvatarEl = document.getElementById('headerProfileAvatar');
             const displayNameEl = document.getElementById('profileDisplayName');
             const nameInput = document.getElementById('profileNameInput');
+            const editRow = document.getElementById('profileEditRow');
             const statsEl = document.getElementById('profileStatsText');
             const codeEl = document.getElementById('myFriendCodeDisplay');
 
@@ -9425,6 +9523,14 @@
             if (headerAvatarEl) headerAvatarEl.textContent = initials.slice(0, 1);
             if (displayNameEl) displayNameEl.textContent = cleanName;
             if (nameInput && !nameInput.matches(':focus')) nameInput.value = profile.name || '';
+            if (editRow) {
+                const hasSavedProfile = Boolean(
+                    profile.saved ||
+                    (profile.name && profile.name.trim() && profile.name.trim() !== 'SmartScan Kullanıcısı') ||
+                    (typeof currentCloudUser !== 'undefined' && currentCloudUser && !currentCloudUser.isAnonymous && typeof currentCloudProfile !== 'undefined' && currentCloudProfile?.displayName)
+                );
+                editRow.classList.toggle('hidden', hasSavedProfile && !isEditingProfileName);
+            }
             if (codeEl && typeof getOrCreateLocalFriendCode === 'function') {
                 codeEl.textContent = currentCloudProfile?.friendCode || getOrCreateLocalFriendCode();
             }
@@ -9442,6 +9548,12 @@
         }
 
         const HOME_SECTION_ORDER = ['library', 'tools', 'profile'];
+        function getHomeSectionEl(sec) {
+            if (sec === 'tools') return document.getElementById('homeToolsSection');
+            if (sec === 'profile') return document.getElementById('homeProfileSection');
+            return document.getElementById('homeLibraryGrid');
+        }
+
         function setHomeSection(section) {
             const prevSection = activeHomeSection;
             const nextSection = ['tools', 'profile'].includes(section) ? section : 'library';
@@ -9453,13 +9565,23 @@
             const libGrid = document.getElementById('homeLibraryGrid');
             const toolsSec = document.getElementById('homeToolsSection');
             const profSec = document.getElementById('homeProfileSection');
+            [libGrid, toolsSec, profSec].forEach(el => {
+                if (!el) return;
+                el.classList.remove('slide-in-right', 'slide-in-left');
+                el.style.transform = '';
+                el.style.willChange = '';
+            });
             libGrid?.classList.toggle('hidden', activeHomeSection !== 'library');
             toolsSec?.classList.toggle('hidden', activeHomeSection !== 'tools');
             profSec?.classList.toggle('hidden', activeHomeSection !== 'profile');
 
             if (dir !== 0) {
-                const targetEl = activeHomeSection === 'library' ? libGrid : (activeHomeSection === 'tools' ? toolsSec : profSec);
-                if (typeof animateHorizontalSlide === 'function') animateHorizontalSlide(targetEl, dir);
+                const targetEl = getHomeSectionEl(activeHomeSection);
+                if (targetEl) {
+                    const cls = dir >= 0 ? 'slide-in-right' : 'slide-in-left';
+                    targetEl.classList.add(cls);
+                    targetEl.addEventListener('animationend', () => targetEl.classList.remove(cls), { once: true });
+                }
             }
             if (activeHomeSection !== 'library' && typeof pushAppBackStep === 'function') {
                 pushAppBackStep(`home-${activeHomeSection}`);
@@ -9471,14 +9593,17 @@
                     ? 'home-section-tab py-2.5 -mb-px border-b-2 border-scan-mint text-slate-900 dark:text-white text-xs sm:text-[13px] font-bold transition whitespace-nowrap'
                     : 'home-section-tab py-2.5 -mb-px border-b-2 border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 text-xs sm:text-[13px] font-semibold transition whitespace-nowrap';
             });
-            if (activeHomeSection === 'profile') syncProfileSectionUI();
-            lucide.createIcons();
+            if (activeHomeSection === 'profile') {
+                isEditingProfileName = false;
+                syncProfileSectionUI();
+            }
         }
         document.querySelectorAll('.home-section-tab').forEach(btn => {
             btn.addEventListener('click', () => setHomeSection(btn.dataset.homeSection));
         });
 
         let homeSwipeTouch = null;
+        let homeSwipeRafId = 0;
         emptyState?.addEventListener('touchstart', (e) => {
             if (e.touches.length !== 1 || pages.length > 0) {
                 homeSwipeTouch = null;
@@ -9500,20 +9625,65 @@
                 cur = cur.parentElement;
             }
             const t = e.touches[0];
-            homeSwipeTouch = { x: t.clientX, y: t.clientY, time: Date.now() };
+            homeSwipeTouch = { x: t.clientX, y: t.clientY, lastDx: 0, lastDy: 0, locked: '', time: Date.now(), activeEl: getHomeSectionEl(activeHomeSection) };
+        }, { passive: true });
+        emptyState?.addEventListener('touchmove', (e) => {
+            if (!homeSwipeTouch || e.touches.length !== 1 || pages.length > 0) return;
+            const t = e.touches[0];
+            const dx = t.clientX - homeSwipeTouch.x;
+            const dy = t.clientY - homeSwipeTouch.y;
+            homeSwipeTouch.lastDx = dx;
+            homeSwipeTouch.lastDy = dy;
+            if (!homeSwipeTouch.locked) {
+                if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+                    homeSwipeTouch.locked = 'y';
+                    return;
+                }
+                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+                    homeSwipeTouch.locked = 'x';
+                    if (homeSwipeTouch.activeEl) homeSwipeTouch.activeEl.style.willChange = 'transform';
+                }
+            }
+            if (homeSwipeTouch.locked === 'x' && homeSwipeTouch.activeEl && !homeSwipeRafId) {
+                const targetEl = homeSwipeTouch.activeEl;
+                const curIdx = HOME_SECTION_ORDER.indexOf(activeHomeSection);
+                const atStartEdge = curIdx === 0 && dx > 0;
+                const atEndEdge = curIdx === HOME_SECTION_ORDER.length - 1 && dx < 0;
+                const dragPx = (atStartEdge || atEndEdge) ? dx * 0.22 : Math.max(-110, Math.min(110, dx * 0.55));
+                homeSwipeRafId = requestAnimationFrame(() => {
+                    homeSwipeRafId = 0;
+                    targetEl.style.transform = `translate3d(${dragPx}px, 0, 0)`;
+                });
+            }
+        }, { passive: true });
+        const resetHomeSwipeVisual = (el) => {
+            if (!el) return;
+            el.style.transform = '';
+            el.style.willChange = '';
+        };
+        emptyState?.addEventListener('touchcancel', () => {
+            if (homeSwipeTouch?.activeEl) resetHomeSwipeVisual(homeSwipeTouch.activeEl);
+            homeSwipeTouch = null;
         }, { passive: true });
         emptyState?.addEventListener('touchend', (e) => {
             if (!homeSwipeTouch || e.changedTouches.length !== 1 || pages.length > 0) {
+                if (homeSwipeTouch?.activeEl) resetHomeSwipeVisual(homeSwipeTouch.activeEl);
                 homeSwipeTouch = null;
                 return;
             }
             const st = homeSwipeTouch;
             homeSwipeTouch = null;
+            if (homeSwipeRafId) {
+                cancelAnimationFrame(homeSwipeRafId);
+                homeSwipeRafId = 0;
+            }
+            resetHomeSwipeVisual(st.activeEl);
+            if (st.locked === 'y') return;
             const t = e.changedTouches[0];
             const dx = t.clientX - st.x;
             const dy = t.clientY - st.y;
             const dt = Date.now() - st.time;
-            if (dt < 650 && Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+            if ((Math.abs(dx) >= 38 || (Math.abs(dx) >= 22 && dt < 280)) && Math.abs(dx) > Math.abs(dy) * 1.15) {
                 const curIdx = HOME_SECTION_ORDER.indexOf(activeHomeSection);
                 const nextIdx = dx < 0 ? Math.min(HOME_SECTION_ORDER.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
                 if (nextIdx !== curIdx) {
@@ -9525,11 +9695,29 @@
             if (pages.length > 0) return;
             setHomeSection(activeHomeSection === 'profile' ? 'library' : 'profile');
         });
+        document.getElementById('editProfileNameBtn')?.addEventListener('click', () => {
+            isEditingProfileName = !isEditingProfileName;
+            syncProfileSectionUI();
+            if (isEditingProfileName) {
+                const inp = document.getElementById('profileNameInput');
+                if (inp) {
+                    inp.focus();
+                    inp.setSelectionRange(inp.value.length, inp.value.length);
+                }
+            }
+        });
+        document.getElementById('profileNameInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('saveProfileBtn')?.click();
+            }
+        });
         document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
             const name = (document.getElementById('profileNameInput')?.value || '').trim().slice(0, 48) || 'SmartScan Kullanıcısı';
             try {
-                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name }));
+                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name, saved: true }));
             } catch (_) {}
+            isEditingProfileName = false;
             syncProfileSectionUI();
             if (typeof syncCloudProfileFields === 'function' && currentCloudUser) {
                 try {
@@ -12265,8 +12453,13 @@
                     if (data.friendCode) {
                         localStorage.setItem(LOCAL_FRIEND_CODE_KEY, data.friendCode);
                     }
+                    let wasSaved = false;
+                    try {
+                        wasSaved = Boolean(JSON.parse(localStorage.getItem(USER_PROFILE_KEY) || '{}')?.saved);
+                    } catch (_) {}
                     localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({
-                        name: resolvedName
+                        name: resolvedName,
+                        saved: wasSaved || Boolean(resolvedName && resolvedName !== 'SmartScan Kullanıcısı')
                     }));
                     if (data.ocrLang && document.getElementById('ocrLangSelect')) {
                         document.getElementById('ocrLangSelect').value = data.ocrLang;
@@ -12350,7 +12543,10 @@
 
             currentCloudProfile = userPayload;
             try {
-                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: cleanName }));
+                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({
+                    name: cleanName,
+                    saved: Boolean(localProfile.saved || (cleanName && cleanName !== 'SmartScan Kullanıcısı'))
+                }));
             } catch (_) {}
             syncProfileSectionUI();
             return userPayload;
@@ -12381,7 +12577,7 @@
                 inboxQuery,
                 (snap) => {
                     cloudInboxList = snap.docs
-                        .map(d => d.data())
+                        .map(d => ({ ...d.data(), _docId: d.id }))
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
                 },
@@ -12397,7 +12593,7 @@
                 sentQuery,
                 (snap) => {
                     cloudSentList = snap.docs
-                        .map(d => d.data())
+                        .map(d => ({ ...d.data(), _docId: d.id }))
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
                 },
@@ -12413,7 +12609,7 @@
                 myFeedbackQuery,
                 (snap) => {
                     myFeedbackList = snap.docs
-                        .map(d => d.data())
+                        .map(d => ({ ...d.data(), _docId: d.id }))
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderUserFeedbackHistoryUI();
                 },
@@ -13629,7 +13825,7 @@
                                 await window.FirebaseSDK.updateProfile(signedUser, { displayName: fullName }).catch(() => {});
                             }
                             try {
-                                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: fullName }));
+                                localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: fullName, saved: true }));
                             } catch (_) {}
                             if (currentCloudProfile) {
                                 await syncCloudProfileFields({ displayName: fullName }).catch(() => {});
@@ -14018,7 +14214,8 @@
                     const card = pendingFoundProfileCard;
                     try {
                         localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({
-                            name: card.displayName || 'SmartScan Kullanıcısı'
+                            name: card.displayName || 'SmartScan Kullanıcısı',
+                            saved: true
                         }));
                         if (card.ocrLang && document.getElementById('ocrLangSelect')) {
                             document.getElementById('ocrLangSelect').value = card.ocrLang;
