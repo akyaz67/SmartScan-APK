@@ -133,5 +133,41 @@ export const DIRTY_DOZEN_CASES = [
     op: 'set',
     payload: { docId: 'd_vault1', ownerUid: 'verifiedUser', localId: 'vault1', title: 'Secret', folder: 'Kilitli', date: '', isFavorite: false, tags: [], pageCount: 1, clientUpdatedAt: 1000 },
     expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '16. Binding User Profile to Another User Existing Friend Code',
+    actor: 'attacker',
+    path: 'users/attacker',
+    op: 'set',
+    payload: { uid: 'attacker', displayName: 'Atk', friendCode: 'SS-1234-ABCD', theme: 'light', ocrLang: 'tur' },
+    expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '17. SVG/XSS ImageData Payload Injection in Shared Page',
+    actor: 'attacker',
+    path: 'sharedDocuments/share1/pages/p_000',
+    op: 'set',
+    payload: { shareId: 'share1', senderUid: 'attacker', recipientUid: 'friend', pageIndex: 0, imageData: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=', ocrText: '' },
+    expected: 'PERMISSION_DENIED'
+  },
+  {
+    name: '18. Spoofed SenderCode on Shared Document',
+    actor: 'attacker',
+    path: 'sharedDocuments/shareSpoof1',
+    op: 'set',
+    payload: {
+      shareId: 'shareSpoof1',
+      senderUid: 'attacker',
+      senderName: 'Atk',
+      senderCode: 'SS-9999-9999',
+      recipientUid: 'friend',
+      recipientName: 'Friend',
+      recipientCode: 'SS-1234-ABCD',
+      title: 'Doc',
+      folder: 'Genel',
+      pageCount: 1,
+      status: 'sent'
+    },
+    expected: 'PERMISSION_DENIED'
   }
 ];

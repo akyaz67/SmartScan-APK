@@ -682,9 +682,10 @@
                                     <div id="profileAccountStatusSub" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Hesabınızı bağlayarak profil kodunuzu koruyun</div>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
                                 <button id="profileOpenAuthBtn" type="button" class="h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Giriş Yap / Kayıt Ol</button>
-                                <button id="profileSignOutBtn" type="button" class="hidden h-9 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition">Çıkış Yap</button>
+                                <button id="profileSignOutBtn" type="button" class="hidden h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] text-slate-700 dark:text-zinc-200 text-xs font-bold transition">Çıkış Yap</button>
+                                <button id="profileDeleteAccountBtn" type="button" class="hidden h-9 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition">Hesabı Sil</button>
                             </div>
                         </div>
 
@@ -2524,8 +2525,8 @@
                     <p>Hesabınızla giriş yaptığınızda profil adınız, arkadaş kodunuz ve yalnızca sizin yedeklediğiniz/paylaştığınız belgeler Firebase üzerinde şifreli iletişimle saklanır.</p>
                 </div>
                 <div class="space-y-1">
-                    <div class="font-bold text-slate-800 dark:text-white">4. Veri Silme ve İletişim</div>
-                    <p>Tüm belgelerinizi istediğiniz zaman uygulama içinden silebilir; hesap veya veri silme talepleri için <span class="font-semibold text-scan-mint">emrahakyaz7@gmail.com</span> adresine ulaşabilirsiniz.</p>
+                    <div class="font-bold text-slate-800 dark:text-white">4. Veri Silme ve Hesap Kapatma</div>
+                    <p>Tüm belgelerinizi istediğiniz zaman silebilir; hesabınızı ve bulut/yerel verilerinizi <strong>Profil &gt; Hesabı Sil</strong> üzerinden kalıcı olarak kapatabilir veya <span class="font-semibold text-scan-mint">emrahakyaz7@gmail.com</span> adresine ulaşabilirsiniz.</p>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 space-y-2">
                     <div class="text-[11px] font-bold text-slate-700 dark:text-zinc-200">Play Console Gizlilik Politikası Bağlantısı</div>
@@ -2538,6 +2539,42 @@
             <div class="flex items-center gap-2 pt-1 shrink-0">
                 <a href="/privacy" class="flex-1 h-10 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-zinc-200 text-xs font-semibold flex items-center justify-center transition">Tam Sayfada Aç</a>
                 <button id="confirmPrivacyPolicyModalBtn" type="button" class="flex-1 h-10 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold transition">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 17C: HESABI VE VERİLERİ KALICI SİL -->
+    <div id="deleteAccountModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
+            <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Hesabı ve Verileri Sil</span>
+                </h3>
+                <button id="closeDeleteAccountModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+                <p>Bu işlem geri alınamaz. Onayladığınızda aşağıdaki tüm verileriniz kalıcı olarak silinir:</p>
+                <ul class="list-disc pl-5 space-y-1 text-[11.5px]">
+                    <li>Google/E-posta hesabınızla eşlenen SmartScan kullanıcı kaydı</li>
+                    <li>Kişisel profil kodunuz, arkadaş listeniz ve paylaşılan belgeler</li>
+                    <li>Buluta yedeklenmiş tüm belgeler ve geri bildirim kayıtlarınız</li>
+                    <li>Bu cihazdaki yerel arşiv ve uygulama tercihleri</li>
+                </ul>
+            </div>
+            <div id="deleteAccountReauthEmailBox" class="hidden space-y-1.5">
+                <label for="deleteAccountPasswordInput" class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 block">Güvenlik doğrulaması için hesap şifrenizi girin:</label>
+                <input type="password" id="deleteAccountPasswordInput" placeholder="Mevcut şifreniz..." autocomplete="current-password" class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-amber-300 dark:border-amber-500/40 rounded-xl px-3 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+            <p id="deleteAccountErrorMsg" class="hidden text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
+            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="confirmDeleteAccountCheckbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                <span class="text-[11.5px] font-medium text-slate-700 dark:text-zinc-200">Hesabımın ve tüm verilerimin kalıcı olarak silineceğini anlıyor ve onaylıyorum.</span>
+            </label>
+            <div class="flex items-center gap-2 pt-1">
+                <button id="cancelDeleteAccountBtn" type="button" class="flex-1 h-10 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-zinc-200 text-xs font-semibold transition">Vazgeç</button>
+                <button id="confirmDeleteAccountBtn" type="button" disabled class="flex-1 h-10 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-45 disabled:pointer-events-none text-white text-xs font-bold transition">Hesabı Kalıcı Sil</button>
             </div>
         </div>
     </div>
@@ -13333,6 +13370,7 @@
                     const iconBox = document.getElementById('profileAccountBadgeIcon');
                     const openBtn = document.getElementById('profileOpenAuthBtn');
                     const signOutBtn = document.getElementById('profileSignOutBtn');
+                    const deleteAcctBtn = document.getElementById('profileDeleteAccountBtn');
                     const verifyBar = document.getElementById('profileEmailVerifyBar');
                     const verifyDesc = document.getElementById('profileEmailVerifyDesc');
                     if (!titleEl || !subEl) return;
@@ -13359,6 +13397,7 @@
                         }
                         openBtn?.classList.add('hidden');
                         signOutBtn?.classList.remove('hidden');
+                        deleteAcctBtn?.classList.remove('hidden');
                     } else {
                         titleEl.textContent = 'Misafir Oturumu';
                         subEl.textContent = 'Hesap bağlayarak profilinizi ve arkadaş kodunuzu koruyun';
@@ -13369,6 +13408,7 @@
                         verifyBar?.classList.add('hidden');
                         openBtn?.classList.remove('hidden');
                         signOutBtn?.classList.add('hidden');
+                        deleteAcctBtn?.classList.add('hidden');
                     }
                     syncProfileCloudSyncBarUI();
                 }
@@ -14041,6 +14081,253 @@
                     });
                 });
 
+                const deleteAccountModalEl = document.getElementById('deleteAccountModal');
+                const deleteAccountCheckEl = document.getElementById('confirmDeleteAccountCheckbox');
+                const confirmDeleteAccountBtnEl = document.getElementById('confirmDeleteAccountBtn');
+                const deleteAccountErrEl = document.getElementById('deleteAccountErrorMsg');
+                const deleteAccountReauthBoxEl = document.getElementById('deleteAccountReauthEmailBox');
+                const deleteAccountPassInputEl = document.getElementById('deleteAccountPasswordInput');
+
+                function resetDeleteAccountModalUI() {
+                    if (deleteAccountCheckEl) deleteAccountCheckEl.checked = false;
+                    if (confirmDeleteAccountBtnEl) {
+                        confirmDeleteAccountBtnEl.disabled = true;
+                        confirmDeleteAccountBtnEl.textContent = 'Hesabı Kalıcı Sil';
+                    }
+                    if (deleteAccountErrEl) {
+                        deleteAccountErrEl.textContent = '';
+                        deleteAccountErrEl.classList.add('hidden');
+                    }
+                    deleteAccountReauthBoxEl?.classList.add('hidden');
+                    if (deleteAccountPassInputEl) deleteAccountPassInputEl.value = '';
+                }
+
+                const closeDeleteAccountModal = () => {
+                    deleteAccountModalEl?.classList.add('hidden');
+                    resetDeleteAccountModalUI();
+                };
+
+                document.getElementById('profileDeleteAccountBtn')?.addEventListener('click', () => {
+                    resetDeleteAccountModalUI();
+                    deleteAccountModalEl?.classList.remove('hidden');
+                });
+                document.getElementById('closeDeleteAccountModalBtn')?.addEventListener('click', closeDeleteAccountModal);
+                document.getElementById('cancelDeleteAccountBtn')?.addEventListener('click', closeDeleteAccountModal);
+                deleteAccountModalEl?.addEventListener('click', (e) => {
+                    if (e.target?.id === 'deleteAccountModal') closeDeleteAccountModal();
+                });
+                deleteAccountCheckEl?.addEventListener('change', () => {
+                    if (confirmDeleteAccountBtnEl) {
+                        confirmDeleteAccountBtnEl.disabled = !deleteAccountCheckEl.checked;
+                    }
+                });
+
+                async function deleteQuerySnapshotInBatches(snap) {
+                    if (!snap || snap.empty || !fbDb) return;
+                    const { writeBatch } = window.FirebaseSDK;
+                    const refs = snap.docs.map(d => d.ref);
+                    for (let i = 0; i < refs.length; i += 350) {
+                        const batch = writeBatch(fbDb);
+                        refs.slice(i, i + 350).forEach(r => batch.delete(r));
+                        await batch.commit();
+                    }
+                }
+
+                async function wipeAllUserCloudAndLocalData(user) {
+                    const uid = user.uid;
+                    const { collection, query, where, getDocs, getDoc, doc, deleteDoc } = window.FirebaseSDK;
+
+                    if (fbDb) {
+                        // 0. Profil kodunu kesinleştir (profileCodes temizliği için)
+                        let knownCode = currentCloudProfile?.friendCode || '';
+                        if (!knownCode) {
+                            try {
+                                const userSnap = await getDoc(doc(fbDb, 'users', uid));
+                                if (userSnap.exists()) knownCode = userSnap.data()?.friendCode || '';
+                            } catch (_) {}
+                        }
+                        if (!knownCode && typeof getOrCreateLocalFriendCode === 'function') {
+                            knownCode = getOrCreateLocalFriendCode();
+                        }
+
+                        // 1. Bulut belgeleri & sayfaları (e-posta doğrulanmışsa)
+                        if (user.emailVerified) {
+                            try {
+                                const docsSnap = await getDocs(query(collection(fbDb, 'users', uid, 'documents'), where('ownerUid', '==', uid)));
+                                for (const d of docsSnap.docs) {
+                                    const pagesSnap = await getDocs(query(collection(fbDb, 'users', uid, 'documents', d.id, 'pages'), where('ownerUid', '==', uid)));
+                                    await deleteQuerySnapshotInBatches(pagesSnap);
+                                }
+                                await deleteQuerySnapshotInBatches(docsSnap);
+                            } catch (_) {}
+                        }
+
+                        // 2. Arkadaş bağlantıları
+                        try {
+                            const friendsSnap = await getDocs(query(collection(fbDb, 'users', uid, 'friends'), where('ownerUid', '==', uid)));
+                            await deleteQuerySnapshotInBatches(friendsSnap);
+                        } catch (_) {}
+
+                        // 3. Gönderilen ve alınan paylaşımlar
+                        for (const fieldName of ['senderUid', 'recipientUid']) {
+                            try {
+                                const sharesSnap = await getDocs(query(collection(fbDb, 'sharedDocuments'), where(fieldName, '==', uid)));
+                                for (const s of sharesSnap.docs) {
+                                    const sPagesSnap = await getDocs(query(collection(fbDb, 'sharedDocuments', s.id, 'pages'), where(fieldName, '==', uid)));
+                                    await deleteQuerySnapshotInBatches(sPagesSnap);
+                                }
+                                await deleteQuerySnapshotInBatches(sharesSnap);
+                            } catch (_) {}
+                        }
+
+                        // 4. Kullanıcının kendi geri bildirim kayıtları
+                        try {
+                            const fbSnap = await getDocs(query(collection(fbDb, 'feedback'), where('authorUid', '==', uid)));
+                            await deleteQuerySnapshotInBatches(fbSnap);
+                        } catch (_) {}
+
+                        // 5. Profil kodu kartı ve kullanıcı dokümanı
+                        if (knownCode) {
+                            await deleteDoc(doc(fbDb, 'profileCodes', knownCode)).catch(() => {});
+                        }
+                        await deleteDoc(doc(fbDb, 'users', uid)).catch(() => {});
+                    }
+
+                    // 6. Yerel IndexedDB ve localStorage temizliği
+                    archiveDocsCache = [];
+                    trashDocsCache = [];
+                    try {
+                        const idb = await SmartScanDB.open();
+                        if (idb) {
+                            await new Promise((resolve) => {
+                                const tx = idb.transaction(['docs', 'kv'], 'readwrite');
+                                tx.objectStore('docs').clear();
+                                tx.objectStore('kv').clear();
+                                tx.oncomplete = resolve;
+                                tx.onerror = resolve;
+                            });
+                        }
+                    } catch (_) {}
+                    try {
+                        [
+                            USER_PROFILE_KEY,
+                            LOCAL_FRIEND_CODE_KEY,
+                            ARCHIVE_STORAGE_KEY,
+                            TRASH_DOCS_KEY,
+                            AUTH_ONBOARDING_DISMISSED_KEY,
+                            'smartscan_folders_v1',
+                            'smartscan_default_ocr_lang_v1',
+                            'smartscan_cached_ocr_langs_v1',
+                            'smartscan_dismissed_notifications_v1',
+                            'smartscan_dismissed_notif_bar_sig_v1'
+                        ].forEach(k => localStorage.removeItem(k));
+                    } catch (_) {}
+                }
+
+                confirmDeleteAccountBtnEl?.addEventListener('click', async () => {
+                    const user = fbAuth?.currentUser;
+                    if (!user || user.isAnonymous) {
+                        closeDeleteAccountModal();
+                        return;
+                    }
+                    if (!deleteAccountCheckEl?.checked) return;
+
+                    if (deleteAccountErrEl) {
+                        deleteAccountErrEl.textContent = '';
+                        deleteAccountErrEl.classList.add('hidden');
+                    }
+                    confirmDeleteAccountBtnEl.disabled = true;
+                    confirmDeleteAccountBtnEl.textContent = 'Siliniyor...';
+
+                    try {
+                        const isGoogle = (user.providerData || []).some(p => p.providerId === 'google.com');
+                        const needsEmailPass = deleteAccountReauthBoxEl && !deleteAccountReauthBoxEl.classList.contains('hidden');
+                        if (needsEmailPass && !isGoogle && user.email) {
+                            const pwd = deleteAccountPassInputEl?.value || '';
+                            if (!pwd) {
+                                throw { code: 'smartscan/password-required' };
+                            }
+                            await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, user.email, pwd);
+                        }
+
+                        const activeUser = fbAuth.currentUser || user;
+                        await wipeAllUserCloudAndLocalData(activeUser);
+                        await activeUser.delete();
+
+                        clearCloudListeners();
+                        currentCloudUser = null;
+                        currentCloudProfile = null;
+                        if (pages.length > 0 && typeof returnToHomeDashboard === 'function') {
+                            await returnToHomeDashboard();
+                        }
+                        syncFolderSelects();
+                        renderHomeDashboard();
+                        syncProfileSectionUI();
+                        closeDeleteAccountModal();
+                        openAuthWelcomeModal('login', 'boot');
+                        showToast('Hesabınız ve tüm verileriniz kalıcı olarak silindi.');
+                    } catch (err) {
+                        const code = err?.code || '';
+                        if (code === 'auth/requires-recent-login') {
+                            const isGoogle = (user.providerData || []).some(p => p.providerId === 'google.com');
+                            if (isGoogle && typeof window.FirebaseSDK?.GoogleAuthProvider === 'function') {
+                                try {
+                                    const provider = new window.FirebaseSDK.GoogleAuthProvider();
+                                    await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
+                                    const refreshedUser = fbAuth.currentUser || user;
+                                    await wipeAllUserCloudAndLocalData(refreshedUser);
+                                    await refreshedUser.delete();
+                                    clearCloudListeners();
+                                    currentCloudUser = null;
+                                    currentCloudProfile = null;
+                                    if (pages.length > 0 && typeof returnToHomeDashboard === 'function') {
+                                        await returnToHomeDashboard();
+                                    }
+                                    syncFolderSelects();
+                                    renderHomeDashboard();
+                                    syncProfileSectionUI();
+                                    closeDeleteAccountModal();
+                                    openAuthWelcomeModal('login', 'boot');
+                                    showToast('Hesabınız ve tüm verileriniz kalıcı olarak silindi.');
+                                    return;
+                                } catch (reauthErr) {
+                                    if (deleteAccountErrEl) {
+                                        deleteAccountErrEl.textContent = 'Google yeniden doğrulaması tamamlanamadı. Tekrar deneyin.';
+                                        deleteAccountErrEl.classList.remove('hidden');
+                                    }
+                                }
+                            } else {
+                                deleteAccountReauthBoxEl?.classList.remove('hidden');
+                                deleteAccountPassInputEl?.focus();
+                                if (deleteAccountErrEl) {
+                                    deleteAccountErrEl.textContent = 'Güvenlik nedeniyle şifrenizi girip silmeyi tekrar onaylayın.';
+                                    deleteAccountErrEl.classList.remove('hidden');
+                                }
+                            }
+                        } else if (code === 'smartscan/password-required') {
+                            if (deleteAccountErrEl) {
+                                deleteAccountErrEl.textContent = 'Lütfen mevcut şifrenizi girin.';
+                                deleteAccountErrEl.classList.remove('hidden');
+                            }
+                        } else if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+                            if (deleteAccountErrEl) {
+                                deleteAccountErrEl.textContent = 'Girilen şifre hatalı.';
+                                deleteAccountErrEl.classList.remove('hidden');
+                            }
+                        } else {
+                            if (deleteAccountErrEl) {
+                                deleteAccountErrEl.textContent = 'Hesap silinirken bir hata oluştu. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+                                deleteAccountErrEl.classList.remove('hidden');
+                            }
+                        }
+                    } finally {
+                        if (confirmDeleteAccountBtnEl && deleteAccountCheckEl) {
+                            confirmDeleteAccountBtnEl.disabled = !deleteAccountCheckEl.checked;
+                            confirmDeleteAccountBtnEl.textContent = 'Hesabı Kalıcı Sil';
+                        }
+                    }
+                });
+
                 document.getElementById('retryCloudConnectBtn')?.addEventListener('click', () => {
                     ensureAnonymousSession();
                 });
@@ -14520,11 +14807,14 @@
         }
 
         function initExternalFileOpenAndShareHandlers() {
+            let shortcutAction = '';
             try {
                 const url = new URL(window.location.href);
-                if (url.searchParams.has('sharedImport') || url.searchParams.has('openWith')) {
+                shortcutAction = url.searchParams.get('shortcut') || '';
+                if (url.searchParams.has('sharedImport') || url.searchParams.has('openWith') || url.searchParams.has('shortcut')) {
                     url.searchParams.delete('sharedImport');
                     url.searchParams.delete('openWith');
+                    url.searchParams.delete('shortcut');
                     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
                 }
             } catch (_) {}
@@ -14552,6 +14842,20 @@
                     importExternalFilesIntoStudio(sharedFiles);
                 }
             }).catch(() => {});
+
+            if (shortcutAction) {
+                setTimeout(() => {
+                    if (shortcutAction === 'scan') {
+                        if (typeof openDocumentCamera === 'function') openDocumentCamera();
+                    } else if (shortcutAction === 'import') {
+                        if (typeof setHomeSection === 'function') setHomeSection('library');
+                        document.getElementById('fileInput')?.click();
+                    } else if (shortcutAction === 'img2pdf') {
+                        if (typeof setHomeSection === 'function') setHomeSection('tools');
+                        document.getElementById('convertImgToPdfInput')?.click();
+                    }
+                }, 220);
+            }
         }
 
         let isHandlingAppPopstate = false;
@@ -14585,7 +14889,7 @@
             document.addEventListener('keydown', ensureBaseGuardOnce, { once: true, capture: true });
 
             const MODAL_IDS_PRIORITY = [
-                'confirmModal', 'renameModal', 'friendQrScannerModal', 'friendCodeQrModal',
+                'confirmModal', 'renameModal', 'deleteAccountModal', 'friendQrScannerModal', 'friendCodeQrModal',
                 'cameraModal', 'adminFeedbackModal', 'feedbackModal', 'privacyPolicyModal', 'vaultPinModal',
                 'trashModal', 'sendDocToFriendModal', 'shareAppModal', 'authWelcomeModal',
                 'readerViewOptionsModal', 'docMoreSheetModal', 'exportModal', 'signModal',

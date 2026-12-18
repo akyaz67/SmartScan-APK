@@ -109,7 +109,8 @@ service cloud.firestore {
         && isValidId(data.ownerUid)
         && data.ownerUid == request.auth.uid
         && data.pageIndex is int && data.pageIndex >= 0 && data.pageIndex < 50
-        && data.imageData is string && data.imageData.size() >= 20 && data.imageData.size() <= 900000
+        && data.imageData is string && data.imageData.size() >= 30 && data.imageData.size() <= 900000
+        && data.imageData.split(';base64,')[0] in ['data:image/jpeg', 'data:image/jpg', 'data:image/png', 'data:image/webp']
         && data.ocrText is string && data.ocrText.size() <= 60000
         && data.createdAt is timestamp;
     }
@@ -147,7 +148,8 @@ service cloud.firestore {
         && isValidId(data.senderUid)
         && isValidId(data.recipientUid)
         && data.pageIndex is int && data.pageIndex >= 0 && data.pageIndex < 50
-        && data.imageData is string && data.imageData.size() >= 20 && data.imageData.size() <= 900000
+        && data.imageData is string && data.imageData.size() >= 30 && data.imageData.size() <= 900000
+        && data.imageData.split(';base64,')[0] in ['data:image/jpeg', 'data:image/jpg', 'data:image/png', 'data:image/webp']
         && data.ocrText is string && data.ocrText.size() <= 60000
         && data.createdAt is timestamp;
     }
@@ -178,7 +180,8 @@ service cloud.firestore {
         && incoming().uid == userId
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && existsAfter(/databases/$(database)/documents/profileCodes/$(incoming().friendCode));
+        && existsAfter(/databases/$(database)/documents/profileCodes/$(incoming().friendCode))
+        && getAfter(/databases/$(database)/documents/profileCodes/$(incoming().friendCode)).data.ownerUid == userId;
       allow update: if isOwner(userId)
         && isValidId(userId)
         && isValidUserProfile(incoming())
@@ -187,7 +190,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'theme', 'ocrLang', 'updatedAt']);
-      allow delete: if false;
+      allow delete: if isOwner(userId) && isValidId(userId);
 
       // --- Added Friends Subcollection ---
       match /friends/{friendUid} {
@@ -201,6 +204,7 @@ service cloud.firestore {
           && incoming().ownerUid == request.auth.uid
           && incoming().friendUid == friendUid
           && incoming().addedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
           && exists(/databases/$(database)/documents/profileCodes/$(incoming().friendCode))
           && get(/databases/$(database)/documents/profileCodes/$(incoming().friendCode)).data.ownerUid == friendUid;
         allow update: if false;
@@ -256,7 +260,8 @@ service cloud.firestore {
             && incoming().ownerUid == request.auth.uid
             && incoming().createdAt == request.time
             && existsAfter(/databases/$(database)/documents/users/$(userId)/documents/$(docId))
-            && getAfter(/databases/$(database)/documents/users/$(userId)/documents/$(docId)).data.ownerUid == request.auth.uid;
+            && getAfter(/databases/$(database)/documents/users/$(userId)/documents/$(docId)).data.ownerUid == request.auth.uid
+            && incoming().pageIndex < getAfter(/databases/$(database)/documents/users/$(userId)/documents/$(docId)).data.pageCount;
           allow update: if false;
           allow delete: if isOwner(userId)
             && isEmailVerified()
@@ -289,7 +294,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarInitial', 'theme', 'ocrLang', 'updatedAt']);
-      allow delete: if false;
+      allow delete: if isSignedIn() && isValidFriendCode(code) && existing().ownerUid == request.auth.uid;
     }
 
     // --- Shared Documents & Pages ---
@@ -308,7 +313,10 @@ service cloud.firestore {
         && incoming().status == 'sent'
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(incoming().recipientUid));
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.friendCode == incoming().senderCode
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(incoming().recipientUid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(incoming().recipientUid)).data.friendCode == incoming().recipientCode;
       allow update: if isSignedIn()
         && isValidId(shareId)
         && isValidSharedDocument(incoming())
@@ -348,7 +356,8 @@ service cloud.firestore {
           && incoming().createdAt == request.time
           && existsAfter(/databases/$(database)/documents/sharedDocuments/$(shareId))
           && getAfter(/databases/$(database)/documents/sharedDocuments/$(shareId)).data.senderUid == request.auth.uid
-          && getAfter(/databases/$(database)/documents/sharedDocuments/$(shareId)).data.recipientUid == incoming().recipientUid;
+          && getAfter(/databases/$(database)/documents/sharedDocuments/$(shareId)).data.recipientUid == incoming().recipientUid
+          && incoming().pageIndex < getAfter(/databases/$(database)/documents/sharedDocuments/$(shareId)).data.pageCount;
         allow update: if false;
         allow delete: if isSignedIn()
           && isValidId(shareId)
@@ -387,11 +396,12 @@ service cloud.firestore {
         && incoming().message == existing().message
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (!('repliedAt' in incoming()) || incoming().repliedAt == request.time)
+        && (!('repliedAt' in incoming()) || incoming().repliedAt == request.time || (('repliedAt' in existing()) && incoming().repliedAt == existing().repliedAt))
+        && (!('repliedAt' in incoming()) || 'adminReply' in incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'adminReply', 'repliedAt']);
       allow delete: if isSignedIn()
         && isValidId(feedbackId)
-        && isAdmin();
+        && (isAdmin() || existing().authorUid == request.auth.uid);
     }
   }
 }
