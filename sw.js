@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v34';
+const APP_CACHE = 'smartscan-app-v35';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -56,12 +56,70 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function openShareTargetDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('smartscan-share-target-db', 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('pendingShares')) {
+        db.createObjectStore('pendingShares', { keyPath: 'id', autoIncrement: true });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function storePendingShareFiles(files, metaText) {
+  const db = await openShareTargetDb();
+  const tx = db.transaction('pendingShares', 'readwrite');
+  const store = tx.objectStore('pendingShares');
+  for (const file of files) {
+    store.add({
+      kind: 'file',
+      name: file.name || `Paylasilan_${Date.now()}`,
+      type: file.type || 'application/octet-stream',
+      blob: file
+    });
+  }
+  if (files.length === 0 && metaText) {
+    const textBlob = new Blob([metaText], { type: 'text/plain;charset=utf-8' });
+    store.add({
+      kind: 'file',
+      name: `Paylasilan_Metin_${Date.now()}.txt`,
+      type: 'text/plain',
+      blob: textBlob
+    });
+  }
+  await new Promise((resolve, reject) => {
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  if (request.method === 'POST' && url.origin === self.location.origin && url.pathname.endsWith('/share-target')) {
+    event.respondWith((async () => {
+      try {
+        const formData = await request.formData();
+        const rawFiles = formData.getAll('files').filter((f) => f && typeof f === 'object' && typeof f.arrayBuffer === 'function' && f.size > 0);
+        const title = String(formData.get('title') || '').trim();
+        const text = String(formData.get('text') || '').trim();
+        const sharedUrl = String(formData.get('url') || '').trim();
+        const combinedText = [title, text, sharedUrl].filter(Boolean).join('\n\n');
+        await storePendingShareFiles(rawFiles, combinedText);
+      } catch (_) {}
+      return Response.redirect('./?sharedImport=1', 303);
+    })());
+    return;
+  }
+
+  if (request.method !== 'GET') return;
 
   if (url.origin === self.location.origin && url.pathname.startsWith('/.well-known/')) {
     return;

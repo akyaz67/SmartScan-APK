@@ -2941,7 +2941,7 @@
     </div>
 
     <!-- BİLDİRİM TOAST KUTUSU -->
-    <div id="toastBox" class="fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 z-[65] pointer-events-none flex flex-col items-center gap-2 max-w-[calc(100vw-2rem)]"></div>
+    <div id="toastBox" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[65] pointer-events-none flex flex-col items-center gap-1.5 w-[min(360px,calc(100vw-1.5rem))]"></div>
 
     <script>
         if (window.pdfjsLib) {
@@ -3265,15 +3265,44 @@
             refreshNotificationCenterUI();
 
             if (!box) return;
+            while (box.children.length >= 2 && box.firstElementChild) {
+                box.firstElementChild.remove();
+            }
+            const isErr = type === 'error';
             const el = document.createElement('div');
-            el.className = `px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-xl border border-white/10 transition-all transform -translate-y-2 opacity-0 ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-[#1E232D]'}`;
-            el.textContent = msg;
+            el.setAttribute('role', 'status');
+            el.className = `pointer-events-auto cursor-pointer flex items-center gap-2 px-3 py-2 rounded-xl text-[11.5px] font-semibold shadow-lg backdrop-blur-md border transition-all duration-200 transform translate-y-2 opacity-0 max-w-full ${
+                isErr
+                    ? 'bg-rose-50/95 dark:bg-rose-950/95 text-rose-800 dark:text-rose-100 border-rose-200/90 dark:border-rose-500/30'
+                    : 'bg-white/95 dark:bg-[#1B202A]/95 text-slate-800 dark:text-zinc-100 border-slate-200/90 dark:border-white/10'
+            }`;
+            const iconWrap = document.createElement('span');
+            iconWrap.className = `w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                isErr
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+            }`;
+            iconWrap.innerHTML = isErr
+                ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+                : '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+            const textSpan = document.createElement('span');
+            textSpan.className = 'truncate';
+            textSpan.textContent = String(msg || '');
+            el.appendChild(iconWrap);
+            el.appendChild(textSpan);
+
+            let dismissed = false;
+            const dismissToast = () => {
+                if (dismissed) return;
+                dismissed = true;
+                el.classList.add('opacity-0', 'translate-y-1');
+                setTimeout(() => el.remove(), 180);
+            };
+            el.addEventListener('click', dismissToast);
+
             box.appendChild(el);
-            requestAnimationFrame(() => el.classList.remove('-translate-y-2', 'opacity-0'));
-            setTimeout(() => {
-                el.classList.add('opacity-0');
-                setTimeout(() => el.remove(), 300);
-            }, 2600);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(dismissToast, isErr ? 3200 : 2100);
         }
 
         document.getElementById('headerNotifBtn')?.addEventListener('click', (e) => {
@@ -14433,7 +14462,96 @@
             initPwaInstallAndServiceWorker();
             initFirebaseCloudSystem();
             initAppBackButtonNavigation();
+            initExternalFileOpenAndShareHandlers();
             lucide.createIcons();
+        }
+
+        async function importExternalFilesIntoStudio(files) {
+            const validFiles = Array.from(files || []).filter(Boolean);
+            if (validFiles.length === 0) return;
+            if (pages.length > 0 && typeof returnToHomeDashboard === 'function') {
+                await returnToHomeDashboard();
+            }
+            await handleImportedFiles(validFiles);
+        }
+
+        async function consumePendingShareTargetFiles() {
+            if (!('indexedDB' in window)) return [];
+            return new Promise((resolve) => {
+                try {
+                    const req = indexedDB.open('smartscan-share-target-db', 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('pendingShares')) {
+                            db.createObjectStore('pendingShares', { keyPath: 'id', autoIncrement: true });
+                        }
+                    };
+                    req.onsuccess = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains('pendingShares')) {
+                            db.close();
+                            resolve([]);
+                            return;
+                        }
+                        const tx = db.transaction('pendingShares', 'readwrite');
+                        const store = tx.objectStore('pendingShares');
+                        const getAllReq = store.getAll();
+                        getAllReq.onsuccess = () => {
+                            const rows = Array.isArray(getAllReq.result) ? getAllReq.result : [];
+                            if (rows.length > 0) store.clear();
+                            tx.oncomplete = () => {
+                                db.close();
+                                const files = rows
+                                    .filter(r => r && r.blob)
+                                    .map(r => new File([r.blob], r.name || `Paylasilan_${Date.now()}`, { type: r.type || r.blob.type || 'application/octet-stream' }));
+                                resolve(files);
+                            };
+                        };
+                        getAllReq.onerror = () => {
+                            db.close();
+                            resolve([]);
+                        };
+                    };
+                    req.onerror = () => resolve([]);
+                } catch (_) {
+                    resolve([]);
+                }
+            });
+        }
+
+        function initExternalFileOpenAndShareHandlers() {
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('sharedImport') || url.searchParams.has('openWith')) {
+                    url.searchParams.delete('sharedImport');
+                    url.searchParams.delete('openWith');
+                    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+                }
+            } catch (_) {}
+
+            if ('launchQueue' in window && typeof window.launchQueue?.setConsumer === 'function') {
+                window.launchQueue.setConsumer(async (launchParams) => {
+                    if (!launchParams?.files || launchParams.files.length === 0) return;
+                    const openedFiles = [];
+                    for (const handle of launchParams.files) {
+                        try {
+                            if (handle && typeof handle.getFile === 'function') {
+                                const file = await handle.getFile();
+                                if (file) openedFiles.push(file);
+                            }
+                        } catch (_) {}
+                    }
+                    if (openedFiles.length > 0) {
+                        await importExternalFilesIntoStudio(openedFiles);
+                    }
+                });
+            }
+
+            consumePendingShareTargetFiles().then((sharedFiles) => {
+                if (sharedFiles.length > 0) {
+                    importExternalFilesIntoStudio(sharedFiles);
+                }
+            }).catch(() => {});
         }
 
         let isHandlingAppPopstate = false;

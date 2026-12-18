@@ -25,6 +25,10 @@ app.get(['/privacy', '/privacy.html', '/gizlilik-politikasi'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
 });
 
+app.post('/share-target', (_req, res) => {
+  res.redirect(303, '/?sharedImport=1');
+});
+
 app.get('/.well-known/assetlinks.json', (_req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
