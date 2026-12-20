@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v37';
+const APP_CACHE = 'smartscan-app-v50';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -7,6 +7,7 @@ const PRECACHE_URLS = [
   './manifest.json',
   './firebase-applet-config.json',
   './public/privacy.html',
+  './public/pdf-text-editor.js?v=48',
   './public/icon.svg',
   './public/pwa-192x192.png',
   './public/pwa-512x512.png',
@@ -18,11 +19,31 @@ const PRECACHE_URLS = [
   './public/vendor/jspdf.umd.min.js',
   './public/vendor/pdf.min.js',
   './public/vendor/pdf.worker.min.js',
+  './public/vendor/pdf-lib.min.js',
+  './public/vendor/fontkit.umd.min.js',
   './public/vendor/mammoth.browser.min.js',
   './public/vendor/jszip.min.js',
   './public/vendor/tesseract.min.js',
   './public/vendor/tesseract-worker.min.js',
-  './public/vendor/firebase-sdk.js'
+  './public/vendor/firebase-sdk.js',
+  './public/fonts/NotoSans-Regular.ttf',
+  './public/fonts/NotoSans-Bold.ttf',
+  './public/fonts/LiberationSans-Regular.ttf',
+  './public/fonts/LiberationSans-Bold.ttf',
+  './public/fonts/LiberationSans-Italic.ttf',
+  './public/fonts/LiberationSans-BoldItalic.ttf',
+  './public/fonts/LiberationSansNarrow-Regular.ttf',
+  './public/fonts/LiberationSansNarrow-Bold.ttf',
+  './public/fonts/LiberationSansNarrow-Italic.ttf',
+  './public/fonts/LiberationSansNarrow-BoldItalic.ttf',
+  './public/fonts/LiberationSerif-Regular.ttf',
+  './public/fonts/LiberationSerif-Bold.ttf',
+  './public/fonts/LiberationSerif-Italic.ttf',
+  './public/fonts/LiberationSerif-BoldItalic.ttf',
+  './public/fonts/LiberationMono-Regular.ttf',
+  './public/fonts/LiberationMono-Bold.ttf',
+  './public/fonts/LiberationMono-Italic.ttf',
+  './public/fonts/LiberationMono-BoldItalic.ttf'
 ];
 
 self.addEventListener('message', (event) => {
@@ -34,7 +55,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(APP_CACHE).then(async (cache) => {
-      const freshShellUrls = ['./', './index.html', './manifest.json'];
+      const freshShellUrls = ['./', './index.html', './manifest.json', './public/pdf-text-editor.js?v=48'];
       const assetUrls = PRECACHE_URLS.filter((u) => !freshShellUrls.includes(u));
       await cache.addAll(assetUrls);
       await Promise.all(
@@ -163,6 +184,22 @@ self.addEventListener('fetch', (event) => {
           const cached = (await caches.match(request)) || (await caches.match('./index.html')) || (await caches.match('./'));
           return cached || Response.error();
         })
+    );
+    return;
+  }
+
+  // PDF Metin Düzenleyici: Önce ağ (güncel kod hemen yansısın), çevrimdışıysa önbellekten
+  if (url.origin === self.location.origin && url.pathname.endsWith('/pdf-text-editor.js')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(APP_CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || (await caches.match('./public/pdf-text-editor.js?v=48')) || Response.error())
     );
     return;
   }
