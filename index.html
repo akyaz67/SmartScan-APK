@@ -722,7 +722,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">Bulut Belge Yedekleme</div>
-                                    <div id="profileCloudSyncStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">Otomatik yedekleme için Google veya E-posta hesabı bağlayın</div>
+                                    <div id="profileCloudSyncStatus" class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">İstediğiniz belgeyi buluta yedeklemek için hesap bağlayın</div>
                                 </div>
                             </div>
                             <button id="profileCloudSyncNowBtn" type="button" class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] text-slate-800 dark:text-zinc-100 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
@@ -2389,6 +2389,10 @@
                     <i data-lucide="send" class="w-5 h-5 text-scan-mint shrink-0"></i>
                     <span class="text-[14px] font-medium text-slate-800 dark:text-zinc-100">Arkadaşa Gönder</span>
                 </button>
+                <button id="docSheetCloudBackupBtn" type="button" class="w-full px-5 py-3 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition text-left">
+                    <i id="docSheetCloudBackupIcon" data-lucide="cloud-upload" class="w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0"></i>
+                    <span id="docSheetCloudBackupLabel" class="text-[14px] font-medium text-slate-800 dark:text-zinc-100">Buluta Yedekle</span>
+                </button>
             </div>
 
             <div class="border-t border-slate-100 dark:border-white/[0.06] mx-5"></div>
@@ -4013,7 +4017,8 @@
                 isFavorite: Boolean(isCurrentDocFavorite),
                 pageCount: keepEditablePdf ? (existingRecord.pdfPageCount || existingRecord.pageCount || compactPages.length) : compactPages.length,
                 thumbnail: compactPages[0]?.dataUrl || '',
-                pages: compactPages
+                pages: compactPages,
+                cloudBackupEnabled: folder !== 'Kilitli' && Boolean(existingRecord?.cloudBackupEnabled)
             };
             if (keepEditablePdf) {
                 record.hasEditablePdf = true;
@@ -4073,8 +4078,14 @@
             const docs = [...archiveDocsCache];
             const existingIdx = docs.findIndex(d => Number(d.id) === Number(docId));
             if (existingIdx >= 0) {
-                docs[existingIdx] = { ...docs[existingIdx], ...record, isFavorite: Boolean(docs[existingIdx].isFavorite) };
+                docs[existingIdx] = {
+                    ...docs[existingIdx],
+                    ...record,
+                    isFavorite: Boolean(docs[existingIdx].isFavorite),
+                    cloudBackupEnabled: folder !== 'Kilitli' && Boolean(docs[existingIdx].cloudBackupEnabled)
+                };
             } else {
+                record.cloudBackupEnabled = false;
                 docs.unshift(record);
             }
             archiveDocsCache = docs;
@@ -4574,9 +4585,16 @@
                                     ${ocrSnippet ? `<div class="text-[11px] text-scan-mint truncate mt-0.5">${escapeHtmlReaderText(ocrSnippet)}</div>` : ''}
                                 </div>
                             </div>
-                            <button type="button" data-delete-doc="${doc.id}" class="w-8 h-8 rounded-md hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 flex items-center justify-center transition shrink-0" title="Çöp Kutusuna Taşı">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                            <div class="flex items-center gap-0.5 shrink-0">
+                                ${(doc.folder || 'Genel') !== 'Kilitli' ? `
+                                    <button type="button" data-toggle-cloud-doc="${doc.id}" class="w-8 h-8 rounded-md hover:bg-emerald-500/10 ${doc.cloudBackupEnabled ? 'text-scan-mint' : 'text-slate-400 hover:text-scan-mint'} flex items-center justify-center transition shrink-0" title="${doc.cloudBackupEnabled ? 'Bulutta yedekli — kaldırmak için dokun' : 'Buluta yedekle'}">
+                                        <i data-lucide="${doc.cloudBackupEnabled ? 'cloud' : 'cloud-upload'}" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                                <button type="button" data-delete-doc="${doc.id}" class="w-8 h-8 rounded-md hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 flex items-center justify-center transition shrink-0" title="Çöp Kutusuna Taşı">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -4608,9 +4626,16 @@
                             ${ocrSnippet ? `<div class="text-[10px] text-scan-mint truncate px-0.5 mt-0.5">${escapeHtmlReaderText(ocrSnippet)}</div>` : ''}
                             <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 px-0.5 flex items-center justify-between gap-1">
                                 <span class="truncate">${escapeHtmlReaderText(doc.folder || 'Genel')} · <span class="font-mono tabular-nums">${pageTotal}s</span></span>
-                                <button type="button" data-delete-doc="${doc.id}" class="w-7 h-7 rounded-md hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 flex items-center justify-center transition shrink-0" title="Çöp Kutusuna Taşı">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    ${(doc.folder || 'Genel') !== 'Kilitli' ? `
+                                        <button type="button" data-toggle-cloud-doc="${doc.id}" class="w-7 h-7 rounded-md hover:bg-emerald-500/10 ${doc.cloudBackupEnabled ? 'text-scan-mint' : 'text-slate-400 hover:text-scan-mint'} flex items-center justify-center transition shrink-0" title="${doc.cloudBackupEnabled ? 'Bulutta yedekli — kaldırmak için dokun' : 'Buluta yedekle'}">
+                                            <i data-lucide="${doc.cloudBackupEnabled ? 'cloud' : 'cloud-upload'}" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : ''}
+                                    <button type="button" data-delete-doc="${doc.id}" class="w-7 h-7 rounded-md hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 flex items-center justify-center transition shrink-0" title="Çöp Kutusuna Taşı">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     `;
@@ -4621,7 +4646,7 @@
                 const docId = Number(card.dataset.docId);
 
                 const startPress = (e) => {
-                    if (e.target.closest('[data-delete-doc]')) return;
+                    if (e.target.closest('[data-delete-doc]') || e.target.closest('[data-toggle-cloud-doc]')) return;
                     clearTimeout(homeLongPressTimer);
                     homeLongPressTimer = setTimeout(() => {
                         suppressNextCardClick = true;
@@ -4640,7 +4665,7 @@
                 card.addEventListener('pointercancel', cancelPress);
 
                 card.addEventListener('click', async (e) => {
-                    if (e.target.closest('[data-delete-doc]')) return;
+                    if (e.target.closest('[data-delete-doc]') || e.target.closest('[data-toggle-cloud-doc]')) return;
                     if (suppressNextCardClick) {
                         suppressNextCardClick = false;
                         return;
@@ -4652,6 +4677,17 @@
                     const docRecord = allDocs.find(d => d.id === docId);
                     if (docRecord) {
                         await openArchivedDocument(docRecord);
+                    }
+                });
+            });
+
+            docsGrid.querySelectorAll('[data-toggle-cloud-doc]').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    if (typeof window.toggleDocumentCloudBackup === 'function') {
+                        await window.toggleDocumentCloudBackup(Number(btn.dataset.toggleCloudDoc));
+                    } else {
+                        showToast('Bulut bağlantısı hazırlanıyor, lütfen tekrar deneyin.', 'error');
                     }
                 });
             });
@@ -9875,6 +9911,24 @@
             if (favLabel) {
                 favLabel.textContent = isCurrentDocFavorite ? 'Favoride' : 'Favori';
             }
+            const cloudBtn = document.getElementById('docSheetCloudBackupBtn');
+            const cloudIcon = document.getElementById('docSheetCloudBackupIcon');
+            const cloudLabel = document.getElementById('docSheetCloudBackupLabel');
+            if (cloudBtn) {
+                const isVault = (currentDocFolder || 'Genel') === 'Kilitli';
+                cloudBtn.classList.toggle('hidden', isVault);
+                const docRec = currentDocId != null ? archiveDocsCache.find(d => Number(d.id) === Number(currentDocId)) : null;
+                const isBackedUp = Boolean(docRec?.cloudBackupEnabled);
+                if (cloudIcon) {
+                    cloudIcon.setAttribute('data-lucide', isBackedUp ? 'cloud-off' : 'cloud-upload');
+                    cloudIcon.className = isBackedUp
+                        ? 'w-5 h-5 text-scan-mint shrink-0'
+                        : 'w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0';
+                }
+                if (cloudLabel) {
+                    cloudLabel.textContent = isBackedUp ? 'Buluttan Kaldır (Yalnızca Cihazda)' : 'Buluta Yedekle';
+                }
+            }
         }
 
         function openDocMoreSheet() {
@@ -9956,6 +10010,21 @@
         document.getElementById('docSheetSendFriendBtn')?.addEventListener('click', () => {
             closeDocMoreSheet();
             openSendDocToFriendModal({ preferOpenDoc: true });
+        });
+
+        // 2c. Belge Bazlı Bulut Yedekleme Aç / Kapat
+        document.getElementById('docSheetCloudBackupBtn')?.addEventListener('click', async () => {
+            closeDocMoreSheet();
+            if (pages.length === 0) return;
+            if (!isCurrentDocSaved || currentDocId == null) {
+                const ok = await saveCurrentDocumentToArchive(currentDocFolder || 'Genel');
+                if (!ok) return;
+            }
+            if (typeof window.toggleDocumentCloudBackup === 'function') {
+                await window.toggleDocumentCloudBackup(currentDocId);
+            } else {
+                showToast('Bulut bağlantısı hazırlanıyor, lütfen tekrar deneyin.', 'error');
+            }
         });
 
         // 3. Yazdır
@@ -14227,7 +14296,7 @@
                     if (!statusEl) return;
                     const isRealAccount = Boolean(currentCloudUser && !currentCloudUser.isAnonymous);
                     if (!isRealAccount) {
-                        statusEl.textContent = 'Otomatik yedekleme için Google veya E-posta hesabı bağlayın';
+                        statusEl.textContent = 'İstediğiniz belgeyi buluta yedeklemek için hesap bağlayın';
                         if (btn) btn.disabled = false;
                         return;
                     }
@@ -14241,26 +14310,27 @@
                         return;
                     }
                     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-                        statusEl.textContent = 'Çevrimdışı — internet gelince otomatik eşitlenecek';
+                        statusEl.textContent = 'Çevrimdışı — yalnızca seçili belgeler internet gelince eşitlenir';
                         return;
                     }
                     if (isCloudDocSyncRunning) {
-                        statusEl.textContent = 'Belgeler bulutla eşitleniyor...';
+                        statusEl.textContent = 'Seçili belgeler bulutla eşitleniyor...';
                         return;
                     }
-                    const syncableCount = archiveDocsCache.filter(d => !isVaultProtectedDoc(d)).length;
-                    const vaultCount = archiveDocsCache.length - syncableCount;
-                    const vaultNote = vaultCount > 0 ? ` · ${vaultCount} kasa belgesi yalnızca cihazda` : '';
+                    const backedUpCount = archiveDocsCache.filter(d => !isVaultProtectedDoc(d) && Boolean(d.cloudBackupEnabled)).length;
+                    const localOnlyCount = archiveDocsCache.filter(d => !isVaultProtectedDoc(d) && !d.cloudBackupEnabled).length;
+                    const vaultCount = archiveDocsCache.filter(d => isVaultProtectedDoc(d)).length;
+                    const vaultNote = vaultCount > 0 ? ` · ${vaultCount} kasa` : '';
                     statusEl.textContent = lastCloudSyncTimeLabel
-                        ? `${syncableCount} belge bulutla eşit (${lastCloudSyncTimeLabel})${vaultNote}`
-                        : `${syncableCount} belge bulut yedeklemeye hazır${vaultNote}`;
+                        ? `${backedUpCount} bulutta · ${localOnlyCount} sadece cihazda${vaultNote} (${lastCloudSyncTimeLabel})`
+                        : `${backedUpCount} bulutta · ${localOnlyCount} sadece cihazda${vaultNote}`;
                 }
 
                 async function uploadLocalDocToCloud(record) {
-                    if (!isCloudBackupAuthorized() || !record) return;
-                    if (isVaultProtectedDoc(record)) return;
-                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-                    if (!Array.isArray(record.pages) || record.pages.length === 0) return;
+                    if (!isCloudBackupAuthorized() || !record) return false;
+                    if (isVaultProtectedDoc(record)) return false;
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+                    if (!Array.isArray(record.pages) || record.pages.length === 0) return false;
 
                     const { doc, getDoc, collection, query, where, getDocs, writeBatch, serverTimestamp } = window.FirebaseSDK;
                     const uid = currentCloudUser.uid;
@@ -14276,7 +14346,7 @@
                             ocrText: String(pagesToSync[i]?.ocrText || '').slice(0, 60000)
                         });
                     }
-                    if (compressedPages.length === 0) return;
+                    if (compressedPages.length === 0) return false;
 
                     const cleanTags = (Array.isArray(record.tags) ? record.tags : [])
                         .map(t => String(t || '').trim().slice(0, 24))
@@ -14284,7 +14354,7 @@
                         .slice(0, 10);
                     const cleanTitle = String(record.title || 'Belge').trim().slice(0, 120) || 'Belge';
                     const cleanFolder = String(record.folder || 'Genel').trim().slice(0, 48) || 'Genel';
-                    if (cleanFolder === 'Kilitli') return;
+                    if (cleanFolder === 'Kilitli') return false;
                     const cleanDate = String(record.date || '').slice(0, 40);
                     const clientUpdatedAt = Math.max(0, Math.round(Number(record.updatedAt || Date.now())));
 
@@ -14294,7 +14364,7 @@
                         existingSnap = await getDoc(docRef);
                     } catch (error) {
                         handleFirestoreError(error, OperationType.GET, `users/${uid}/documents/${docId}`);
-                        return;
+                        return false;
                     }
 
                     const batch = writeBatch(fbDb);
@@ -14350,14 +14420,16 @@
 
                     try {
                         await batch.commit();
+                        return true;
                     } catch (error) {
                         console.warn('Bulut belge yedekleme hatası:', error);
+                        return false;
                     }
                 }
 
                 async function deleteCloudDocumentBackup(localDocId) {
-                    if (!isCloudBackupAuthorized() || !localDocId) return;
-                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+                    if (!isCloudBackupAuthorized() || !localDocId) return false;
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
                     const { doc, collection, query, where, getDocs, writeBatch } = window.FirebaseSDK;
                     const uid = currentCloudUser.uid;
                     const docId = getCloudSafeDocId(localDocId);
@@ -14370,8 +14442,10 @@
                         pageSnap.docs.forEach(d => batch.delete(d.ref));
                         batch.delete(doc(fbDb, 'users', uid, 'documents', docId));
                         await batch.commit();
+                        return true;
                     } catch (error) {
                         console.warn('Bulut belge silme hatası:', error);
+                        return false;
                     }
                 }
 
@@ -14381,6 +14455,8 @@
                         scheduleCloudDocDelete(record.id);
                         return;
                     }
+                    // Opt-in per-document backup: never auto-upload unless explicitly enabled on this doc
+                    if (!record.cloudBackupEnabled) return;
                     if (!isCloudBackupAuthorized()) return;
                     const key = String(record.id);
                     if (pendingCloudUploadTimers.has(key)) {
@@ -14388,9 +14464,11 @@
                     }
                     const timer = setTimeout(() => {
                         pendingCloudUploadTimers.delete(key);
-                        uploadLocalDocToCloud(record).then(() => {
-                            lastCloudSyncTimeLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-                            syncProfileCloudSyncBarUI();
+                        uploadLocalDocToCloud(record).then((ok) => {
+                            if (ok) {
+                                lastCloudSyncTimeLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                                syncProfileCloudSyncBarUI();
+                            }
                         }).catch(() => {});
                     }, 900);
                     pendingCloudUploadTimers.set(key, timer);
@@ -14404,6 +14482,65 @@
                         pendingCloudUploadTimers.delete(key);
                     }
                     deleteCloudDocumentBackup(localDocId).catch(() => {});
+                }
+
+                async function toggleDocumentCloudBackup(localDocId) {
+                    const idx = archiveDocsCache.findIndex(d => Number(d.id) === Number(localDocId));
+                    if (idx < 0) {
+                        showToast('Önce belgeyi kaydedin.', 'error');
+                        return false;
+                    }
+                    const target = archiveDocsCache[idx];
+                    if (isVaultProtectedDoc(target)) {
+                        showToast('Kilitli Kasa belgeleri yalnızca cihazda tutulur.', 'error');
+                        return false;
+                    }
+                    if (!fbDb || !currentCloudUser || currentCloudUser.isAnonymous) {
+                        showToast('Buluta yedeklemek için giriş yapın.', 'error');
+                        openAuthWelcomeModal('login', 'profile');
+                        return false;
+                    }
+                    if (!currentCloudUser.emailVerified) {
+                        showToast('Bulut yedekleme için önce e-posta adresinizi doğrulayın.', 'error');
+                        return false;
+                    }
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        showToast('Bu işlem için internet bağlantısı gerekir.', 'error');
+                        return false;
+                    }
+
+                    const enabling = !Boolean(target.cloudBackupEnabled);
+                    if (enabling) {
+                        showToast(`"${target.title}" buluta yedekleniyor...`);
+                        const ok = await uploadLocalDocToCloud(target);
+                        if (!ok) {
+                            showToast('Buluta yedekleme başarısız oldu.', 'error');
+                            return false;
+                        }
+                        const updated = { ...target, cloudBackupEnabled: true };
+                        archiveDocsCache[idx] = updated;
+                        isApplyingCloudSync = true;
+                        try { await SmartScanDB.putDoc(updated); } finally { isApplyingCloudSync = false; }
+                        lastCloudSyncTimeLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                        showToast(`"${target.title}" buluta yedeklendi.`);
+                    } else {
+                        showToast(`"${target.title}" buluttan kaldırılıyor...`);
+                        const ok = await deleteCloudDocumentBackup(target.id);
+                        if (!ok) {
+                            showToast('Buluttan kaldırılamadı.', 'error');
+                            return false;
+                        }
+                        const updated = { ...target, cloudBackupEnabled: false };
+                        archiveDocsCache[idx] = updated;
+                        isApplyingCloudSync = true;
+                        try { await SmartScanDB.putDoc(updated); } finally { isApplyingCloudSync = false; }
+                        showToast(`"${target.title}" buluttan kaldırıldı (cihazda duruyor).`);
+                    }
+                    syncProfileCloudSyncBarUI();
+                    renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
+                    renderCloudDocs();
+                    if (Number(currentDocId) === Number(localDocId)) syncDocMoreSheetHeader();
+                    return true;
                 }
 
                 async function syncLocalAndCloudDocuments(manual = false) {
@@ -14500,7 +14637,8 @@
                                         isFavorite: Boolean(cDoc.isFavorite),
                                         pageCount: downloadedPages.length,
                                         thumbnail: downloadedPages[0]?.dataUrl || '',
-                                        pages: downloadedPages
+                                        pages: downloadedPages,
+                                        cloudBackupEnabled: true
                                     };
                                     isApplyingCloudSync = true;
                                     try {
@@ -14513,12 +14651,19 @@
                                     else archiveDocsCache.unshift(localRecord);
                                     downloadedCount++;
                                 }
+                            } else if (localDoc && !localDoc.cloudBackupEnabled) {
+                                // Sync local badge state for docs already present in the cloud
+                                const marked = { ...localDoc, cloudBackupEnabled: true };
+                                isApplyingCloudSync = true;
+                                try { await SmartScanDB.putDoc(marked); } finally { isApplyingCloudSync = false; }
+                                const existingIdx = archiveDocsCache.findIndex(d => getCloudSafeDocId(d.id) === cloudDocId);
+                                if (existingIdx >= 0) archiveDocsCache[existingIdx] = marked;
                             }
                         }
 
-                        // 2. Yerelde olup bulutta olmayan veya daha güncel belgeleri yükle (Kilitli Kasa kesinlikle hariç!)
+                        // 2. Yalnızca kullanıcının buluta yedeklemeyi seçtiği yerel belgeleri yükle (Kilitli Kasa kesinlikle hariç!)
                         const localSnapshot = archiveDocsCache
-                            .filter(docItem => !isVaultProtectedDoc(docItem))
+                            .filter(docItem => !isVaultProtectedDoc(docItem) && Boolean(docItem.cloudBackupEnabled))
                             .slice(0, 60);
                         for (const localDoc of localSnapshot) {
                             const cloudDocId = getCloudSafeDocId(localDoc.id);
@@ -14526,12 +14671,12 @@
                             const localUpdated = Number(localDoc.updatedAt || 0);
                             const cloudUpdated = Number(cDoc?.clientUpdatedAt || 0);
                             if (!cDoc || localUpdated > cloudUpdated + 1500) {
-                                await uploadLocalDocToCloud(localDoc);
-                                uploadedCount++;
+                                const ok = await uploadLocalDocToCloud(localDoc);
+                                if (ok) uploadedCount++;
                             }
                         }
 
-                        if (downloadedCount > 0) {
+                        if (downloadedCount > 0 || cloudMap.size > 0) {
                             archiveDocsCache.sort((a, b) => (b.updatedAt || b.id || 0) - (a.updatedAt || a.id || 0));
                             syncFolderSelects();
                             renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
@@ -14545,7 +14690,7 @@
                             showToast(
                                 downloadedCount > 0 || uploadedCount > 0
                                     ? `Eşitleme tamamlandı (${downloadedCount} indirildi, ${uploadedCount} yedeklendi).`
-                                    : 'Tüm belgeleriniz bulutla güncel.'
+                                    : 'Seçili bulut belgeleriniz güncel.'
                             );
                         }
                     } catch (error) {
@@ -14565,6 +14710,7 @@
                 window.scheduleCloudDocUpload = scheduleCloudDocUpload;
                 window.scheduleCloudDocDelete = scheduleCloudDocDelete;
                 window.syncLocalAndCloudDocuments = syncLocalAndCloudDocuments;
+                window.toggleDocumentCloudBackup = toggleDocumentCloudBackup;
 
                 if (!isAuthOnboardingDismissed() && (!fbAuth.currentUser || fbAuth.currentUser.isAnonymous)) {
                     openAuthWelcomeModal('register', 'boot');
