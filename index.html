@@ -1680,7 +1680,7 @@
                                 <i data-lucide="gallery-vertical" class="w-4 h-4 text-slate-600 dark:text-zinc-300 shrink-0"></i>
                                 <span class="text-[11px] font-semibold text-slate-700 dark:text-zinc-200 leading-tight truncate">Uzun Resme</span>
                             </button>
-                            <button type="button" data-convert-tool="pdf-edit" class="col-span-2 p-2.5 rounded-lg border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 hover:border-scan-mint flex items-center justify-center gap-2 transition">
+                            <button type="button" id="studioEditText" aria-pressed="false" class="col-span-2 p-2.5 rounded-lg border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 hover:border-scan-mint flex items-center justify-center gap-2 transition">
                                 <i data-lucide="file-pen-line" class="w-4 h-4 text-scan-mint shrink-0"></i>
                                 <span class="text-[11px] font-bold text-slate-800 dark:text-zinc-100 leading-tight truncate">PDF Yazısını Düzenle</span>
                             </button>
@@ -4118,6 +4118,7 @@
                 const compactUrl = await createCompactArchiveDataUrl(p.processedDataUrl);
                 compactPages.push({
                     dataUrl: compactUrl,
+                    inlineLines: p.redactions?.length || p.straighten ? null : p.inlineLines,
                     ocrText: p.ocrText || ''
                 });
             }
@@ -4308,6 +4309,8 @@
                 addImageAsPage(img, true);
                 if (pages[pages.length - 1]) {
                     pages[pages.length - 1].ocrText = p.ocrText || '';
+                    pages.at(-1).inlineLines = p.inlineLines;
+                    pages.at(-1).history[0] = clonePageSnapshot(pages.at(-1));
                 }
             }
             isCurrentDocSaved = true;
@@ -4918,6 +4921,7 @@
         let lastPendingFileData = null;
 
         function setEditorViewMode(mode) {
+            window.stopStudioEdit?.();
             const prevMode = editorViewMode;
             editorViewMode = mode;
             if (mode === 'reader' && prevMode === 'edit' && pages.length > 0) {
@@ -5785,6 +5789,7 @@
         }, { passive: true });
 
         async function returnToHomeDashboard() {
+            window.stopStudioEdit?.();
             if (pages.length > 0) {
                 const title = document.getElementById('docTitleInput').value.trim() || 'Belge';
                 lastClosedDocSnapshot = {
@@ -6893,6 +6898,9 @@
         // --- GERİ AL / YİNELE (UNDO / REDO) GEÇMİŞİ ---
         function clonePageSnapshot(page) {
             return {
+                inlineLines: page.inlineLines,
+                inlineText: page.ocrText,
+                inlineLayout: page.ocrLayout,
                 originalImg: page.originalImg,
                 preCropImg: page.preCropImg || null,
                 corners: (page.corners || []).map(c => ({ x: c.x, y: c.y })),
@@ -6942,6 +6950,12 @@
 
         function applyPageSnapshot(page, snap) {
             if (!page || !snap) return;
+            if (page.originalImg !== snap.originalImg || page.inlineLines !== snap.inlineLines) {
+                page.inlineLines = snap.inlineLines;
+                page.ocrText = snap.inlineText || '';
+                page.ocrLayout = snap.inlineLayout;
+                currentDocVectorPdfStale = true;
+            }
             page.originalImg = snap.originalImg;
             page.preCropImg = snap.preCropImg;
             page.corners = snap.corners.map(c => ({ x: c.x, y: c.y }));
@@ -7391,6 +7405,7 @@
         }
 
         function loadActivePageToEditor() {
+            window.stopStudioEdit?.();
             if (activePageIndex < 0 || !pages[activePageIndex]) return;
             const page = pages[activePageIndex];
 
@@ -7953,6 +7968,8 @@
                 if (activeRedactStart) {
                     if (page && activeRedactRect && activeRedactRect.w > 0.015 && activeRedactRect.h > 0.015) {
                         page.redactions = page.redactions || [];
+                        delete page.inlineLines;
+                        page.ocrText = '';
                         page.redactions.push(activeRedactRect);
                         selectedItem = { kind: 'redaction', index: page.redactions.length - 1 };
                         syncSelectedToolbarUI();
@@ -8248,6 +8265,7 @@
                 document.getElementById('straightenVal').textContent = '0°';
             }
             const warpedImg = await warpPerspectiveToImage(sourceImg, page.corners);
+            delete page.inlineLines;
             if (warpedImg) {
                 page.originalImg = warpedImg;
                 page.corners = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
@@ -8266,6 +8284,7 @@
         async function rotateActivePage(degrees) {
             if (activePageIndex < 0) return;
             const page = pages[activePageIndex];
+            delete page.inlineLines;
             const img = page.originalImg;
             const norm = ((Math.round(degrees) % 360) + 360) % 360;
             const swapDims = norm === 90 || norm === 270;
@@ -10287,6 +10306,13 @@
                                     pageText = lines.join('\n').trim();
                                 } catch (_) {}
                                 addImageAsPage(img, true, pageText, true);
+                                if (pageText && window.SmartScanPdfEditor?.studioLines) {
+                                    try {
+                                        const target = pages.at(-1);
+                                        target.inlineLines = await SmartScanPdfEditor.studioLines(pdfPage,c);
+                                        target.history[0] = clonePageSnapshot(target);
+                                    } catch { /* Scans can still use OCR on demand. */ }
+                                }
                             }
                             importedCount++;
                         } else if (ext === 'docx' && window.mammoth) {
@@ -10444,6 +10470,7 @@
         }
 
         function activateEditorTab(tabName) {
+            window.stopStudioEdit?.();
             activeEditorTab = tabName || 'crop';
             setMobileInspectorCollapsed(false);
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -12963,54 +12990,25 @@
                         document.getElementById('convertPdfToLongImgInput')?.click();
                     }
                 } else if (tool === 'pdf-edit') {
-                    if (window.SmartScanPdfEditor) {
-                        if (pages.length > 0 && currentDocId != null && !currentDocVectorPdfStale && !(await openCurrentDocumentInPdfEditor({ preferStoredOnly: true }))) {
-                            window.SmartScanPdfEditor.openPicker();
-                        } else if (pages.length === 0 || currentDocId == null || currentDocVectorPdfStale) {
-                            window.SmartScanPdfEditor.openPicker();
-                        }
-                    } else {
-                        document.getElementById('convertPdfEditInput')?.click();
-                    }
+                    editPdfText();
                 }
             });
         });
 
-        async function openCurrentDocumentInPdfEditor(opts = {}) {
-            if (!window.SmartScanPdfEditor || pages.length === 0) return false;
-            const title = (document.getElementById('docTitleInput')?.value || '').trim() || 'SmartScan_Belge';
-            if (currentDocId != null && !currentDocVectorPdfStale) {
-                const docRec = archiveDocsCache.find(d => Number(d.id) === Number(currentDocId));
-                const samePageCount = !docRec || !Array.isArray(docRec.pages) || pages.length === docRec.pages.length;
-                if (samePageCount) {
-                    const storedPdf = await SmartScanDB.getPdfBlob(currentDocId);
-                    if (storedPdf && storedPdf.bytes) {
-                        window.SmartScanPdfEditor.openModal();
-                        await window.SmartScanPdfEditor.loadPdfBytes(
-                            storedPdf.bytes,
-                            storedPdf.fileName || `${title}.pdf`,
-                            { savedDocId: Number(currentDocId) }
-                        );
-                        return true;
-                    }
-                }
+        function editPdfText() {
+            if (!pages.length) {
+                if (window.SmartScanPdfEditor) window.SmartScanPdfEditor.openPicker();
+                else document.getElementById('convertPdfEditInput')?.click();
+                return;
             }
-            if (opts.preferStoredOnly) return false;
-            const indices = pages.map((_, i) => i);
-            const pdfBlob = await buildPdfBlobFromPageIndices(indices, 0.9, '');
-            window.SmartScanPdfEditor.openModal();
-            await window.SmartScanPdfEditor.loadPdfBytes(await pdfBlob.arrayBuffer(), `${title}.pdf`);
-            return true;
+            if (editorViewMode !== 'edit') setEditorViewMode('edit');
+            activateEditorTab('ocr');
+            document.getElementById('studioEditText').click();
         }
 
-        document.getElementById('docSheetEditPdfBtn')?.addEventListener('click', async () => {
+        document.getElementById('docSheetEditPdfBtn')?.addEventListener('click', () => {
             document.getElementById('docMoreSheetModal')?.classList.add('hidden');
-            if (!window.SmartScanPdfEditor) return;
-            if (pages.length > 0) {
-                await openCurrentDocumentInPdfEditor();
-            } else {
-                window.SmartScanPdfEditor.openPicker();
-            }
+            editPdfText();
         });
 
         async function convertTemporaryImportToPdf(files, defaultTitle) {
@@ -16673,6 +16671,7 @@
 
         initSmartScanApp();
     </script>
-    <script src="./public/pdf-text-editor.js?v=48" defer></script>
+    <script src="./public/pdf-text-editor.js?v=49" defer></script>
+    <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
 </html>
