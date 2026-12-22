@@ -2969,32 +2969,79 @@
     </div>
 
     <!-- MODAL 20: ARKADAŞA BELGE GÖNDER -->
-    <div id="sendDocToFriendModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
-            <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
-            <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
-                    <i data-lucide="send" class="w-4 h-4 text-scan-mint"></i>
-                    <span>Arkadaşa Belge Gönder</span>
-                </h3>
-                <button id="closeSendDocToFriendModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="space-y-3">
-                <div>
-                    <label for="sendTargetFriendSelect" class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Alıcı Arkadaş</label>
-                    <select id="sendTargetFriendSelect" class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs font-semibold focus:outline-none"></select>
+    <style>
+        #sendDocToFriendModal {
+            --sheet:#fff; --ink:#142039; --muted:#597084; --line:#dce5e9; --soft:#f5f8fa;
+            --mint:#e1f7ef; --accent:#05795d;
+            background:rgba(12,28,40,.43); backdrop-filter:blur(5px); color:var(--ink);
+        }
+        .dark #sendDocToFriendModal {
+            --sheet:#161c25; --ink:#f3f7ff; --muted:#aab9c9; --line:#35404e; --soft:#212b38;
+            --mint:#123e36; --accent:#66e4bc; color-scheme:dark;
+        }
+        .send-sheet {width:min(100%,456px);background:var(--sheet);border-radius:22px;
+            box-shadow:0 22px 70px #071e3138;max-height:94vh;max-height:94dvh;overflow:auto}
+        .send-body {padding:24px}
+        .send-head,.send-choice,.send-actions,.send-submit {display:flex;align-items:center;gap:12px}
+        .send-head h3 {font-size:18px;letter-spacing:-.5px;font-weight:750;line-height:1.35}
+        .send-head button {margin-left:auto;width:34px;height:34px;border-radius:50%;color:var(--muted);background:var(--soft);flex:none}
+        .send-head button:hover {color:var(--ink)}
+        .send-emblem,.send-avatar,.send-head button {display:grid;place-items:center}
+        .send-emblem {width:45px;height:45px;flex:none;border-radius:15px;background:var(--mint);color:var(--accent)}
+        .send-caption {display:block;font-size:12px;font-weight:650;margin:20px 0 7px}
+        .send-choice {position:relative;min-height:70px;padding:12px 15px;border:1px solid var(--line);border-radius:14px;transition:border-color .15s}
+        .send-choice:hover,.send-choice:focus-within {border-color:#10a37f;background:var(--soft)}
+        .send-choice:focus-within {outline:3px solid #10a37f25}
+        .send-choice select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+        .send-choice>svg {flex:none;color:var(--muted)}
+        .send-avatar {width:42px;height:42px;border-radius:50%;background:var(--mint);color:var(--accent);font-size:14px;font-weight:750;flex:none}
+        .send-copy {min-width:0;flex:1}
+        .send-copy strong {display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.4;font-weight:650}
+        .send-copy small {display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:3px}
+        .send-paper {width:40px;height:52px;border-radius:4px;box-shadow:0 1px 5px #10284824;border:1px solid var(--line);background:white;flex:none;display:grid;place-items:center;color:#078968;overflow:hidden}
+        .send-paper img {width:100%;height:50px;object-fit:contain}
+        .send-actions {padding:17px 24px;border-top:1px solid var(--line);padding-bottom:max(17px,env(safe-area-inset-bottom))}
+        .send-actions button {height:44px;border-radius:12px;font-size:14px;font-weight:650}
+        .send-cancel {background:var(--soft);flex:1}
+        .send-cancel:hover {background:var(--line)}
+        .send-submit {flex:2;background:#078565;color:white;justify-content:center;gap:9px}
+        .send-submit:hover {background:#066e55}
+        .send-sheet button:disabled {opacity:.6;cursor:wait}
+        @media(max-width:639px){
+            .send-sheet {border-radius:22px 22px 0 0}
+            .send-body {padding:18px}
+            .send-head h3 {font-size:16px}
+            .send-actions {padding-inline:18px}
+        }
+    </style>
+    <div id="sendDocToFriendModal" role="dialog" aria-modal="true" aria-labelledby="sendHeading" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+        <div class="send-sheet modal-sheet-anim">
+            <div class="send-body">
+                <div class="send-head">
+                    <div class="send-emblem"><i data-lucide="send" class="w-5 h-5"></i></div>
+                    <h3 id="sendHeading" class="font-display">Arkadaşa belge gönder</h3>
+                    <button id="closeSendDocToFriendModalBtn" type="button" aria-label="Kapat"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
-                <div>
-                    <label for="sendSourceDocSelect" class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Gönderilecek Belge</label>
-                    <select id="sendSourceDocSelect" class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs font-semibold focus:outline-none"></select>
+                <label class="send-caption" for="sendTargetFriendSelect">Alıcı</label>
+                <div class="send-choice">
+                    <div class="send-avatar" id="sendInitials" aria-hidden="true"></div>
+                    <div class="send-copy"><strong id="sendName"></strong><small id="sendCode" class="font-mono"></small></div>
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    <select id="sendTargetFriendSelect"></select>
                 </div>
-                <p id="sendDocProgressText" class="hidden text-xs font-medium text-scan-mint"></p>
+                <label class="send-caption" for="sendSourceDocSelect">Gönderilecek belge</label>
+                <div class="send-choice">
+                    <div class="send-paper"><img id="sendPreview" alt="" hidden><span id="sendFallback"><i data-lucide="file-text" class="w-5 h-5"></i></span></div>
+                    <div class="send-copy"><strong id="sendTitle"></strong><small id="sendDetails"></small></div>
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    <select id="sendSourceDocSelect"></select>
+                </div>
+                <p id="sendDocProgressText" role="status" class="hidden mt-4 text-xs font-medium" style="color:var(--accent)"></p>
             </div>
-            <div class="flex justify-end gap-2 pt-1">
-                <button id="cancelSendDocToFriendBtn" type="button" class="h-10 px-4 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-xs font-semibold">İptal</button>
-                <button id="confirmSendDocToFriendBtn" type="button" class="h-10 px-5 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition">
-                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                    <span>Gönder</span>
+            <div class="send-actions">
+                <button id="cancelSendDocToFriendBtn" type="button" class="send-cancel">İptal</button>
+                <button id="confirmSendDocToFriendBtn" type="button" class="send-submit">
+                    <span>Gönder</span><i data-lucide="send" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
@@ -14570,6 +14617,36 @@
             }
         }
 
+        function updateSendPreview() {
+            const byId = id => document.getElementById(id);
+            const friend = cloudFriendsList.find(f => f.friendUid === byId('sendTargetFriendSelect').value);
+            const name = friend?.displayName || 'Arkadaş seçin';
+            byId('sendInitials').textContent = friend ? getInitialsFromName(name) : '?';
+            byId('sendName').textContent = name;
+            byId('sendCode').textContent = friend?.friendCode || '';
+
+            const key = byId('sendSourceDocSelect').value;
+            const open = key === '__OPEN__';
+            const saved = open ? null : getArchiveDocs().find(d => 'ARCHIVE:' + d.id === key && !d.isVaultEncrypted);
+            const count = open ? pages.length : saved?.pages?.length || 0;
+            byId('sendTitle').textContent = (open ? byId('docTitleInput').value.trim() : saved?.title) || 'Belge';
+            byId('sendDetails').textContent = (open ? 'Açık belge' : 'Arşiv') + ' · ' + count + ' sayfa';
+            const src = open ? pages[0]?.processedDataUrl : saved?.pages?.[0]?.dataUrl;
+            const preview = byId('sendPreview');
+            const showImage = visible => {
+                preview.hidden = !visible;
+                byId('sendFallback').hidden = visible;
+            };
+            showImage(false);
+            preview.onload = () => showImage(true);
+            preview.onerror = () => showImage(false);
+            if (/^data:image\/(jpeg|png|webp);base64,/i.test(src || '')) preview.src = src;
+            else preview.removeAttribute('src');
+        }
+        for (const id of ['sendTargetFriendSelect','sendSourceDocSelect']) {
+            document.getElementById(id).addEventListener('change', updateSendPreview);
+        }
+
         function openSendDocToFriendModal({ targetFriendUid = '', preferOpenDoc = false } = {}) {
             if (!currentCloudUser || !currentCloudProfile) {
                 showToast('Bulut bağlantısı hazırlanıyor veya çevrimdışısınız.', 'error');
@@ -14613,6 +14690,7 @@
                 if (preferOpenDoc && pages.length > 0) docSel.value = '__OPEN__';
             }
 
+            updateSendPreview();
             document.getElementById('sendDocToFriendModal')?.classList.remove('hidden');
             lucide.createIcons();
         }
@@ -14658,6 +14736,8 @@
 
             const btn = document.getElementById('confirmSendDocToFriendBtn');
             const progressEl = document.getElementById('sendDocProgressText');
+            const choices = document.querySelectorAll('#sendDocToFriendModal select');
+            choices.forEach(el => el.disabled = true);
             if (btn) btn.disabled = true;
             if (progressEl) {
                 progressEl.textContent = `Sayfalar hazırlanıyor (0/${sourcePages.length})...`;
@@ -14739,6 +14819,7 @@
                 showToast('Belge gönderilirken bir hata oluştu.', 'error');
                 handleFirestoreError(error, OperationType.CREATE, 'sharedDocuments');
             } finally {
+                choices.forEach(el => el.disabled = false);
                 if (btn) btn.disabled = false;
                 if (progressEl) progressEl.classList.add('hidden');
             }
