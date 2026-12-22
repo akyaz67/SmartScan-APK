@@ -1795,6 +1795,16 @@
     </main>
 
     <!-- MODAL 1: KAMERA & TOPLU SERİ TARAMA -->
+    <dialog id="cameraError" aria-labelledby="cameraErrorTitle" aria-describedby="cameraErrorText"
+        class="m-auto rounded-2xl p-6 bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-xl backdrop:bg-black/60" style="width:min(400px,92vw)">
+        <h2 id="cameraErrorTitle" class="text-lg font-bold">Kamera açılamadı</h2>
+        <p id="cameraErrorText" class="my-4 text-sm leading-relaxed"></p>
+        <form method="dialog" class="flex justify-end gap-2">
+            <button value="close" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800">Kapat</button>
+            <button value="retry" class="px-4 py-2 rounded-xl bg-scan-mint text-white font-semibold">Tekrar Dene</button>
+        </form>
+    </dialog>
+
     <div id="cameraModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-between p-4">
         <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 text-white">
             <div class="flex flex-wrap items-center gap-2">
@@ -9154,11 +9164,8 @@
             batchCounter = 0;
             document.getElementById('batchCountBadge').textContent = '0';
 
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                if (idFaceTarget === 'front') document.getElementById('idFrontCameraInput')?.click();
-                else if (idFaceTarget === 'back') document.getElementById('idBackCameraInput')?.click();
-                else document.getElementById('nativeCameraInput').click();
-                pendingIdCardCaptureTarget = null;
+            if (!navigator.mediaDevices?.getUserMedia) {
+                showCameraError('Unsupported', idFaceTarget);
                 return;
             }
 
@@ -9171,12 +9178,27 @@
                 cameraModal.classList.remove('hidden');
                 startCameraEdgeDetectionLoop();
             } catch (err) {
-                console.warn('WebRTC kamera açılamadı, yerel kamera seçiciye geçiliyor:', err);
-                if (idFaceTarget === 'front') document.getElementById('idFrontCameraInput')?.click();
-                else if (idFaceTarget === 'back') document.getElementById('idBackCameraInput')?.click();
-                else document.getElementById('nativeCameraInput').click();
-                pendingIdCardCaptureTarget = null;
+                closeDocumentCamera();
+                showCameraError(err.name, idFaceTarget);
             }
+        }
+
+        function showCameraError(reason, target) {
+            pendingIdCardCaptureTarget = null;
+            const messages = {
+                NotAllowedError: 'Tarayıcının site ayarlarında ve cihazın gizlilik ayarlarında kamera erişimine izin verip tekrar deneyin.',
+                NotFoundError: 'Kamera bulunamadı. Cihazınıza bir kamera bağlayın veya SmartScan’i kameralı bir telefonda açın.',
+                NotReadableError: 'Kamera meşgul olabilir. Kamerayı kullanan diğer uygulamaları kapatıp tekrar deneyin.',
+                Unsupported: 'Canlı tarama için SmartScan’i HTTPS üzerinden güncel bir tarayıcıda açın.'
+            };
+            const dialog = document.getElementById('cameraError');
+            document.getElementById('cameraErrorText').textContent = messages[reason] ||
+                'Kamera bağlantısını ve tarayıcı izinlerini kontrol edip tekrar deneyin.';
+            dialog.returnValue = '';
+            dialog.onclose = () => {
+                if (dialog.returnValue === 'retry') openDocumentCameraForTarget(target);
+            };
+            dialog.showModal();
         }
 
         function closeDocumentCamera() {
