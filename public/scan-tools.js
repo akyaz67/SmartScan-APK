@@ -83,5 +83,25 @@ const ScanTools = (() => {
             }
         };
     }
-    return {installFont,textLayer,blurry,batch,layout};
+    async function book(img,curve,load) {
+        const output=[];
+        const split=Math.floor(img.width/2);
+        for (const right of [false,true]) {
+            const canvas=document.createElement('canvas');
+            const width=canvas.width=right ? img.width-split : split;
+            const height=canvas.height=img.height;
+            const ctx=canvas.getContext('2d');
+            ctx.fillStyle='white';
+            ctx.fillRect(0,0,width,height);
+            // Vary the vertical scale towards the binding.
+            for(let x=0;x<width;x++) {
+                const nearSpine=right ? 1-x/width : x/width;
+                const offset=curve/100*height*nearSpine**3;
+                ctx.drawImage(img,(right?split:0)+x,0,1,height,x,-offset,1,height+2*offset);
+            }
+            output.push(await load(canvas.toDataURL('image/jpeg',.94)));
+        }
+        return output;
+    }
+    return {book,installFont,textLayer,blurry,batch,layout};
 })();
