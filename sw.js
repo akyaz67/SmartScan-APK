@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v62';
+const APP_CACHE = 'smartscan-app-v63';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -244,4 +244,15 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+self.addEventListener('notificationclick', event => {
+  if (event.notification.data?.type !== 'inbox') return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const app = windows.find(client => client.url.startsWith(self.registration.scope));
+    if (app) return app.focus();
+    return self.clients.openWindow(self.registration.scope);
+  })());
 });

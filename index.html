@@ -563,6 +563,7 @@
                     </div>
                     <button id="clearNotificationsBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-scan-mint transition">Temizle</button>
                 </div>
+                <button hidden id="inboxBrowserAlerts" type="button" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-scan-mint"></button>
                 <div id="notificationListContainer" class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.06]">
                     <p class="text-xs text-slate-400 text-center py-6">Yeni bildiriminiz yok.</p>
                 </div>
@@ -3463,6 +3464,75 @@
             } catch {}
         }
 
+        const alertButton = document.getElementById('inboxBrowserAlerts');
+        const alertPreference = 'smartscan_browser_inbox_v1';
+        function browserAlertsEnabled() {
+            try {
+                return window.Notification?.permission === 'granted' &&
+                    localStorage.getItem(alertPreference) === 'on';
+            } catch { return false; }
+        }
+        function syncAlertButton() {
+            alertButton.hidden = !window.Notification || !navigator.serviceWorker;
+            alertButton.textContent = browserAlertsEnabled()
+                ? 'Tarayıcı bildirimlerini kapat' : 'Tarayıcı bildirimlerini aç';
+        }
+        syncAlertButton();
+        alertButton.onclick = async () => {
+            try {
+                if (browserAlertsEnabled()) localStorage.removeItem(alertPreference);
+                else {
+                    const permission = await Notification.requestPermission();
+                    if (permission !== 'granted') {
+                        showToast('Tarayıcı izni verilmedi. Uygulama içi bildirimler açık.', 'error');
+                        return;
+                    }
+                    localStorage.setItem(alertPreference,'on');
+                    showToast('SmartScan arka planda açıkken belge bildirimi alacaksınız.');
+                }
+            } catch { showToast('Tarayıcı bildirimleri açılamadı.', 'error'); }
+            finally { syncAlertButton(); }
+        };
+
+        const alertedInbox = new Map();
+        async function notifyIncomingDocuments(uid, documents) {
+            if (!uid || currentCloudUser?.uid !== uid) return;
+            const key = 'smartscan_inbox_alerted_v1:' + uid;
+            const seen = alertedInbox.get(uid) || new Set();
+            try {
+                const saved = JSON.parse(localStorage.getItem(key) || '[]');
+                if (Array.isArray(saved)) saved.forEach(id=>seen.add(id));
+            } catch {}
+            const dismissed = getDismissedNotificationKeys();
+            const incoming = [];
+            for (const item of documents) {
+                const id = item.shareId || item._docId;
+                if (!id || seen.has(id) || item.recipientUid !== uid || item.senderUid === uid) continue;
+                seen.add(id);
+                if (item.status === 'sent' && !dismissed.has(getInboxNotificationKey(item))) incoming.push(item);
+            }
+            const recent = Array.from(seen).slice(-1000);
+            const unread = documents.filter(d => d.status === "sent").map(d => d.shareId || d._docId);
+            const retained = new Set([...recent, ...unread]);
+            alertedInbox.set(uid,retained);
+            try { localStorage.setItem(key,JSON.stringify([...retained])); } catch {}
+            if (!incoming.length) return;
+            const title = incoming.length === 1 ? 'Yeni belge geldi' : incoming.length + ' yeni belge geldi';
+            const first = incoming[0];
+            showToast(title + ' · ' + (first.senderName || 'Arkadaşınız') + ' — ' + (first.title || 'Belge'), 'inbox');
+            if (!document.hidden || !browserAlertsEnabled()) return;
+            try {
+                const registration = await navigator.serviceWorker.getRegistration();
+                if (!registration || currentCloudUser?.uid !== uid || !document.hidden) return;
+                await registration.showNotification(title, {
+                    body:'SmartScan’de gelen kutunuzu kontrol edin.',
+                    icon:'./public/pwa-192x192.png',
+                    tag:'smartscan-inbox',
+                    data:{type:'inbox'}
+                });
+            } catch { /* The in-app notification remains in the bell menu. */ }
+        }
+
         function getInboxNotificationKey(docItem) {
             return `inbox:${String(docItem?.shareId || docItem?._docId || '')}`;
         }
@@ -3529,7 +3599,7 @@
                 if (!barSuppressed && inboxUnread.length > 0) {
                     const latest = inboxUnread[0];
                     barText.textContent = inboxUnread.length === 1
-                        ? `${latest.senderName || 'Arkadaşınız'} size "${latest.title || 'Belge'}" gönderdi.`
+                        ? `Yeni belge geldi · ${latest.senderName || 'Arkadaşınız'} size "${latest.title || 'Belge'}" gönderdi.`
                         : `${inboxUnread.length} adet yeni paylaşılan belgeniz var.`;
                     barBtn.textContent = 'Gelen Kutusu';
                     barBtn.classList.remove('hidden');
@@ -3570,7 +3640,7 @@
                             <i data-lucide="inbox" class="w-3.5 h-3.5"></i>
                         </span>
                         <span class="min-w-0 flex-1">
-                            <span class="block text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtmlReaderText(docItem.title || 'Yeni Belge')}</span>
+                            <span class="block text-xs font-semibold text-slate-900 dark:text-white truncate">Yeni belge geldi · ${escapeHtmlReaderText(docItem.title || 'Yeni Belge')}</span>
                             <span class="block text-[11px] text-slate-500 dark:text-zinc-400 truncate">Gönderen: ${escapeHtmlReaderText(docItem.senderName || 'Arkadaş')}</span>
                         </span>
                     </button>
@@ -3647,7 +3717,7 @@
         function showToast(msg, type = 'success') {
             const box = document.getElementById('toastBox');
             const nowLabel = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-            appNotificationsLog.unshift({ msg: String(msg || ''), type, time: nowLabel });
+            if (type !== 'inbox') appNotificationsLog.unshift({ msg: String(msg || ''), type, time: nowLabel });
             if (appNotificationsLog.length > 12) appNotificationsLog.length = 12;
             refreshNotificationCenterUI();
 
@@ -14309,16 +14379,17 @@
 
             const inboxQuery = query(
                 collection(fbDb, 'sharedDocuments'),
-                where('recipientUid', '==', uid),
-                limit(50)
+                where('recipientUid', '==', uid)
             );
             unsubInbox = onSnapshot(
                 inboxQuery,
                 (snap) => {
+                    if (currentCloudUser?.uid !== uid) return;
                     cloudInboxList = snap.docs
                         .map(d => ({ ...d.data(), _docId: d.id }))
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
+                    notifyIncomingDocuments(uid,cloudInboxList);
                 },
                 (error) => handleFirestoreError(error, OperationType.LIST, 'sharedDocuments')
             );
