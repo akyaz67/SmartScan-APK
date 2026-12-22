@@ -418,6 +418,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="./public/dialogs.css?v=1">
 </head>
 <body class="bg-scan-bg dark:bg-[#0B0D11] text-slate-900 dark:text-zinc-100 font-sans app-shell flex flex-col overflow-hidden select-none antialiased">
 
@@ -1829,11 +1830,11 @@
     </div>
 
     <!-- MODAL 2: E-İMZA ÇİZİM & KAYITLI İMZALAR PENCERESİ -->
-    <div id="signModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="signModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base">Elektronik İmza</h3>
+                <h3 class="dialog-heading font-display font-bold text-base"><i data-lucide="pen-tool"></i>Elektronik İmza</h3>
                 <button id="closeSignModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div id="savedSignaturesSection" class="hidden space-y-1.5">
@@ -1856,11 +1857,11 @@
     </div>
 
     <!-- MODAL 3: ÇOK DİLLİ OCR METİN ÇIKARMA -->
-    <div id="ocrModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="ocrModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-3.5">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="text-select" class="w-4 h-4 text-scan-mint"></i>
                     <span>Metin Tanıma (OCR)</span>
                     <span id="ocrActivePageLabel" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.08] text-[10px] font-mono text-slate-600 dark:text-zinc-300">Sayfa 1</span>
@@ -1920,11 +1921,11 @@
     </div>
 
     <!-- MODAL 4: DIŞA AKTARMA -->
-    <div id="exportModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="exportModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 max-h-[90dvh] overflow-y-auto">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base">Belgeyi Dışa Aktar</h3>
+                <h3 class="dialog-heading font-display font-bold text-base"><i data-lucide="file-output"></i>Belgeyi Dışa Aktar</h3>
                 <button id="closeExportModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
 
@@ -1972,17 +1973,17 @@
             </div>
 
             <button id="confirmExportBtn" type="button" class="w-full h-11 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-semibold transition">
-                Oluştur ve İndir / Kaydet
+                Dosyayı hazırla
             </button>
         </div>
     </div>
 
     <!-- MODAL 5: PDF BÖLME -->
-    <div id="splitPdfModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="splitPdfModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base">Sayfaları Ayır</h3>
+                <h3 class="dialog-heading font-display font-bold text-base"><i data-lucide="scissors"></i>Sayfaları Ayır</h3>
                 <button id="closeSplitModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <p class="text-xs text-slate-500 dark:text-zinc-400">Ayırmak istediğiniz sayfa numaralarını yazın (Örn: <strong class="font-mono text-slate-800 dark:text-zinc-200">1-2, 4</strong>):</p>
@@ -1992,16 +1993,19 @@
     </div>
 
     <!-- MODAL 7: DOSYANIZ HAZIR -->
-    <div id="fileReadyModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="fileReadyModal" class="studio-dialog hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="max-h-[94dvh] overflow-y-auto modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 text-center">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-scan-mint flex items-center justify-center mx-auto">
                 <i data-lucide="file-check-2" class="w-6 h-6"></i>
             </div>
-            <div>
-                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Dosyanız Hazır</h3>
+            <h3 class="dialog-heading font-display">Dosyanız hazır</h3>
+            <div class="dialog-document">
+                <img id="readyDocumentPreview" alt="" hidden>
+                <div>
                 <p id="readyFileNameText" class="text-xs text-slate-700 dark:text-zinc-200 mt-1 break-all font-semibold"></p>
                 <p id="readyFileSizeText" class="text-xs font-mono tabular-nums text-scan-mint font-medium mt-1"></p>
+                </div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
                 <span id="readySaveHint" role="status"></span>
@@ -2025,11 +2029,11 @@
     </div>
 
     <!-- MODAL 6: KLASÖRLER & ARŞİV YÖNETİMİ -->
-    <div id="cloudModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="cloudModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="folder" class="w-4 h-4 text-blue-500"></i>
                     <span>Klasörler & Arşiv</span>
                 </h3>
@@ -2063,7 +2067,7 @@
     </div>
 
     <!-- MODAL 8: UYGULAMAYI PAYLAŞ & QR LİNK EKRANI -->
-    <div id="shareAppModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="shareAppModal" class="studio-dialog hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 text-center">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
@@ -2071,7 +2075,7 @@
                     <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-scan-mint flex items-center justify-center">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                     </div>
-                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Uygulamayı Paylaş</h3>
+                    <h3 class="dialog-heading font-display font-bold text-base text-slate-900 dark:text-white">Uygulamayı Paylaş</h3>
                 </div>
                 <button id="closeShareAppModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -2115,7 +2119,7 @@
     </div>
 
     <!-- MODAL 8B: KİŞİSEL PROFİL QR KODU -->
-    <div id="friendCodeQrModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="friendCodeQrModal" class="studio-dialog hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 text-center">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
@@ -2123,7 +2127,7 @@
                     <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-scan-mint flex items-center justify-center">
                         <i data-lucide="qr-code" class="w-4 h-4"></i>
                     </div>
-                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Profil QR Kodum</h3>
+                    <h3 class="dialog-heading font-display font-bold text-base text-slate-900 dark:text-white">Profil QR Kodum</h3>
                 </div>
                 <button id="closeFriendCodeQrModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -2157,7 +2161,7 @@
     </div>
 
     <!-- MODAL 8C: QR KOD OKUYUCU (DOĞRUDAN ARKADAŞ EKLE) -->
-    <div id="friendQrScannerModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="friendQrScannerModal" class="studio-dialog hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
@@ -2165,7 +2169,7 @@
                     <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-scan-mint flex items-center justify-center">
                         <i data-lucide="scan-qr-code" class="w-4 h-4"></i>
                     </div>
-                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Kod Okutucu</h3>
+                    <h3 class="dialog-heading font-display font-bold text-base text-slate-900 dark:text-white">Kod Okutucu</h3>
                 </div>
                 <button id="closeFriendQrScannerBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -2210,11 +2214,11 @@
     </div>
 
     <!-- MODAL 9: KİMLİK / EHLİYET TARAMA MODU (ÖN + ARKA) -->
-    <div id="idCardModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="idCardModal" class="studio-dialog hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="id-card" class="w-4 h-4 text-scan-mint"></i>
                     <span>Kimlik Modu (Ön + Arka)</span>
                 </h3>
@@ -2274,7 +2278,7 @@
     </div>
 
     <!-- MODAL 10: GÜVENLİ ONAY PENCERESİ -->
-    <div id="confirmModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="confirmModal" class="studio-dialog hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-start gap-3">
@@ -2282,11 +2286,11 @@
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h3 id="confirmModalTitle" class="font-display font-bold text-sm text-slate-900 dark:text-white">Emin misiniz?</h3>
+                    <h3 id="confirmModalTitle" class="dialog-heading font-display font-bold text-sm text-slate-900 dark:text-white">Emin misiniz?</h3>
                     <p id="confirmModalMessage" class="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed"></p>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-1">
+            <div class="dialog-actions">
                 <button id="confirmModalCancelBtn" type="button" class="h-9 px-4 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-xs font-semibold">Vazgeç</button>
                 <button id="confirmModalOkBtn" type="button" class="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Evet, Sil</button>
             </div>
@@ -2294,7 +2298,7 @@
     </div>
 
     <!-- MODAL 11: OKUMA GÖRÜNÜMÜ AYARLARI -->
-    <div id="readerViewOptionsModal" class="hidden fixed inset-0 bg-black/30 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="readerViewOptionsModal" class="studio-dialog hidden fixed inset-0 bg-black/30 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div id="readerViewOptionsSheet" class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full px-6 pt-3 pb-7 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-5">
             <div class="w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto"></div>
 
@@ -2422,7 +2426,7 @@
     </div>
 
     <!-- MODAL 12: BELGE / PDF SAĞ 3 NOKTA ALT MENÜSÜ -->
-    <div id="docMoreSheetModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[1px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="docMoreSheetModal" class="studio-dialog hidden fixed inset-0 bg-black/45 backdrop-blur-[1px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full pt-2.5 pb-5 shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden max-h-[92dvh] overflow-y-auto">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto mb-2"></div>
 
@@ -2537,15 +2541,15 @@
     </div>
 
     <!-- MODAL 13: YENİDEN ADLANDIR -->
-    <div id="renameDocModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="renameDocModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base">Yeniden Adlandır</h3>
+                <h3 class="dialog-heading font-display font-bold text-base"><i data-lucide="pencil"></i>Yeniden Adlandır</h3>
                 <button id="closeRenameDocModalBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <input type="text" id="renameDocInput" placeholder="Belge adı" class="w-full h-11 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 rounded-xl px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <div class="flex justify-end gap-2">
+            <div class="dialog-actions">
                 <button id="cancelRenameDocBtn" type="button" class="h-10 px-4 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-xs font-semibold">İptal</button>
                 <button id="confirmRenameDocBtn" type="button" class="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Kaydet</button>
             </div>
@@ -2553,11 +2557,11 @@
     </div>
 
     <!-- MODAL 14: PDF'Yİ RESME DÖNÜŞTÜR (ÇOKLU SAYFA) -->
-    <div id="pdfToImagesModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="pdfToImagesModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="image-down" class="w-4 h-4 text-blue-600"></i>
                     <span>Sayfaları Resme Dönüştür</span>
                 </h3>
@@ -2572,11 +2576,11 @@
     </div>
 
     <!-- MODAL 15: PDF BİRLEŞTİR -->
-    <div id="mergeActiveDocModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="mergeActiveDocModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="copy" class="w-4 h-4 text-blue-600"></i>
                     <span>PDF Birleştir</span>
                 </h3>
@@ -2594,11 +2598,11 @@
     </div>
 
     <!-- MODAL 16: PDF SIKIŞTIR -->
-    <div id="compressPdfModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="compressPdfModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="minimize-2" class="w-4 h-4 text-blue-600"></i>
                     <span>PDF Sıkıştır</span>
                 </h3>
@@ -2628,11 +2632,11 @@
     </div>
 
     <!-- MODAL 17: GERİ BİLDİRİM -->
-    <div id="feedbackModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="feedbackModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[88dvh] flex flex-col p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 overflow-y-auto">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1 shrink-0"></div>
             <div class="flex items-center justify-between shrink-0">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="message-square-text" class="w-4 h-4 text-blue-600"></i>
                     <span>Geri Bildirim</span>
                 </h3>
@@ -2660,11 +2664,11 @@
     </div>
 
     <!-- MODAL 17B: GİZLİLİK POLİTİKASI (PLAY STORE UYUMLU) -->
-    <div id="privacyPolicyModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="privacyPolicyModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-3.5">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1 shrink-0"></div>
             <div class="flex items-center justify-between shrink-0">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="file-text" class="w-4 h-4 text-scan-mint"></i>
                     <span>Gizlilik Politikası</span>
                 </h3>
@@ -2704,11 +2708,11 @@
     </div>
 
     <!-- MODAL 17C: HESABI VE VERİLERİ KALICI SİL -->
-    <div id="deleteAccountModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="deleteAccountModal" class="studio-dialog hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
                     <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                     <span>Hesabı ve Verileri Sil</span>
                 </h3>
@@ -2740,11 +2744,11 @@
     </div>
 
     <!-- MODAL 18: METİNDEN PDF'YE -->
-    <div id="textToPdfModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="textToPdfModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="type" class="w-4 h-4 text-amber-500"></i>
                     <span>Metinden PDF'ye</span>
                 </h3>
@@ -2845,7 +2849,7 @@
                     <i data-lucide="file-pen-line" class="w-7 h-7"></i>
                 </div>
                 <div class="space-y-1.5">
-                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">PDF Yazısını Yerinde Düzenle</h3>
+                    <h3 class="dialog-heading font-display font-bold text-base text-slate-900 dark:text-white">PDF Yazısını Yerinde Düzenle</h3>
                     <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
                         Teklif, fatura veya sözleşmedeki yazılara dokunup doğrudan değiştirin; yeni yazı ekleyin veya hassas bilgileri kutuyla kapatın. Tüm işlem cihazınızda çevrimdışı yapılır.
                     </p>
@@ -2862,12 +2866,12 @@
     </div>
 
     <!-- MODAL: METİN / KUTU DÜZENLEME ALT PANELİ -->
-    <div id="pdfTextEditorItemModal" class="hidden fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="pdfTextEditorItemModal" class="studio-dialog hidden fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-3.5">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1"></div>
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                    <h3 id="pdfEdItemTitle" class="font-display font-bold text-base text-slate-900 dark:text-white">Yazıyı Düzenle</h3>
+                    <h3 id="pdfEdItemTitle" class="dialog-heading font-display font-bold text-base text-slate-900 dark:text-white">Yazıyı Düzenle</h3>
                     <p id="pdfEdItemDetectedMeta" class="hidden text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate"></p>
                 </div>
                 <button id="pdfEdItemCloseBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center text-slate-500 dark:text-zinc-400 shrink-0">
@@ -2949,11 +2953,11 @@
     </div>
 
     <!-- MODAL 19: iOS YÜKLEME REHBERİ -->
-    <div id="iosInstallGuideModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="iosInstallGuideModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="smartphone" class="w-4 h-4 text-scan-mint"></i>
                     <span>Ana Ekrana Ekle</span>
                 </h3>
@@ -2970,15 +2974,6 @@
 
     <!-- MODAL 20: ARKADAŞA BELGE GÖNDER -->
     <style>
-        #sendDocToFriendModal {
-            --sheet:#fff; --ink:#142039; --muted:#597084; --line:#dce5e9; --soft:#f5f8fa;
-            --mint:#e1f7ef; --accent:#05795d;
-            background:rgba(12,28,40,.43); backdrop-filter:blur(5px); color:var(--ink);
-        }
-        .dark #sendDocToFriendModal {
-            --sheet:#161c25; --ink:#f3f7ff; --muted:#aab9c9; --line:#35404e; --soft:#212b38;
-            --mint:#123e36; --accent:#66e4bc; color-scheme:dark;
-        }
         .send-sheet {width:min(100%,456px);background:var(--sheet);border-radius:22px;
             box-shadow:0 22px 70px #071e3138;max-height:94vh;max-height:94dvh;overflow:auto}
         .send-body {padding:24px}
@@ -3014,12 +3009,12 @@
             .send-actions {padding-inline:18px}
         }
     </style>
-    <div id="sendDocToFriendModal" role="dialog" aria-modal="true" aria-labelledby="sendHeading" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div id="sendDocToFriendModal" role="dialog" aria-modal="true" aria-labelledby="sendHeading" class="studio-dialog hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
         <div class="send-sheet modal-sheet-anim">
             <div class="send-body">
                 <div class="send-head">
                     <div class="send-emblem"><i data-lucide="send" class="w-5 h-5"></i></div>
-                    <h3 id="sendHeading" class="font-display">Arkadaşa belge gönder</h3>
+                    <h3 id="sendHeading" class="dialog-heading font-display">Arkadaşa belge gönder</h3>
                     <button id="closeSendDocToFriendModalBtn" type="button" aria-label="Kapat"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
                 <label class="send-caption" for="sendTargetFriendSelect">Alıcı</label>
@@ -3048,11 +3043,11 @@
     </div>
 
     <!-- MODAL 21: YÖNETİCİ GERİ BİLDİRİM KUTUSU -->
-    <div id="adminFeedbackModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="adminFeedbackModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1 shrink-0"></div>
             <div class="flex items-center justify-between shrink-0">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
                     <span>Yönetici Geri Bildirim Kutusu</span>
                 </h3>
@@ -3097,11 +3092,11 @@
     </div>
 
     <!-- MODAL 22: SON SİLİNENLER (ÇÖP KUTUSU) -->
-    <div id="trashModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="trashModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[85dvh] flex flex-col p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1 shrink-0"></div>
             <div class="flex items-center justify-between shrink-0">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="trash-2" class="w-4 h-4 text-amber-500"></i>
                     <span>Son Silinenler</span>
                 </h3>
@@ -3117,11 +3112,11 @@
     </div>
 
     <!-- MODAL 23: KİLİTLİ KASA PIN & DESEN YÖNETİMİ -->
-    <div id="vaultPinModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="vaultPinModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 id="vaultPinModalTitle" class="font-display font-bold text-base flex items-center gap-2">
+                <h3 id="vaultPinModalTitle" class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="lock" class="w-4 h-4 text-rose-500"></i>
                     <span>Kilitli Kasa Kilidi</span>
                 </h3>
@@ -3218,11 +3213,11 @@
     </div>
 
     <!-- MODAL 24: BELGE ETİKETLERİ -->
-    <div id="docTagsModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="docTagsModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="flex items-center justify-between">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="tags" class="w-4 h-4 text-blue-500"></i>
                     <span>Belge Etiketleri</span>
                 </h3>
@@ -3251,11 +3246,11 @@
     </div>
 
     <!-- MODAL 25: SAYFA SIRALAMA -->
-    <div id="reorderPagesModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="reorderPagesModal" class="studio-dialog hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-md w-full max-h-[85dvh] flex flex-col p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1 shrink-0"></div>
             <div class="flex items-center justify-between shrink-0">
-                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                <h3 class="dialog-heading font-display font-bold text-base flex items-center gap-2">
                     <i data-lucide="arrow-up-down" class="w-4 h-4 text-scan-mint"></i>
                     <span>Sayfaları Sırala</span>
                 </h3>
@@ -3267,7 +3262,7 @@
     </div>
 
     <!-- MODAL 26: KARŞILAMA & HESAP GİRİŞİ / KAYIT -->
-    <div id="authWelcomeModal" class="hidden fixed inset-0 z-[60] bg-slate-50/95 dark:bg-[#0B0D11]/95 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
+    <div id="authWelcomeModal" class="studio-dialog hidden fixed inset-0 z-[60] bg-slate-50/95 dark:bg-[#0B0D11]/95 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-6 shadow-xl space-y-5">
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -6016,7 +6011,7 @@
         document.getElementById('headerQuickExportBtn')?.addEventListener('click', () => {
             if (pages.length === 0) return;
             renderProcessedCanvas(false);
-            document.getElementById('exportModal')?.classList.remove('hidden');
+            showDocumentDialog('exportModal');
         });
 
         document.getElementById('headerQuickCameraBtn')?.addEventListener('click', () => {
@@ -6856,7 +6851,7 @@
         document.getElementById('bottomTabEditBtn')?.addEventListener('click', () => setEditorViewMode('edit'));
         document.getElementById('bottomTabShareBtn')?.addEventListener('click', () => {
             if (pages.length === 0) return;
-            document.getElementById('exportModal').classList.remove('hidden');
+            showDocumentDialog('exportModal');
         });
 
         // --- DOSYA TESLİMATI (ANDROID APK BRIDGE + WEB DOWNLOAD + PAYLAŞIM) ---
@@ -6870,6 +6865,31 @@
                 reader.onerror = reject;
                 reader.readAsDataURL(blob);
             });
+        }
+
+        function setDialogPreview(img, src) {
+            img.hidden = true;
+            img.onload = () => { img.hidden = false; };
+            img.onerror = () => { img.hidden = true; };
+            if (/^data:image\/(jpeg|png|webp);base64,/i.test(src || '')) img.src = src;
+            else img.removeAttribute('src');
+        }
+
+        function showDocumentDialog(id) {
+            const modal = document.getElementById(id);
+            const heading = modal.querySelector('.dialog-heading').parentElement;
+            let summary = modal.querySelector('.dialog-document');
+            if (!summary) {
+                summary = document.createElement('div');
+                summary.className = 'dialog-document';
+                summary.innerHTML = '<img alt="" hidden><div><strong></strong><small></small></div>';
+                heading.after(summary);
+            }
+            summary.querySelector('strong').textContent = document.getElementById('docTitleInput').value.trim() || 'Belge';
+            summary.querySelector('small').textContent = pages.length + ' sayfa';
+            setDialogPreview(summary.querySelector('img'), pages[0]?.processedDataUrl);
+            modal.classList.remove('hidden');
+            modal.firstElementChild.scrollTop = 0;
         }
 
         const readyArchiveBtn = document.getElementById('readyArchiveBtn');
@@ -6905,6 +6925,7 @@
             const docId = currentDocId;
             const base64Raw = await blobToBase64Raw(blob);
             lastPendingFileData = { blob, filename, mimeType, base64Raw, source, docId };
+            setDialogPreview(document.getElementById('readyDocumentPreview'), source && pages[0]?.processedDataUrl);
             readyArchiveBtn.classList.toggle('hidden', !source);
             readyArchiveBtn.disabled = false;
             readyArchiveBtn.querySelector('span').textContent = 'SmartScan’e Kaydet';
@@ -9850,7 +9871,7 @@
                 showToast('Paylaşmak veya indirmek için önce bir belge açın.', 'error');
                 return;
             }
-            document.getElementById('exportModal').classList.remove('hidden');
+            showDocumentDialog('exportModal');
         });
 
         // PDF Bölme Modalı
@@ -9859,7 +9880,7 @@
                 showToast('Bölmek için en az 2 sayfa olmalıdır.', 'error');
                 return;
             }
-            document.getElementById('splitPdfModal').classList.remove('hidden');
+            showDocumentDialog('splitPdfModal');
         });
         document.getElementById('closeSplitModalBtn').addEventListener('click', () => {
             document.getElementById('splitPdfModal').classList.add('hidden');
@@ -10737,7 +10758,7 @@
                 fmtSel.value = 'pdf';
                 fmtSel.dispatchEvent(new Event('change'));
             }
-            document.getElementById('exportModal')?.classList.remove('hidden');
+            showDocumentDialog('exportModal');
         });
 
         document.getElementById('studioSaveCloudBtn')?.addEventListener('click', () => {
@@ -10843,7 +10864,7 @@
             const input = document.getElementById('renameDocInput');
             if (input) {
                 input.value = (document.getElementById('docTitleInput')?.value || '').trim() || 'Belge';
-                document.getElementById('renameDocModal')?.classList.remove('hidden');
+                showDocumentDialog('renameDocModal');
                 setTimeout(() => { input.focus(); input.select(); }, 40);
             }
         }
@@ -11101,7 +11122,7 @@
             if (rangeInput && !rangeInput.value.trim()) {
                 rangeInput.value = `1-${Math.max(1, Math.floor(pages.length / 2))}`;
             }
-            document.getElementById('splitPdfModal')?.classList.remove('hidden');
+            showDocumentDialog('splitPdfModal');
         });
 
         // 9. PDF Sıkıştır
@@ -11123,7 +11144,7 @@
         document.getElementById('docSheetCompressBtn')?.addEventListener('click', () => {
             closeDocMoreSheet();
             syncCompressPresetUI();
-            document.getElementById('compressPdfModal')?.classList.remove('hidden');
+            showDocumentDialog('compressPdfModal');
         });
         document.getElementById('closeCompressPdfModalBtn')?.addEventListener('click', () => document.getElementById('compressPdfModal')?.classList.add('hidden'));
         document.getElementById('compressPdfModal')?.addEventListener('click', (e) => {
