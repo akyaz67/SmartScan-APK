@@ -1907,6 +1907,7 @@
                 <div id="ocrStatusText" class="text-xs text-scan-mint font-medium hidden">Metin analiz ediliyor...</div>
                 <span id="ocrConfidenceBadge" class="hidden shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-mono font-semibold"></span>
             </div>
+            <button type="button" id="cancelScan" hidden class="text-xs text-rose-600">Okumayı durdur</button>
             <textarea id="ocrResultTextarea" rows="8" placeholder="Çıkarılan metin burada görüntülenecek. Dilerseniz metni düzenleyip kaydedebilirsiniz..." class="w-full bg-slate-50 dark:bg-[#0B0D11] border border-slate-200 dark:border-white/10 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:border-scan-mint"></textarea>
             <div class="flex flex-wrap justify-end gap-2">
                 <button id="saveOcrEditsBtn" type="button" class="h-10 px-4 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition">
@@ -9250,15 +9251,15 @@
                 } catch (_) {}
             }
 
-            return c.toDataURL('image/png');
+            return c;
         }
 
-        async function smartRecognizeImage(sourceDataUrl, lang, { autoRotate = true, onStatus = null, pageLabel = '' } = {}) {
+        async function smartRecognizeImage(sourceDataUrl, lang, { autoRotate = true, onStatus = null, pageLabel = '', batch = null } = {}) {
             const prefix = pageLabel ? `${pageLabel} — ` : '';
             onStatus?.(`${prefix}Görüntü netleştiriliyor...`);
             const baseUrl = await buildOcrPreparedCanvasDataUrl(sourceDataUrl, 0, true);
             onStatus?.(`${prefix}Metin okunuyor (0°)...`);
-            const firstRes = await Tesseract.recognize(baseUrl, lang);
+            const firstRes = batch ? await batch.read(baseUrl) : await Tesseract.recognize(baseUrl, lang);
             let best = {
                 angle: 0,
                 rawText: firstRes.data?.text || '',
@@ -9271,7 +9272,7 @@
                 for (const angle of candidateAngles) {
                     onStatus?.(`${prefix}Sayfa yönü kontrol ediliyor (${angle}°)...`);
                     const rotUrl = await buildOcrPreparedCanvasDataUrl(sourceDataUrl, angle, true);
-                    const res = await Tesseract.recognize(rotUrl, lang);
+                    const res = batch ? await batch.read(rotUrl) : await Tesseract.recognize(rotUrl, lang);
                     const scored = {
                         angle,
                         rawText: res.data?.text || '',
@@ -9289,6 +9290,7 @@
 
             const cleanedText = cleanOcrText(best.rawText);
             return {
+                layout: best.angle === 0 ? ScanTools.layout(firstRes.data,baseUrl,cleanedText) : null,
                 text: cleanedText,
                 rawText: best.rawText,
                 angle: best.angle,
@@ -9370,6 +9372,10 @@
             }
         });
 
+        let activeBatch;
+        const cancelScan = document.getElementById('cancelScan');
+        cancelScan.onclick = () => activeBatch?.cancel();
+        document.getElementById('closeOcrModalBtn').addEventListener('click',cancelScan.onclick);
         async function runOcrOnPages(allPages = false) {
             if (!window.Tesseract) {
                 showToast('OCR kütüphanesi yüklenemedi.', 'error');
@@ -9387,6 +9393,9 @@
             syncOcrRotationBanner(0);
             renderProcessedCanvas(false);
 
+            if (activeBatch) return;
+            const batch = activeBatch = ScanTools.batch(lang);
+            cancelScan.hidden = false;
             try {
                 const targetIndices = allPages ? pages.map((_, i) => i) : [activePageIndex];
                 const combinedText = [];
@@ -9396,11 +9405,16 @@
 
                 for (const idx of targetIndices) {
                     const pageLabel = `Sayfa ${idx + 1} / ${pages.length}`;
-                    const ocrOut = await smartRecognizeImage(pages[idx].processedDataUrl, lang, {
+                    const source = pages[idx];
+                    const image = source.processedDataUrl;
+                    const ocrOut = await smartRecognizeImage(image, lang, {
+                        batch,
                         autoRotate,
                         pageLabel,
                         onStatus: (msg) => { statusEl.textContent = msg; }
                     });
+                    if (pages[idx] !== source || source.processedDataUrl !== image || batch.cancelled) return;
+                    source.ocrLayout = ocrOut.layout;
                     pages[idx].ocrText = ocrOut.text;
                     pages[idx].ocrConfidence = ocrOut.confidence;
                     totalConf += ocrOut.confidence;
@@ -9430,10 +9444,18 @@
                     showToast('Metin başarıyla okundu.');
                 }
             } catch (err) {
+                if (batch.cancelled) {
+                    statusEl.textContent = 'Okuma durduruldu.';
+                    return;
+                }
                 console.error(err);
                 statusEl.className = 'text-xs text-rose-500 font-medium';
                 statusEl.textContent = 'OCR sırasında hata oluştu.';
                 showToast('Metin okunamadı.', 'error');
+            } finally {
+                batch.close();
+                activeBatch = null;
+                cancelScan.hidden = true;
             }
         }
 
@@ -12883,15 +12905,21 @@
             if (window.Tesseract && pages.some(p => !(p.ocrText || '').trim())) {
                 showToast('Word için metin okunuyor (OCR)...');
                 const lang = document.getElementById('ocrLangSelect')?.value || 'tur';
-                for (let i = 0; i < pages.length; i++) {
-                    if (!(pages[i].ocrText || '').trim()) {
+                const batch = ScanTools.batch(lang);
+                try {
+                    for (const page of pages) {
+                        if (page.ocrText?.trim()) continue;
                         try {
-                            const res = await Tesseract.recognize(pages[i].processedDataUrl, lang);
-                            pages[i].ocrText = (res.data?.text || '').trim();
-                        } catch (_) {}
+                            const result = await batch.read(page.processedDataUrl);
+                            page.ocrText = result.data.text.trim();
+                        } catch (error) {
+                            console.warn('Word OCR',error.name);
+                        }
                     }
-                }
+                } finally { batch.close(); }
             }
+            const missing = pages.flatMap((page,i)=>page.ocrText?.trim() ? [] : [i+1]);
+            if (missing.length && !confirm('Metin okunamayan sayfalar: '+missing.join(', ')+'. Görsel olarak aktarılsın mı?')) return;
             const title = (document.getElementById('docTitleInput')?.value || '').trim() || 'Belge';
             const docxMime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
             if (window.JSZip) {

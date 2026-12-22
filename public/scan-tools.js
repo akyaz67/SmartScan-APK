@@ -47,5 +47,41 @@ const ScanTools = (() => {
         }
         return count>0 && sum/count<45;
     }
-    return {installFont,textLayer,blurry};
+    function layout(data,canvas,text) {
+        const w = canvas.width-48, h = canvas.height-48;
+        const words = (data.words || []).filter(word=>word.bbox && word.text.trim()).map(word=>{
+            const {x0,y0,x1,y1} = word.bbox;
+            return {text:word.text,left:(x0-24)/w,bottom:(y1-24)/h,width:(x1-x0)/w,height:(y1-y0)/h};
+        });
+        const compact = value => value.replace(/\s/g,'');
+        return compact(words.map(word=>word.text).join('')) === compact(text) ? {words,text} : null;
+    }
+
+    function batch(language) {
+        let worker, closed=false, interrupt;
+        const stop = new Promise(resolve=>{interrupt=resolve});
+        return {
+            cancelled:false,
+            async read(image) {
+                if (closed) throw new Error('OCR durdu');
+                if (!worker) {
+                    const ready = Tesseract.createWorker(language,1,{workerPath:'./public/vendor/tesseract-worker.min.js'});
+                    ready.then(instance=>{if(closed) instance.terminate()},()=>{});
+                    worker = await Promise.race([ready,stop]);
+                }
+                if (closed) throw new Error('OCR durdu');
+                const result = await Promise.race([worker.recognize(image),stop]);
+                if (closed) throw new Error('OCR durdu');
+                return result;
+            },
+            cancel() { this.cancelled=true; this.close(); },
+            close() {
+                if (closed) return;
+                closed=true;
+                interrupt();
+                worker?.terminate();
+            }
+        };
+    }
+    return {installFont,textLayer,blurry,batch,layout};
 })();
