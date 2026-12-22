@@ -1808,6 +1808,9 @@
         <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 text-white">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="font-display font-bold text-sm mr-1">Belge Kamerası</span>
+                <label class="flex items-center gap-1.5 text-xs bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl cursor-pointer">
+                    <input type="checkbox" id="bookScan" class="accent-emerald-400"> Kitap
+                </label>
                 <label class="flex items-center gap-1.5 text-xs bg-white/10 px-2.5 py-1.5 rounded-xl cursor-pointer">
                     <input type="checkbox" id="batchScanToggle" class="accent-emerald-400">
                     <span>Seri Çekim (<span id="batchCountBadge" class="font-mono tabular-nums">0</span>)</span>
@@ -1820,7 +1823,14 @@
             <button id="closeCameraBtn" type="button" class="h-9 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Tamamla</button>
         </div>
 
-        <div class="relative w-full max-w-2xl flex-1 my-3 rounded-2xl overflow-hidden bg-zinc-900 flex items-center justify-center">
+        <div id="bookTools" hidden class="text-white text-xs w-full max-w-2xl">
+            <div class="flex items-center gap-2 mt-2">
+                <label for="bookDivider">Orta çizgi</label>
+                <input id="bookDivider" type="range" min="25" max="75" step="0.1" value="50" class="flex-1 min-w-0 accent-emerald-400">
+                <button type="button" id="bookFind" class="bg-white/15 px-3 py-1 rounded-xl">Otomatik bul</button>
+            </div>
+        </div>
+        <div class="relative w-full max-w-2xl flex-1 min-h-0 my-3 rounded-2xl overflow-hidden bg-zinc-900 flex items-center justify-center">
             <video id="cameraVideo" autoplay playsinline class="w-full h-full object-contain"></video>
             <canvas id="cameraEdgeOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
             <div id="cameraFlashOverlay" class="hidden absolute inset-0 bg-white/75 pointer-events-none"></div>
@@ -9070,7 +9080,7 @@
                 c.width = videoEl.videoWidth;
                 c.height = videoEl.videoHeight;
                 c.getContext('2d').drawImage(videoEl, 0, 0);
-                const dataUrl = c.toDataURL('image/jpeg', 0.94);
+                const dataUrl = BookScan.enabled() ? null : c.toDataURL('image/jpeg', 0.94);
 
                 if (pendingIdCardCaptureTarget === 'front' || pendingIdCardCaptureTarget === 'back') {
                     const targetFace = pendingIdCardCaptureTarget;
@@ -9087,6 +9097,14 @@
                     document.getElementById('docTitleInput').value = `Tarama_${nowTag}`;
                 }
 
+                if (BookScan.enabled()) {
+                    try { BookScan.capture(c); }
+                    catch (error) {
+                        console.error(error);
+                        showToast('Kitap taranamadı. Kadrajı kontrol edip tekrar deneyin.', 'error');
+                    }
+                    return;
+                }
                 const img = await loadImageFromSrc(dataUrl);
                 addImageAsPage(img, Boolean(detectedQuad));
                 if (detectedQuad && pages[pages.length - 1]) {
@@ -9121,6 +9139,11 @@
                         cameraProbeCanvas.height = ph;
                     }
                     cameraProbeCtx.drawImage(videoEl, 0, 0, pw, ph);
+                    if (BookScan.enabled()) {
+                        cameraEdgeRafId = requestAnimationFrame(tick);
+                        BookScan.tick(videoEl);
+                        return;
+                    }
                     const frame = cameraProbeCtx.getImageData(0, 0, pw, ph).data;
                     const quad = detectQuadFromPixels(frame, pw, ph);
 
@@ -9170,6 +9193,7 @@
         }
 
         async function openDocumentCameraForTarget(idFaceTarget = null) {
+            BookScan.open(Boolean(idFaceTarget));
             pendingIdCardCaptureTarget = idFaceTarget;
             const cameraModal = document.getElementById('cameraModal');
             const videoEl = document.getElementById('cameraVideo');
@@ -9202,6 +9226,7 @@
         }
 
         function closeDocumentCamera() {
+            BookScan.reset();
             pendingIdCardCaptureTarget = null;
             stopCameraEdgeDetectionLoop();
             if (cameraStream) {
@@ -17148,6 +17173,7 @@
         });
     </script>
     <script src="./public/pdf-text-editor.js?v=49" defer></script>
+    <script src="./public/book-scan.js?v=1"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
 </html>
