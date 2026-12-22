@@ -2018,7 +2018,7 @@
 
     <!-- MODAL 7: DOSYANIZ HAZIR -->
     <div id="fileReadyModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 text-center">
+        <div class="max-h-[94dvh] overflow-y-auto modal-sheet-anim bg-white dark:bg-[#161A21] rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 dark:border-white/10 space-y-4 text-center">
             <div class="sm:hidden w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto -mt-1 mb-1"></div>
             <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-scan-mint flex items-center justify-center mx-auto">
                 <i data-lucide="file-check-2" class="w-6 h-6"></i>
@@ -2029,9 +2029,13 @@
                 <p id="readyFileSizeText" class="text-xs font-mono tabular-nums text-scan-mint font-medium mt-1"></p>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                Dosyanız oluşturuldu. Cihazınızın <strong class="text-slate-800 dark:text-zinc-200">İndirilenler</strong> klasörüne kaydedebilir veya paylaşabilirsiniz.
+                <span id="readySaveHint" role="status"></span>
             </div>
             <div class="space-y-2 pt-1">
+                <button id="readyArchiveBtn" type="button" class="hidden w-full h-11 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-60">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>SmartScan’e Kaydet</span>
+                </button>
                 <button id="readyPrintSavePdfBtn" type="button" class="w-full h-11 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center justify-center gap-2 transition">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>İndirilenler Klasörüne Kaydet</span>
@@ -4177,8 +4181,6 @@
                 record.hasEditablePdf = true;
                 record.pdfFileName = existingRecord.pdfFileName || `${title}.pdf`;
                 record.pdfPageCount = existingRecord.pdfPageCount || existingRecord.pageCount || compactPages.length;
-            } else if (existingRecord?.hasEditablePdf || folder === 'Kilitli') {
-                await SmartScanDB.deletePdfBlob(docId);
             }
 
             if (existingIdx >= 0) {
@@ -4187,11 +4189,14 @@
                 docs.unshift(record);
             }
 
-            archiveDocsCache = docs;
             if (!await SmartScanDB.putDoc(record)) {
                 showToast('Arşive kayıt başarısız. Depolama alanını kontrol edin.', 'error');
                 return false;
             }
+            if (!keepEditablePdf && (existingRecord?.hasEditablePdf || folder === 'Kilitli')) {
+                await SmartScanDB.deletePdfBlob(docId);
+            }
+            archiveDocsCache = docs;
             discardDraft();
             isCurrentDocSaved = true;
             syncFolderSelects();
@@ -5885,7 +5890,7 @@
             const quality = parseFloat(document.getElementById('pdfQualitySelect')?.value || '0.78');
             const allIndices = pages.map((_, i) => i);
             const pdfBlob = await buildPdfBlobFromPageIndices(allIndices, quality, '');
-            await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf');
+            await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf', null, true);
         });
 
         document.getElementById('readerQuickRotateBtn')?.addEventListener('click', async () => {
@@ -6771,14 +6776,45 @@
             });
         }
 
-        async function deliverGeneratedFile(blob, filename, mimeType, pageCountOverride = null) {
-            const sizeKb = Math.max(1, Math.round(blob.size / 1024));
-            const base64Raw = await blobToBase64Raw(blob);
-            lastPendingFileData = { blob, filename, mimeType, base64Raw };
-
-            if (window.AndroidApp && typeof window.AndroidApp.saveBase64File === 'function') {
-                window.AndroidApp.saveBase64File(base64Raw, filename, mimeType);
+        const readyArchiveBtn = document.getElementById('readyArchiveBtn');
+        const readySaveHint = document.getElementById('readySaveHint');
+        readyArchiveBtn.addEventListener('click', async () => {
+            const file = lastPendingFileData;
+            if (!file?.source || readyArchiveBtn.disabled) return;
+            if (file.source !== pages[0]?.id || !pages.length || file.docId !== currentDocId) {
+                readySaveHint.textContent = 'Açık belge değişti. Lütfen dosyayı yeniden hazırlayın.';
+                return;
             }
+            readyArchiveBtn.disabled = true;
+            readySaveHint.textContent = 'Arşive kaydediliyor…';
+            try {
+                if (currentDocFolder === 'Kilitli' && vaultPinHash && !isVaultUnlocked) {
+                    document.getElementById('fileReadyModal').classList.add('hidden');
+                }
+                const ok = await saveCurrentDocumentToArchive();
+                if (lastPendingFileData !== file) return;
+                if (!ok) throw new Error('archive');
+                readyArchiveBtn.querySelector('span').textContent = 'Arşive kaydedildi';
+                readySaveHint.textContent = 'Belgeniz SmartScan arşivine kaydedildi. Bu pencereyi kapatabilirsiniz.';
+            } catch {
+                if (lastPendingFileData !== file) return;
+                readyArchiveBtn.disabled = false;
+                readySaveHint.textContent = 'Kaydedilemedi. Depolama alanını kontrol edip tekrar deneyin.';
+            }
+        });
+
+        async function deliverGeneratedFile(blob, filename, mimeType, pageCountOverride = null, allowArchive = false) {
+            const sizeKb = Math.max(1, Math.round(blob.size / 1024));
+            const source = allowArchive && pages.length ? pages[0].id : null;
+            const docId = currentDocId;
+            const base64Raw = await blobToBase64Raw(blob);
+            lastPendingFileData = { blob, filename, mimeType, base64Raw, source, docId };
+            readyArchiveBtn.classList.toggle('hidden', !source);
+            readyArchiveBtn.disabled = false;
+            readyArchiveBtn.querySelector('span').textContent = 'SmartScan’e Kaydet';
+            readySaveHint.textContent = source
+                ? 'Açık belgeyi indirmeden arşive kaydedebilirsiniz. PDF parolası ve dışa aktarma ayarları arşive uygulanmaz.'
+                : 'Dosyanızı indirebilir veya paylaşabilirsiniz.';
 
             const count = pageCountOverride !== null ? pageCountOverride : pages.length;
             document.getElementById('readyFileNameText').textContent = filename;
@@ -9703,14 +9739,14 @@
                         if (storedPdf && storedPdf.bytes) {
                             const outBlob = new Blob([storedPdf.bytes], { type: 'application/pdf' });
                             const totalPages = docRec?.pdfPageCount || docRec?.pageCount || pages.length;
-                            await deliverGeneratedFile(outBlob, `${title}.pdf`, 'application/pdf', totalPages);
+                            await deliverGeneratedFile(outBlob, `${title}.pdf`, 'application/pdf', totalPages, true);
                             return;
                         }
                     }
                 }
                 const allIndices = pages.map((_, i) => i);
                 const pdfBlob = await buildPdfBlobFromPageIndices(allIndices, quality, password, 0, watermarkText);
-                await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf');
+                await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf', null, true);
             } else if (format === 'jpg') {
                 const res = await fetch(pages[activePageIndex].processedDataUrl);
                 const blob = await res.blob();
@@ -10768,7 +10804,7 @@
             const title = (document.getElementById('docTitleInput')?.value || '').trim() || 'SmartScan_Belge';
             const allIndices = pages.map((_, i) => i);
             const pdfBlob = await buildPdfBlobFromPageIndices(allIndices, 0.78, '');
-            await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf');
+            await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf', null, true);
         });
 
         // 2b. Arkadaşa Gönder (Firebase)
