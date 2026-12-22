@@ -511,11 +511,11 @@
         return sampler ? sampler.sampleBox(nx, ny, nw, nh) : { bgHex: '#ffffff', fgHex: '#111827' };
     }
 
-    async function extractTextLinesForPage(pdfPage, pageNum, canvas) {
-        if (state.textLinesByPage[pageNum]) return state.textLinesByPage[pageNum];
+    async function extractTextLinesForPage(pdfPage, pageNum, canvas, cache = state) {
+        if (cache.textLinesByPage[pageNum]) return cache.textLinesByPage[pageNum];
 
         const vp1 = pdfPage.getViewport({ scale: 1 });
-        state.pageDims[pageNum] = {
+        cache.pageDims[pageNum] = {
             width: vp1.width,
             height: vp1.height,
             rotation: pdfPage.rotate || 0
@@ -657,7 +657,7 @@
             })
             .filter(Boolean);
 
-        state.textLinesByPage[pageNum] = lines;
+        cache.textLinesByPage[pageNum] = lines;
         return lines;
     }
 
@@ -2192,6 +2192,11 @@
     }
 
     window.SmartScanPdfEditor = {
+        async studioLines(page,canvas) {
+            const cache = {pageDims:{},textLinesByPage:{}};
+            const lines = await extractTextLinesForPage(page,1,canvas,cache);
+            return lines.map(line=>({...line,em:line.fontSize/cache.pageDims[1].height}));
+        },
         openModal: openPdfTextEditorModal,
         closeModal: closePdfTextEditorModal,
         closeItemSheet,
