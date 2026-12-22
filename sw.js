@@ -57,7 +57,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(APP_CACHE).then(async (cache) => {
       const freshShellUrls = ['./', './index.html', './manifest.json', './public/pdf-text-editor.js?v=48'];
-  './public/scan-tools.js',
       const assetUrls = PRECACHE_URLS.filter((u) => !freshShellUrls.includes(u));
       await cache.addAll(assetUrls);
       await Promise.all(
@@ -177,7 +176,6 @@ self.addEventListener('fetch', (event) => {
           if (isRealApp) {
             const copy = response.clone();
             caches.open(APP_CACHE).then((cache) => cache.put('./index.html', copy));
-  './public/scan-tools.js',
             return response;
           }
           const cached = (await caches.match('./index.html')) || (await caches.match('./'));
