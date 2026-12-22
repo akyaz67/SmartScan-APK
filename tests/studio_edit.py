@@ -19,6 +19,13 @@ with sync_playwright() as pw:
         loadActivePageToEditor();
         activateEditorTab('ocr');
     }""")
+    pickers = []
+    page.on('filechooser', lambda event: pickers.append(event))
+    for selector in ['#docSheetEditPdfBtn', '[data-convert-tool="pdf-edit"]']:
+        page.eval_on_selector(selector, 'button => button.click()')
+        page.locator('#editorCanvasStage button[aria-label="Second page"]').wait_for()
+        assert not page.locator('#pdfTextEditorModal').is_visible()
+        page.locator('#studioEditText').click()
     original = page.evaluate('editorCanvas.toDataURL()')
     page.locator('#studioEditText').click()
     assert not page.locator('#pdfTextEditorModal').is_visible()
@@ -46,4 +53,5 @@ with sync_playwright() as pw:
         result.push(pages[1].ocrText,pages[1].inlineLines[0].text);
         return result;
     }""") == [1,'First page','Şişli 2','Second page','Şişli 2',True,'Şişli 2','Şişli 2']
+    assert not pickers
     browser.close()

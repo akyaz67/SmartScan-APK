@@ -13057,54 +13057,25 @@
                         document.getElementById('convertPdfToLongImgInput')?.click();
                     }
                 } else if (tool === 'pdf-edit') {
-                    if (window.SmartScanPdfEditor) {
-                        if (pages.length > 0 && currentDocId != null && !currentDocVectorPdfStale && !(await openCurrentDocumentInPdfEditor({ preferStoredOnly: true }))) {
-                            window.SmartScanPdfEditor.openPicker();
-                        } else if (pages.length === 0 || currentDocId == null || currentDocVectorPdfStale) {
-                            window.SmartScanPdfEditor.openPicker();
-                        }
-                    } else {
-                        document.getElementById('convertPdfEditInput')?.click();
-                    }
+                    editPdfText();
                 }
             });
         });
 
-        async function openCurrentDocumentInPdfEditor(opts = {}) {
-            if (!window.SmartScanPdfEditor || pages.length === 0) return false;
-            const title = (document.getElementById('docTitleInput')?.value || '').trim() || 'SmartScan_Belge';
-            if (currentDocId != null && !currentDocVectorPdfStale) {
-                const docRec = archiveDocsCache.find(d => Number(d.id) === Number(currentDocId));
-                const samePageCount = !docRec || !Array.isArray(docRec.pages) || pages.length === docRec.pages.length;
-                if (samePageCount) {
-                    const storedPdf = await SmartScanDB.getPdfBlob(currentDocId);
-                    if (storedPdf && storedPdf.bytes) {
-                        window.SmartScanPdfEditor.openModal();
-                        await window.SmartScanPdfEditor.loadPdfBytes(
-                            storedPdf.bytes,
-                            storedPdf.fileName || `${title}.pdf`,
-                            { savedDocId: Number(currentDocId) }
-                        );
-                        return true;
-                    }
-                }
+        function editPdfText() {
+            if (!pages.length) {
+                if (window.SmartScanPdfEditor) window.SmartScanPdfEditor.openPicker();
+                else document.getElementById('convertPdfEditInput')?.click();
+                return;
             }
-            if (opts.preferStoredOnly) return false;
-            const indices = pages.map((_, i) => i);
-            const pdfBlob = await buildPdfBlobFromPageIndices(indices, 0.9, '');
-            window.SmartScanPdfEditor.openModal();
-            await window.SmartScanPdfEditor.loadPdfBytes(await pdfBlob.arrayBuffer(), `${title}.pdf`);
-            return true;
+            if (editorViewMode !== 'edit') setEditorViewMode('edit');
+            activateEditorTab('ocr');
+            document.getElementById('studioEditText').click();
         }
 
-        document.getElementById('docSheetEditPdfBtn')?.addEventListener('click', async () => {
+        document.getElementById('docSheetEditPdfBtn')?.addEventListener('click', () => {
             document.getElementById('docMoreSheetModal')?.classList.add('hidden');
-            if (!window.SmartScanPdfEditor) return;
-            if (pages.length > 0) {
-                await openCurrentDocumentInPdfEditor();
-            } else {
-                window.SmartScanPdfEditor.openPicker();
-            }
+            editPdfText();
         });
 
         async function convertTemporaryImportToPdf(files, defaultTitle) {
@@ -16879,6 +16850,6 @@
         });
     </script>
     <script src="./public/pdf-text-editor.js?v=49" defer></script>
-    <script src="./public/studio-edit.js" defer></script>
+    <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
 </html>

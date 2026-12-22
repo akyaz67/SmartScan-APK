@@ -1,10 +1,10 @@
-const APP_CACHE = 'smartscan-app-v56';
+const APP_CACHE = 'smartscan-app-v57';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './public/studio-edit.js',
+  './public/studio-edit.js?v=2',
   './public/scan-tools.js',
   './public/document-assistant.js',
   './manifest.json',

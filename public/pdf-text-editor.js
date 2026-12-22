@@ -2201,6 +2201,10 @@
         closeModal: closePdfTextEditorModal,
         closeItemSheet,
         openPicker: () => {
+            if (typeof pages !== 'undefined' && pages.length) {
+                editPdfText();
+                return;
+            }
             openPdfTextEditorModal();
             if (!state.rawBytes) {
                 el('convertPdfEditInput')?.click();
