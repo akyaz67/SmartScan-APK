@@ -4344,7 +4344,7 @@
 
             for (const p of docRecord.pages) {
                 const img = await loadImageFromSrc(p.dataUrl);
-                addImageAsPage(img, true);
+                addImageAsPage(img, true, p.ocrText || '', true);
                 if (pages[pages.length - 1]) {
                     pages[pages.length - 1].ocrText = p.ocrText || '';
                     pages[pages.length - 1].ocrLayout = p.ocrLayout || null;
@@ -4352,6 +4352,7 @@
                     pages.at(-1).history[0] = clonePageSnapshot(pages.at(-1));
                 }
             }
+            showLoadedPages(0);
             isCurrentDocSaved = true;
             currentDocVectorPdfStale = false;
             enteredReaderFromEdit = false;
@@ -4940,12 +4941,13 @@
             for (const doc of chosenDocs) {
                 for (const p of (doc.pages || [])) {
                     const img = await loadImageFromSrc(p.dataUrl);
-                    addImageAsPage(img, true);
+                    addImageAsPage(img, true, p.ocrText || '', true);
                     if (pages[pages.length - 1]) {
                         pages[pages.length - 1].ocrText = p.ocrText || '';
                     }
                 }
             }
+            showLoadedPages(0);
             showToast(`${chosenDocs.length} belge (${pages.length} sayfa) birleştirildi.`);
         });
 
@@ -5602,11 +5604,9 @@
                         ? 'bg-[#12151B] text-[#E4E7EC] border-white/10'
                         : 'bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 border-slate-200/80 dark:border-white/10';
 
-            let lastAddedCardId = null;
             container.innerHTML = pages.map((p, idx) => {
                 const hasMatch = highlightTerm && (p.ocrText || '').toLowerCase().includes(highlightTerm.toLowerCase());
                 const isNew = newlyAddedPageIds.has(p.id);
-                if (isNew) lastAddedCardId = p.id;
 
                 if (readerPrefs.reflow) {
                     const rawText = (p.ocrText || '').trim();
@@ -5680,11 +5680,6 @@
 
             if (readerPrefs.reflow) {
                 runAutoReflowOcr();
-            }
-
-            if (lastAddedCardId && pages.length > 1) {
-                const addedEl = container.querySelector(`[data-page-id="${lastAddedCardId}"]`);
-                addedEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }
 
             container.querySelectorAll('[data-reflow-edit]').forEach(btn => {
@@ -7083,6 +7078,17 @@
         document.getElementById('undoActionBtn')?.addEventListener('click', undoPageAction);
         document.getElementById('redoActionBtn')?.addEventListener('click', redoPageAction);
 
+        function showLoadedPages(firstIndex) {
+            if (!pages[firstIndex]) return;
+            activePageIndex = firstIndex;
+            selectedItem = null;
+            cachedBaseState = { key: '', canvas: null };
+            renderPageThumbnails();
+            loadActivePageToEditor();
+            if (firstIndex === 0) pagesList.scrollTop = 0;
+            if (editorViewMode === 'reader') scrollReaderToPage(firstIndex, false);
+        }
+
         function addImageAsPage(img, skipAutoEdge = false, initialOcrText = '', deferUiSync = false) {
             const corners = skipAutoEdge
                 ? [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]
@@ -7117,7 +7123,7 @@
                 historyIndex: -1
             };
             pushPageHistory(pageObj);
-            newlyAddedPageIds.add(pageObj.id);
+            if (!deferUiSync) newlyAddedPageIds.add(pageObj.id);
             pages.push(pageObj);
             activePageIndex = pages.length - 1;
             selectedItem = null;
@@ -10509,11 +10515,7 @@
                 if (importedCount > 0 && pages.length > startPageCount) {
                     showImportLoading('Belge Açılıyor...', 'Çalışma alanı hazırlanıyor...', 100, '%100');
                     await yieldImportFrame(40);
-                    activePageIndex = startPageCount === 0 ? 0 : startPageCount;
-                    selectedItem = null;
-                    cachedBaseState = { key: '', canvas: null };
-                    renderPageThumbnails();
-                    loadActivePageToEditor();
+                    showLoadedPages(startPageCount);
                     if (startPageCount === 0 && typeof pushAppBackStep === 'function') {
                         pushAppBackStep('doc');
                     }
@@ -11002,10 +11004,12 @@
                             if (!targetDoc) return;
                             document.getElementById('mergeActiveDocModal')?.classList.add('hidden');
                             showToast(`"${targetDoc.title}" birleştiriliyor...`);
+                            const firstAdded = pages.length;
                             for (const p of targetDoc.pages) {
                                 const img = await loadImageFromSrc(p.dataUrl);
-                                addImageAsPage(img, true, p.ocrText || '');
+                                addImageAsPage(img, true, p.ocrText || '', true);
                             }
+                            showLoadedPages(firstAdded);
                             showToast(`"${targetDoc.title}" (${targetDoc.pages.length} sayfa) eklendi.`);
                         });
                     });
