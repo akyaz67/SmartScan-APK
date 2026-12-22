@@ -8889,7 +8889,13 @@
                         if (autoEnabled && steadyQuadFrames >= 4 && ts - lastAutoCaptureAt > 2600 && !isCapturingFrame) {
                             lastAutoCaptureAt = ts;
                             steadyQuadFrames = 0;
-                            captureFrameFromCamera(quad);
+                            if (ScanTools.blurry(frame,pw,ph)) {
+                                document.getElementById('cameraStatusHint').textContent =
+                                    'Görüntü bulanık olabilir. Odaklayın veya elle çekin.';
+                                showToast('Netlik düşük. Işığı artırın veya elle çekin.');
+                            } else {
+                                captureFrameFromCamera(quad);
+                            }
                         }
                     } else {
                         steadyQuadFrames = 0;

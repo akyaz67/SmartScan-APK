@@ -34,5 +34,18 @@ const ScanTools = (() => {
         pdf.setFontSize(step*2.2);
         lines.forEach((line,i)=>pdf.text(line,x+w*.02,y+(i+1)*step,invisible));
     }
-    return {installFont,textLayer};
+    // Measure high-frequency contrast in the central area of the preview.
+    function blurry(data,w,h) {
+        let sum=0, count=0;
+        for(let y=Math.floor(h*.2); y<h*.8; y+=2) {
+            for(let x=Math.floor(w*.2); x<w*.8; x+=2) {
+                const i=4*(y*w+x)+1;
+                const lap=4*data[i]-data[i-4]-data[i+4]-data[i-w*4]-data[i+w*4];
+                sum+=lap*lap;
+                count++;
+            }
+        }
+        return count>0 && sum/count<45;
+    }
+    return {installFont,textLayer,blurry};
 })();
