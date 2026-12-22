@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v58';
+const APP_CACHE = 'smartscan-app-v59';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [

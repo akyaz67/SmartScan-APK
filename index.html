@@ -3433,12 +3433,12 @@
         const SAVED_SIGNATURES_KEY = 'smartscan_saved_signatures_v1';
         const READER_PREFS_KEY = 'smartscan_reader_prefs_v1';
         let readerPrefs = {
-            direction: 'horizontal',
+            direction: 'vertical',
             background: 'original',
             reflow: false,
             pageByPage: true,
             wakeLock: false,
-            autoRotateLandscape: true
+            autoRotateLandscape: false
         };
         let readerAutoLandscapePrevDir = null;
         let readerLastViewportLandscape = false;
@@ -5189,7 +5189,7 @@
             document.body.classList.toggle('reader-landscape-compact', compactLandscape);
 
             let dirChanged = false;
-            if (allowAutoSwitch && readerPrefs.autoRotateLandscape && isMobileLike && editorViewMode === 'reader' && pages.length > 0) {
+            if (!isReaderFullscreen && allowAutoSwitch && readerPrefs.autoRotateLandscape && isMobileLike && editorViewMode === 'reader' && pages.length > 0) {
                 if (nowLandscape) {
                     if (readerPrefs.direction !== 'horizontal') {
                         if (readerAutoLandscapePrevDir === null) {
@@ -5223,9 +5223,15 @@
             return false;
         }
 
+        // Fullscreen has its own reading direction. Keep the normal reader preference intact.
+        let fullscreenDirection = 'vertical';
+        function readingDirection() {
+            return isReaderFullscreen ? fullscreenDirection : readerPrefs.direction;
+        }
+
         function syncReaderViewOptionsUI() {
             document.querySelectorAll('[data-read-dir]').forEach(btn => {
-                const isActive = btn.dataset.readDir === readerPrefs.direction;
+                const isActive = btn.dataset.readDir === readingDirection();
                 const circle = btn.querySelector('.read-dir-circle');
                 const label = btn.querySelector('.read-dir-label');
                 if (circle) {
@@ -5279,7 +5285,7 @@
             else if (readerPrefs.background === 'night') readerView.classList.add('reader-desk-night');
             else readerView.classList.add('reader-desk-bg');
 
-            const isHorizontal = readerPrefs.direction === 'horizontal';
+            const isHorizontal = readingDirection() === 'horizontal';
             const isSlotSnap = isHorizontal && readerPrefs.pageByPage && readerZoomLevel <= 100;
 
             readerView.classList.remove('overflow-y-auto', 'overflow-x-auto', 'overflow-x-hidden', 'reader-snap-y', 'reader-snap-x', 'flex', 'flex-col', 'reader-horiz-mode');
@@ -5389,7 +5395,7 @@
             const container = document.getElementById('continuousPagesContainer');
             const resetBtn = document.getElementById('readerZoomResetBtn');
             if (resetBtn) resetBtn.textContent = `${readerZoomLevel}%`;
-            const isHorizontal = readerPrefs.direction === 'horizontal';
+            const isHorizontal = readingDirection() === 'horizontal';
             const isSlotSnap = isHorizontal && readerPrefs.pageByPage && readerZoomLevel <= 100;
             const useFit = readerZoomLevel <= 100 && (readerPrefs.pageByPage || isHorizontal);
             const compactLandscape = isCompactLandscapeReaderViewport();
@@ -5534,7 +5540,7 @@
             if (prevBtn) prevBtn.disabled = activePageIndex <= 0;
             if (nextBtn) nextBtn.disabled = activePageIndex >= total - 1;
             if (navWrap) {
-                const showNav = editorViewMode === 'reader' && (readerPrefs.pageByPage || readerPrefs.direction === 'horizontal') && total > 1;
+                const showNav = editorViewMode === 'reader' && (readerPrefs.pageByPage || readingDirection() === 'horizontal') && total > 1;
                 navWrap.classList.toggle('hidden', !showNav);
             }
         }
@@ -5547,7 +5553,7 @@
                 const snapTarget = target.closest('.reader-horizontal-slot') || target;
                 snapTarget.scrollIntoView({
                     behavior: smooth ? 'smooth' : 'auto',
-                    block: readerPrefs.direction === 'horizontal' ? 'nearest' : 'center',
+                    block: readingDirection() === 'horizontal' ? 'nearest' : 'center',
                     inline: 'center'
                 });
             }
@@ -5569,7 +5575,7 @@
             applyReaderAppearance();
             updateReaderPageNavControls();
 
-            const isHorizontal = readerPrefs.direction === 'horizontal';
+            const isHorizontal = readingDirection() === 'horizontal';
             const isPageByPage = readerPrefs.pageByPage;
             const useFit = readerZoomLevel <= 100 && (isPageByPage || isHorizontal);
             const isSlotSnap = isHorizontal && isPageByPage && readerZoomLevel <= 100;
@@ -5788,7 +5794,7 @@
                 }
                 return;
             }
-            if (readerPrefs.direction === 'horizontal' && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            if (readingDirection() === 'horizontal' && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
                 const canScrollH = continuousReaderEl.scrollWidth > continuousReaderEl.clientWidth + 2;
                 if (canScrollH) {
                     e.preventDefault();
@@ -5805,7 +5811,7 @@
                 if (pages.length === 0) return;
                 const cards = document.querySelectorAll('[data-reader-page]');
                 const rect = continuousReaderEl.getBoundingClientRect();
-                const isHorizontal = readerPrefs.direction === 'horizontal';
+                const isHorizontal = readingDirection() === 'horizontal';
                 const anchor = isHorizontal ? rect.left + rect.width * 0.45 : rect.top + 80;
                 let closestIdx = activePageIndex;
                 let bestDist = Infinity;
@@ -6524,6 +6530,10 @@
                 lucide.createIcons();
             }
             if (editorViewMode === 'reader' && pages.length > 0) {
+                const pageIndex = activePageIndex;
+                syncReaderViewOptionsUI();
+                renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
+                scrollReaderToPage(pageIndex, false);
                 const syncFsLayout = () => {
                     applyReaderZoomUI();
                     scrollReaderToPage(Math.max(0, activePageIndex), false);
@@ -6537,6 +6547,7 @@
         async function setReaderFullscreen(enable) {
             const next = Boolean(enable);
             if (isReaderFullscreen === next) return;
+            if (next) fullscreenDirection = 'vertical';
             isReaderFullscreen = next;
             if (next && typeof pushAppBackStep === 'function') {
                 pushAppBackStep('fullscreen');
@@ -6689,7 +6700,7 @@
                     setReaderFullscreen(false);
                 }
             } else if (editorViewMode === 'reader' && pages.length > 1 && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
-                if (readerPrefs.direction === 'horizontal' || readerPrefs.pageByPage) {
+                if (readingDirection() === 'horizontal' || readerPrefs.pageByPage) {
                     if (e.key === 'ArrowRight') scrollReaderToPage(Math.min(pages.length - 1, activePageIndex + 1));
                     else if (e.key === 'ArrowLeft') scrollReaderToPage(Math.max(0, activePageIndex - 1));
                 }
@@ -6699,9 +6710,14 @@
             btn.addEventListener('click', () => {
                 const dir = btn.dataset.readDir;
                 if (dir !== 'horizontal' && dir !== 'vertical') return;
-                readerAutoLandscapePrevDir = null;
-                readerPrefs.direction = dir;
-                saveReaderPrefs();
+                if (isReaderFullscreen) {
+                    fullscreenDirection = dir;
+                } else {
+                    readerAutoLandscapePrevDir = null;
+                    readerPrefs.direction = dir;
+                    if (dir === 'vertical') readerPrefs.autoRotateLandscape = false;
+                    saveReaderPrefs();
+                }
                 syncReaderViewOptionsUI();
                 const readerView = document.getElementById('continuousReaderView');
                 if (readerView) {
