@@ -1,0 +1,77 @@
+/* Shared palette for Studio sheets and the friend picker. */
+.studio-dialog {
+    --sheet:#fff; --ink:#142039; --muted:#597084; --line:#dce5e9; --soft:#f5f8fa;
+    --mint:#e1f7ef; --accent:#05795d;
+    background:rgba(12,28,40,.43); backdrop-filter:blur(5px); color:var(--ink);
+}
+.dark .studio-dialog {
+    --sheet:#161c25; --ink:#f3f7ff; --muted:#aab9c9; --line:#35404e; --soft:#212b38;
+    --mint:#123e36; --accent:#66e4bc; color-scheme:dark;
+}
+.studio-dialog > .modal-sheet-anim {
+    background:var(--sheet); color:var(--ink); border-color:var(--line); border-radius:22px;
+    box-shadow:0 22px 70px #071e3138; overscroll-behavior:contain;
+    max-height:94vh; max-height:94dvh; overflow-y:auto; scrollbar-width:thin;
+}
+.studio-dialog > .modal-sheet-anim.p-5 {padding:24px}
+.studio-dialog > .modal-sheet-anim.max-w-sm {max-width:432px}
+.studio-dialog > .modal-sheet-anim.max-w-md {max-width:456px}
+.studio-dialog .dialog-heading {
+    font-size:18px;font-weight:750;line-height:1.35;letter-spacing:-.45px;color:var(--ink);
+    min-width:0;overflow-wrap:anywhere;
+}
+.studio-dialog .dialog-heading:has(> [data-lucide]) {display:flex;align-items:center;gap:12px}
+.studio-dialog .dialog-heading > [data-lucide] {
+    flex:none;box-sizing:border-box;width:44px;height:44px;padding:11px;
+    border-radius:15px;background:var(--mint);color:var(--accent);
+}
+#deleteAccountModal .dialog-heading > [data-lucide],#trashModal .dialog-heading > [data-lucide] {
+    background:rgb(244 63 94 / 12%);color:#e7465e;
+}
+.studio-dialog button[id^="close"]:is(.w-8,.w-7,.w-9) {
+    flex:none;width:34px;height:34px;border-radius:50%;color:var(--muted);background:var(--soft);
+}
+.studio-dialog button[id^="close"]:hover {color:var(--ink)}
+.studio-dialog :is(button,input,select,textarea):focus-visible {outline:3px solid #10a37f55;outline-offset:2px}
+.studio-dialog:not(#sendDocToFriendModal) :is(select,textarea,input[type="text"],input[type="password"],input[type="email"],input[type="number"]).w-full {
+    background:var(--soft);color:var(--ink);border:1px solid var(--line);
+    font-size:13px;border-radius:12px;min-height:42px;min-width:0;max-width:100%;
+}
+.studio-dialog:not(#sendDocToFriendModal) :is(select,textarea,input).w-full:focus {
+    border-color:#10a37f;box-shadow:0 0 0 3px #10a37f1c;outline:none;
+}
+.studio-dialog label.block.font-semibold {font-size:12px;color:var(--muted);margin-bottom:6px}
+.studio-dialog :is(input[type="checkbox"],input[type="radio"]) {accent-color:#078565}
+.studio-dialog button:is(.bg-scan-mint,.bg-blue-600):is(.h-10,.h-11,.h-12) {
+    background:#078565;color:white;border-radius:12px;min-height:44px;font-size:13px;font-weight:700;
+}
+.studio-dialog button:is(.bg-scan-mint,.bg-blue-600):is(.h-10,.h-11,.h-12):hover {background:#066e55}
+.studio-dialog button:disabled {opacity:.6}
+.studio-dialog .dialog-actions {
+    border-top:1px solid var(--line);padding-top:16px;display:flex;gap:10px;
+}
+.studio-dialog .dialog-actions button {min-height:44px;height:auto;flex:2;font-size:13px;border-radius:12px}
+.studio-dialog .dialog-actions button:first-child {flex:1;background:var(--soft);color:var(--ink)}
+.studio-dialog .dialog-actions button:first-child:hover {background:var(--line)}
+.studio-dialog .dialog-document {
+    display:flex;align-items:center;gap:13px;background:var(--soft);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px;text-align:left;min-width:0;
+}
+.dialog-document img {width:37px;height:49px;object-fit:contain;background:white;flex:none;border-radius:4px;box-shadow:0 1px 5px #10284824}
+.dialog-document strong,#readyFileNameText {display:block;font-size:14px;line-height:1.4;font-weight:650;color:var(--ink);overflow-wrap:anywhere;word-break:normal}
+.dialog-document small,#readyFileSizeText {display:block;font-size:12px;color:var(--muted);margin-top:3px}
+#confirmModalMessage,#readySaveHint {font-size:13px;color:var(--muted);line-height:1.6}
+#fileReadyModal #readyArchiveBtn {min-height:44px;color:var(--accent);background:var(--mint);border-color:transparent;font-size:13px}
+#fileReadyModal #readyArchiveBtn:hover {border-color:var(--accent)}
+#trashModal .dialog-heading {margin-right:8px}
+#trashModal button#emptyTrashBtn {white-space:normal;height:auto;min-height:34px;padding:5px 9px;line-height:1.3}
+#docMoreSheetModal button > [data-lucide] {color:var(--accent)}
+#docMoreSheetModal button.text-rose-600 > [data-lucide] {color:inherit}
+@media(max-width:639px) {
+    .studio-dialog.items-end > .modal-sheet-anim {border-radius:22px 22px 0 0}
+    .studio-dialog > .modal-sheet-anim.p-5 {padding:18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+    .studio-dialog .dialog-heading {font-size:16px}
+    .studio-dialog .dialog-heading > [data-lucide] {width:38px;height:38px;padding:9px;border-radius:13px}
+    .studio-dialog .dialog-heading:has(> [data-lucide]) {gap:8px}
+    #trashModal .dialog-heading {font-size:14px}
+}
