@@ -45,6 +45,7 @@
         };
     </script>
     <script src="./public/vendor/lucide.min.js"></script>
+    <script src="./public/scan-tools.js"></script>
     <script src="./public/vendor/jsQR.min.js"></script>
     <script src="./public/vendor/jspdf.umd.min.js"></script>
     <script src="./public/vendor/pdf.min.js"></script>
@@ -7954,6 +7955,8 @@
                     if (page && activeRedactRect && activeRedactRect.w > 0.015 && activeRedactRect.h > 0.015) {
                         page.redactions = page.redactions || [];
                         page.redactions.push(activeRedactRect);
+                        page.ocrText = '';
+                        delete page.ocrLayout;
                         selectedItem = { kind: 'redaction', index: page.redactions.length - 1 };
                         syncSelectedToolbarUI();
                         pushPageHistory(page);
@@ -9521,17 +9524,6 @@
             if (isCustom) customInput.focus();
         });
 
-        function sanitizePdfBuiltInText(str) {
-            return String(str || '')
-                .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ')
-                .replace(/ğ/g, 'g').replace(/Ğ/g, 'G')
-                .replace(/ü/g, 'u').replace(/Ü/g, 'U')
-                .replace(/ş/g, 's').replace(/Ş/g, 'S')
-                .replace(/ı/g, 'i').replace(/İ/g, 'I')
-                .replace(/ö/g, 'o').replace(/Ö/g, 'O')
-                .replace(/ç/g, 'c').replace(/Ç/g, 'C');
-        }
-
         async function buildPdfBlobFromPageIndices(indices, quality = 0.78, password = '', maxSide = 0, watermarkText = '') {
             const { jsPDF } = window.jspdf;
             const pdfOpts = { orientation: 'portrait', unit: 'mm', format: 'a4' };
@@ -9544,7 +9536,10 @@
             }
             const pdf = new jsPDF(pdfOpts);
             const includeSearchableText = !!document.getElementById('searchablePdfToggle')?.checked;
-            const cleanWatermark = sanitizePdfBuiltInText(watermarkText).trim().slice(0, 40);
+            const cleanWatermark = String(watermarkText || '').trim().slice(0, 40);
+            if (cleanWatermark || (includeSearchableText && indices.some(i => pages[i]?.ocrText))) {
+                await ScanTools.installFont(pdf);
+            }
 
             for (let i = 0; i < indices.length; i++) {
                 const pIdx = indices[i];
@@ -9570,18 +9565,7 @@
 
                 pdf.addImage(jpegData, 'JPEG', offsetX, offsetY, drawW, drawH);
 
-                if (includeSearchableText && page.ocrText && page.ocrText.trim()) {
-                    try {
-                        const cleanText = sanitizePdfBuiltInText(page.ocrText);
-                        pdf.setFontSize(10);
-                        const wrapped = pdf.splitTextToSize(cleanText, Math.max(40, drawW - 16));
-                        const maxLines = Math.min(wrapped.length, 55);
-                        const lineStep = Math.min(4.8, Math.max(3.2, (drawH - 20) / Math.max(1, maxLines)));
-                        for (let l = 0; l < maxLines; l++) {
-                            pdf.text(wrapped[l], offsetX + 8, offsetY + 12 + l * lineStep, { renderingMode: 'invisible' });
-                        }
-                    } catch (_) {}
-                }
+                if (includeSearchableText) ScanTools.textLayer(pdf,page,offsetX,offsetY,drawW,drawH);
 
                 if (cleanWatermark) {
                     try {
@@ -9617,7 +9601,8 @@
                 const watermarkText = wmPreset === '__CUSTOM__'
                     ? (document.getElementById('pdfWatermarkCustomInput')?.value || '').trim()
                     : wmPreset.trim();
-                if (!password && !watermarkText && currentDocId != null && !currentDocVectorPdfStale) {
+                if (!password && !watermarkText && !pages.some(p => p.redactions?.length)
+                    && !document.getElementById('searchablePdfToggle')?.checked && currentDocId != null && !currentDocVectorPdfStale) {
                     const docRec = archiveDocsCache.find(d => Number(d.id) === Number(currentDocId));
                     const samePageCount = !docRec || !Array.isArray(docRec.pages) || pages.length === docRec.pages.length;
                     if (samePageCount) {
