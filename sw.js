@@ -1,16 +1,17 @@
-const APP_CACHE = 'smartscan-app-v68';
+const APP_CACHE = 'smartscan-app-v69';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './public/page-transfer.js?v=1',
   './public/book-scan.js?v=1',
   './public/dialogs.css?v=1',
   './public/studio-edit.js?v=2',
   './manifest.json',
   './firebase-applet-config.json',
   './public/privacy.html',
-  './public/pdf-text-editor.js?v=49',
+  './public/pdf-text-editor.js?v=50',
   './public/icon.svg',
   './public/pwa-192x192.png',
   './public/pwa-512x512.png',
@@ -58,7 +59,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(APP_CACHE).then(async (cache) => {
-      const freshShellUrls = ['./', './index.html', './manifest.json', './public/pdf-text-editor.js?v=49'];
+      const freshShellUrls = ['./', './index.html', './manifest.json', './public/pdf-text-editor.js?v=50'];
       const assetUrls = PRECACHE_URLS.filter((u) => !freshShellUrls.includes(u));
       await cache.addAll(assetUrls);
       await Promise.all(
@@ -202,7 +203,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match('./public/pdf-text-editor.js?v=49')) || Response.error())
+        .catch(async () => (await caches.match(request)) || (await caches.match('./public/pdf-text-editor.js?v=50')) || Response.error())
     );
     return;
   }

@@ -3941,7 +3941,7 @@
                     req.onerror = () => resolve([]);
                 });
             },
-            async putDoc(record) {
+            async putDoc(record, pdf = null) {
                 let recordToStore = record;
                 if ((record?.folder || 'Genel') === 'Kilitli' && vaultPinHash && activeVaultCryptoKey && !record.isVaultEncrypted) {
                     recordToStore = await encryptVaultDocRecordForStorage(record);
@@ -3950,12 +3950,16 @@
                 let ok = false;
                 if (db) {
                     ok = await new Promise((resolve) => {
-                        const tx = db.transaction('docs', 'readwrite');
-                        tx.objectStore('docs').put(recordToStore);
+                        const tx = db.transaction(pdf ? ['docs','pdfBlobs'] : ['docs'], 'readwrite');
+                        tx.onabort = tx.onerror = () => resolve(false);
                         tx.oncomplete = () => resolve(true);
-                        tx.onerror = () => resolve(false);
+                        try {
+                            tx.objectStore('docs').put(recordToStore);
+                            if (pdf) tx.objectStore('pdfBlobs').put(pdf);
+                        } catch (_) { tx.abort(); }
                     });
                 }
+                if (!ok) return false;
                 if ((record?.folder || 'Genel') === 'Kilitli') {
                     if (typeof window.scheduleCloudDocDelete === 'function' && record?.id) {
                         window.scheduleCloudDocDelete(record.id);
@@ -3973,10 +3977,10 @@
                         const tx = db.transaction('docs', 'readwrite');
                         tx.objectStore('docs').delete(docId);
                         tx.oncomplete = () => resolve(true);
-                        tx.onerror = () => resolve(false);
+                        tx.onabort = tx.onerror = () => resolve(false);
                     });
                 }
-                if (typeof window.scheduleCloudDocDelete === 'function') {
+                if (ok && typeof window.scheduleCloudDocDelete === 'function') {
                     window.scheduleCloudDocDelete(docId);
                 }
                 return ok;
@@ -4000,7 +4004,7 @@
                     store.clear();
                     docsToStore.forEach(d => store.put(d));
                     tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
+                    tx.onabort = tx.onerror = () => resolve(false);
                 });
             },
             async putPdfBlob(docId, rawBytes, fileName = 'belge.pdf') {
@@ -4023,7 +4027,7 @@
                             updatedAt: Date.now()
                         });
                         tx.oncomplete = () => resolve(true);
-                        tx.onerror = () => resolve(false);
+                        tx.onabort = tx.onerror = () => resolve(false);
                     });
                 } catch (_) {
                     return false;
@@ -4055,7 +4059,7 @@
                         const tx = db.transaction('pdfBlobs', 'readwrite');
                         tx.objectStore('pdfBlobs').delete(key);
                         tx.oncomplete = () => resolve(true);
-                        tx.onerror = () => resolve(false);
+                        tx.onabort = tx.onerror = () => resolve(false);
                     } catch (_) {
                         resolve(false);
                     }
@@ -4069,7 +4073,7 @@
                         const tx = db.transaction('pdfBlobs', 'readwrite');
                         tx.objectStore('pdfBlobs').clear();
                         tx.oncomplete = () => resolve(true);
-                        tx.onerror = () => resolve(false);
+                        tx.onabort = tx.onerror = () => resolve(false);
                     } catch (_) {
                         resolve(false);
                     }
@@ -4098,7 +4102,7 @@
                     const tx = db.transaction('kv', 'readwrite');
                     tx.objectStore('kv').put({ key, value });
                     tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
+                    tx.onabort = tx.onerror = () => resolve(false);
                 });
             },
             async init() {
@@ -4317,10 +4321,9 @@
             });
             const docId = existingDocId != null ? Number(existingDocId) : Date.now();
             const safeFileName = `${title}.pdf`;
-            let savedBlob = false;
-            if (rawPdfBytes && folder !== 'Kilitli') {
-                savedBlob = await SmartScanDB.putPdfBlob(docId, rawPdfBytes, safeFileName);
-            }
+            if (pageCount && compactPages.length !== pageCount) return null;
+            const savedBlob = Boolean(rawPdfBytes && folder !== 'Kilitli');
+            const pdf = savedBlob ? {id:docId, bytes:new Uint8Array(rawPdfBytes), fileName:safeFileName, updatedAt:Date.now()} : null;
             const record = {
                 id: docId,
                 title,
@@ -4353,11 +4356,12 @@
                 record.cloudBackupEnabled = false;
                 docs.unshift(record);
             }
+            if (!await SmartScanDB.putDoc(docs[existingIdx >= 0 ? existingIdx : 0], pdf)) return null;
             archiveDocsCache = docs;
             if (Number(currentDocId) === Number(docId)) {
                 currentDocVectorPdfStale = false;
             }
-            await SmartScanDB.putDoc(existingIdx >= 0 ? docs[existingIdx] : record);
+
             syncFolderSelects();
             if (typeof renderHomeDashboard === 'function') {
                 renderHomeDashboard('');
@@ -4414,6 +4418,18 @@
             }, 80);
         };
 
+        // Older editor versions kept only 30 thumbnails alongside the complete PDF.
+        async function completeArchivePages(record) {
+            if (!record.hasEditablePdf || !(record.pdfPageCount > record.pages.length)) return record.pages;
+            const file = await SmartScanDB.getPdfBlob(record.id);
+            const restored = file?.bytes && await SmartScanPdfEditor.renderArchivePagesFromPdfBytes(file.bytes);
+            if (restored?.length !== record.pdfPageCount) {
+                showToast('Tüm PDF sayfaları okunamadı. Orijinal kayıt korundu.', 'error');
+                return null;
+            }
+            return restored;
+        }
+
         async function openArchivedDocument(docRecord) {
             if (!docRecord) return;
             if ((docRecord.folder || 'Genel') === 'Kilitli' && vaultPinHash && !isVaultUnlocked) {
@@ -4432,6 +4448,9 @@
                 docRecord = decrypted;
             }
             if (!docRecord.pages || docRecord.pages.length === 0) return;
+            const complete = await completeArchivePages(docRecord);
+            if (!complete) return;
+            docRecord = {...docRecord,pages:complete};
             pages = [];
             activePageIndex = -1;
             selectedItem = null;
@@ -4490,15 +4509,29 @@
 
         async function moveDocumentToTrash(docRecord) {
             if (!docRecord) return;
-            archiveDocsCache = archiveDocsCache.filter(d => d.id !== docRecord.id);
-            await SmartScanDB.deleteDoc(docRecord.id);
+
             let trashRecord = docRecord;
             if ((docRecord.folder || 'Genel') === 'Kilitli' && vaultPinHash && activeVaultCryptoKey && !docRecord.isVaultEncrypted) {
                 trashRecord = await encryptVaultDocRecordForStorage(docRecord);
             }
-            trashDocsCache = [{ ...trashRecord, deletedAt: Date.now() }, ...trashDocsCache.filter(t => t.id !== docRecord.id)].slice(0, 50);
-            await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
+            const next = [{ ...trashRecord, deletedAt: Date.now() }, ...trashDocsCache.filter(t => t.id !== docRecord.id)];
+            if (!await persistTrash(next)) return false;
+            if (!await SmartScanDB.deleteDoc(docRecord.id)) {
+                showToast('Arşivden silinemedi. Belge korundu.', 'error');
+                return false;
+            }
+            archiveDocsCache = archiveDocsCache.filter(d => d.id !== docRecord.id);
             syncTrashAndVaultBadges();
+            return true;
+        }
+
+        async function persistTrash(next) {
+            if (!await SmartScanDB.setKV(TRASH_DOCS_KEY, next).catch(() => false)) {
+                showToast('Çöp kutusu güncellenemedi. Depolama alanını kontrol edin.', 'error');
+                return false;
+            }
+            trashDocsCache = next;
+            return true;
         }
 
         function deleteArchivedDocumentById(docId) {
@@ -4509,7 +4542,7 @@
                 message: `"${target.title || 'Bu belge'}" Son Silinenler klasörüne taşınacak. İstediğiniz zaman geri yükleyebilirsiniz.`,
                 okLabel: 'Çöpe Taşı',
                 onConfirm: async () => {
-                    await moveDocumentToTrash(target);
+                    if (!await moveDocumentToTrash(target)) return;
                     if (currentDocId === docId) {
                         currentDocId = null;
                         isCurrentDocSaved = false;
@@ -5035,7 +5068,7 @@
             pages = [];
             activePageIndex = -1;
             cachedBaseState = { key: '', canvas: null };
-            currentDocId = Date.now() + Math.random();
+            beginNewDocument();
             currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
             document.getElementById('docTitleInput').value = `Birlestirilmis_${chosenDocs.length}_Belge`;
 
@@ -5929,6 +5962,14 @@
             });
         }, { passive: true });
 
+        function beginNewDocument() {
+            currentDocId = Date.now() + Math.random();
+            currentDocTags = [];
+            isCurrentDocFavorite = false;
+            isCurrentDocSaved = false;
+            currentDocVectorPdfStale = true;
+        }
+
         async function returnToHomeDashboard() {
             window.stopStudioEdit?.();
             if (pages.length > 0) {
@@ -5937,11 +5978,10 @@
                     id: currentDocId || Date.now(),
                     title,
                     folder: currentDocFolder || 'Genel',
-                    pages: pages.map(p => ({ dataUrl: p.processedDataUrl, ocrText: p.ocrText || '' }))
+                    tags: [...currentDocTags], isFavorite: isCurrentDocFavorite,
+                    pages: pages.map(p => ({ dataUrl: p.processedDataUrl, inlineLines: p.redactions?.length || p.straighten ? null : p.inlineLines, ocrText: p.ocrText || '' }))
                 };
-                if (isCurrentDocSaved) {
-                    await saveCurrentDocumentToArchive(currentDocFolder);
-                }
+                if (isCurrentDocSaved && !await saveCurrentDocumentToArchive(currentDocFolder)) return false;
             }
             await releaseReaderWakeLock();
             document.body.classList.remove('reader-landscape-compact');
@@ -7408,6 +7448,7 @@
                     const activeId = pages[activePageIndex]?.id;
                     const [moved] = pages.splice(dragPageIndex, 1);
                     pages.splice(idx, 0, moved);
+                    currentDocVectorPdfStale = true;
                     activePageIndex = pages.findIndex(p => p.id === activeId);
                     if (activePageIndex < 0) activePageIndex = idx;
                     dragPageIndex = -1;
@@ -7428,6 +7469,7 @@
                         const tmp = pages[i - 1];
                         pages[i - 1] = pages[i];
                         pages[i] = tmp;
+                        currentDocVectorPdfStale = true;
                         activePageIndex = i - 1;
                         renderPageThumbnails();
                         loadActivePageToEditor();
@@ -7443,6 +7485,7 @@
                         const tmp = pages[i + 1];
                         pages[i + 1] = pages[i];
                         pages[i] = tmp;
+                        currentDocVectorPdfStale = true;
                         activePageIndex = i + 1;
                         renderPageThumbnails();
                         loadActivePageToEditor();
@@ -7466,6 +7509,7 @@
                                 const removeIdx = pages.findIndex(p => p.id === targetPage.id);
                                 if (removeIdx >= 0) {
                                     pages.splice(removeIdx, 1);
+                                    currentDocVectorPdfStale = true;
                                 }
                                 deletingPageIds.delete(targetPage.id);
                                 activePageIndex = Math.min(activePageIndex, pages.length - 1);
@@ -8554,7 +8598,8 @@
         document.getElementById('splitBookPageBtn').addEventListener('click', async () => {
             if (activePageIndex < 0) return;
             renderProcessedCanvas(false);
-            const fullImg = await loadImageFromSrc(pages[activePageIndex].processedDataUrl);
+            const idx = activePageIndex, original = pages[idx];
+            const fullImg = await loadImageFromSrc(original.processedDataUrl);
             const halfW = Math.floor(fullImg.width / 2);
 
             const leftC = document.createElement('canvas');
@@ -8570,9 +8615,14 @@
             const leftImg = await loadImageFromSrc(leftC.toDataURL('image/jpeg', 0.92));
             const rightImg = await loadImageFromSrc(rightC.toDataURL('image/jpeg', 0.92));
 
-            pages.splice(activePageIndex, 1);
-            addImageAsPage(leftImg, true);
-            addImageAsPage(rightImg, true);
+            if (pages[idx] !== original || activePageIndex !== idx) return;
+            addImageAsPage(leftImg, true, '', true);
+            addImageAsPage(rightImg, true, '', true);
+            const halves = pages.splice(-2);
+            pages.splice(idx, 1, ...halves);
+            activePageIndex = idx;
+            renderPageThumbnails();
+            loadActivePageToEditor();
             showToast('Çift sayfa iki ayrı sayfa olarak bölündü.');
         });
 
@@ -8639,9 +8689,9 @@
             renderProcessedCanvas(false);
             pushPageHistory(pages[activePageIndex]);
             if (isCurrentDocSaved) {
-                await saveCurrentDocumentToArchive(currentDocFolder);
+                if (!await saveCurrentDocumentToArchive(currentDocFolder)) return false;
             }
-            showToast('Filtre ve renk ayarları kaydedildi.');
+            showToast(isCurrentDocSaved ? 'Filtre ve renk ayarları kaydedildi.' : 'Filtre uygulandı. Belgeyi saklamak için Kaydet’e basın.');
         });
 
         // --- ETKİLEŞİM MODU (SEÇ / KARART / KALEM), İMZA, TARİH & KLASÖR ---
@@ -9061,7 +9111,7 @@
                 }
 
                 if (pages.length === 0) {
-                    currentDocId = Date.now() + Math.random();
+                    beginNewDocument();
                     currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
                     const nowTag = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
                     document.getElementById('docTitleInput').value = `Tarama_${nowTag}`;
@@ -9885,7 +9935,7 @@
                 if (!password && !watermarkText && currentDocId != null && !currentDocVectorPdfStale) {
                     const docRec = archiveDocsCache.find(d => Number(d.id) === Number(currentDocId));
                     const samePageCount = !docRec || !Array.isArray(docRec.pages) || pages.length === docRec.pages.length;
-                    if (samePageCount) {
+                    if (samePageCount && docRec?.hasEditablePdf) {
                         const storedPdf = await SmartScanDB.getPdfBlob(currentDocId);
                         if (storedPdf && storedPdf.bytes) {
                             const outBlob = new Blob([storedPdf.bytes], { type: 'application/pdf' });
@@ -10346,7 +10396,7 @@
             const title = document.getElementById('docTitleInput').value.trim() || 'SmartScan_Paket';
             const pkg = {
                 title,
-                pages: pages.map(p => ({ dataUrl: p.processedDataUrl, ocrText: p.ocrText || '' }))
+                pages: pages.map(p => ({ dataUrl: p.processedDataUrl, inlineLines: p.redactions?.length || p.straighten ? null : p.inlineLines, ocrText: p.ocrText || '' }))
             };
             const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
             await deliverGeneratedFile(blob, `${title}.smartscan`, 'application/json');
@@ -10470,7 +10520,7 @@
             await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 20)));
 
             if (startPageCount === 0) {
-                currentDocId = Date.now() + Math.random();
+                beginNewDocument();
                 currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
                 const cleanBase = files[0].name.replace(/\.[^/.]+$/, '');
                 if (cleanBase) document.getElementById('docTitleInput').value = cleanBase;
@@ -10931,7 +10981,7 @@
             document.getElementById('docTitleInput').value = nextTitle;
             document.getElementById('renameDocModal')?.classList.add('hidden');
             if (isCurrentDocSaved) {
-                await saveCurrentDocumentToArchive(currentDocFolder);
+                if (!await saveCurrentDocumentToArchive(currentDocFolder)) return false;
             }
             showToast(`Belge "${nextTitle}" olarak yeniden adlandırıldı.`);
         });
@@ -10997,7 +11047,7 @@
             if (pages.length === 0) return;
             isCurrentDocFavorite = !isCurrentDocFavorite;
             syncDocMoreSheetHeader();
-            await saveCurrentDocumentToArchive(currentDocFolder);
+            if (!await saveCurrentDocumentToArchive(currentDocFolder)) return false;
             renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
             showToast(isCurrentDocFavorite ? 'Belge favorilere eklendi.' : 'Belge favorilerden çıkarıldı.');
         });
@@ -11229,9 +11279,9 @@
                     if (currentDocId) {
                         const existing = archiveDocsCache.find(d => d.id === currentDocId);
                         if (existing) {
-                            await moveDocumentToTrash(existing);
+                            if (!await moveDocumentToTrash(existing)) return;
                         } else if (pages.length > 0) {
-                            await moveDocumentToTrash({
+                            if (!await moveDocumentToTrash({
                                 id: currentDocId,
                                 title,
                                 folder: currentDocFolder || 'Genel',
@@ -11241,8 +11291,8 @@
                                 isFavorite: Boolean(isCurrentDocFavorite),
                                 pageCount: pages.length,
                                 thumbnail: pages[0]?.processedDataUrl || '',
-                                pages: pages.map(p => ({ dataUrl: p.processedDataUrl, ocrText: p.ocrText || '' }))
-                            });
+                                pages: pages.map(p => ({ dataUrl: p.processedDataUrl, inlineLines: p.redactions?.length || p.straighten ? null : p.inlineLines, ocrText: p.ocrText || '' }))
+                            })) return;
                         }
                     }
                     currentDocId = null;
@@ -11774,10 +11824,9 @@
                     if (restoredRaw.isVaultEncrypted && isVaultUnlocked && activeVaultCryptoKey) {
                         restoredDoc = await decryptVaultDocRecord(restoredRaw);
                     }
-                    trashDocsCache = trashDocsCache.filter(d => d.id !== id);
-                    await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
+                    if (!await SmartScanDB.putDoc(restoredDoc)) return showToast('Belge geri yüklenemedi.', 'error');
+                    if (!await persistTrash(trashDocsCache.filter(d => d.id !== id))) return;
                     archiveDocsCache = [restoredDoc, ...archiveDocsCache.filter(d => d.id !== id)];
-                    await SmartScanDB.putDoc(restoredDoc);
                     syncTrashAndVaultBadges();
                     renderTrashModalUI();
                     renderHomeDashboard(document.getElementById('globalSearchInput')?.value.trim().toLowerCase() || '');
@@ -11790,8 +11839,7 @@
             listEl.querySelectorAll('[data-purge-trash]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const id = Number(btn.dataset.purgeTrash);
-                    trashDocsCache = trashDocsCache.filter(d => d.id !== id);
-                    await SmartScanDB.setKV(TRASH_DOCS_KEY, trashDocsCache);
+                    if (!await persistTrash(trashDocsCache.filter(d => d.id !== id))) return;
                     await SmartScanDB.deletePdfBlob(id);
                     syncTrashAndVaultBadges();
                     renderTrashModalUI();
@@ -11819,11 +11867,9 @@
                 message: `Çöp kutusundaki ${trashDocsCache.length} belge kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
                 okLabel: 'Kalıcı Sil',
                 onConfirm: async () => {
-                    for (const d of trashDocsCache) {
-                        await SmartScanDB.deletePdfBlob(d.id);
-                    }
-                    trashDocsCache = [];
-                    await SmartScanDB.setKV(TRASH_DOCS_KEY, []);
+                    const removed = trashDocsCache;
+                    if (!await persistTrash([])) return;
+                    for (const d of removed) await SmartScanDB.deletePdfBlob(d.id);
                     syncTrashAndVaultBadges();
                     renderTrashModalUI();
                     showToast('Çöp kutusu boşaltıldı.');
@@ -12994,27 +13040,13 @@
             const activeId = pages[activePageIndex]?.id;
             const [moved] = pages.splice(fromIdx, 1);
             pages.splice(toIdx, 0, moved);
+            currentDocVectorPdfStale = true;
             activePageIndex = pages.findIndex(p => p.id === activeId);
             if (activePageIndex < 0) activePageIndex = toIdx;
             renderPageThumbnails();
             loadActivePageToEditor();
 
-            if (currentDocId) {
-                const idx = archiveDocsCache.findIndex(d => d.id === currentDocId);
-                if (idx >= 0) {
-                    const reorderedArchivePages = pages.map(p => ({
-                        dataUrl: p.processedDataUrl,
-                        ocrText: p.ocrText || ''
-                    }));
-                    archiveDocsCache[idx] = {
-                        ...archiveDocsCache[idx],
-                        pages: reorderedArchivePages,
-                        thumbnail: reorderedArchivePages[0]?.dataUrl || archiveDocsCache[idx].thumbnail,
-                        updatedAt: Date.now()
-                    };
-                    await SmartScanDB.putDoc(archiveDocsCache[idx]);
-                }
-            }
+            if (isCurrentDocSaved) await saveCurrentDocumentToArchive(currentDocFolder);
         }
 
         function renderReorderPagesModalUI() {
@@ -13288,7 +13320,7 @@
             e.target.value = '';
             if (files.length === 0) return;
             if (pages.length > 0) {
-                await returnToHomeDashboard();
+                if (await returnToHomeDashboard() === false) return;
             }
             await handleImportedFiles(files);
             if (pages.length > 0) {
@@ -13299,7 +13331,7 @@
                 }
                 setEditorViewMode('edit');
                 activateEditorTab('crop');
-                await saveCurrentDocumentToArchive(currentDocFolder || 'Genel');
+                if (!await saveCurrentDocumentToArchive(currentDocFolder || 'Genel')) return;
                 showToast('Görseller kaydedildi ve düzenleme alanına açıldı. İşiniz bitince Kaydet veya PDF Kaydet & Paylaş ile indirebilirsiniz.');
             }
         });
@@ -13369,7 +13401,7 @@
             const prevDocTitle = document.getElementById('docTitleInput')?.value || '';
 
             if (!hadOpenDoc) {
-                currentDocId = Date.now() + Math.random();
+                beginNewDocument();
                 currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Genel';
                 document.getElementById('docTitleInput').value = docTitle;
             }
@@ -13522,7 +13554,7 @@
                 drawCenteredCard(backImg, 940, 620);
 
                 if (pages.length === 0) {
-                    currentDocId = Date.now() + Math.random();
+                    beginNewDocument();
                     currentDocFolder = selectedHomeFolder !== 'ALL' ? selectedHomeFolder : 'Kimlik & Resmi';
                     document.getElementById('docTitleInput').value = 'Kimlik_Kopyasi';
                 }
@@ -14501,7 +14533,8 @@
                 (snap) => {
                     if (currentCloudUser?.uid !== uid) return;
                     cloudInboxList = snap.docs
-                        .map(d => ({ ...d.data(), _docId: d.id }))
+                        .filter(d => !PageTransfer.isPart(d.id))
+                        .map(d => ({ ...d.data(), _docId: d.id, pageCount: PageTransfer.sharedCount(d.data()) }))
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
                     notifyIncomingDocuments(uid,cloudInboxList);
@@ -14511,14 +14544,14 @@
 
             const sentQuery = query(
                 collection(fbDb, 'sharedDocuments'),
-                where('senderUid', '==', uid),
-                limit(50)
+                where('senderUid', '==', uid)
             );
             unsubSent = onSnapshot(
                 sentQuery,
                 (snap) => {
                     cloudSentList = snap.docs
-                        .map(d => ({ ...d.data(), _docId: d.id }))
+                        .filter(d => !PageTransfer.isPart(d.id))
+                        .map(d => ({ ...d.data(), _docId: d.id, pageCount: PageTransfer.sharedCount(d.data()) }))
                         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
                     renderSharedDocsListsUI();
                 },
@@ -14679,7 +14712,7 @@
                     maxSide = Math.round(maxSide * 0.8);
                     quality = Math.max(0.45, quality - 0.1);
                 }
-                return dataUrl.slice(0, MAX_LEN);
+                throw Error("Sayfa sıkıştırılamadı");
             } catch (_) {
                 return dataUrl;
             }
@@ -14795,11 +14828,8 @@
                 }
                 rawTitle = found.title || 'SmartScan_Belge';
                 rawFolder = found.folder || 'Genel';
-                sourcePages = found.pages.map(p => ({ dataUrl: p.dataUrl, ocrText: p.ocrText || '' }));
-            }
-
-            if (sourcePages.length > 50) {
-                sourcePages = sourcePages.slice(0, 50);
+                sourcePages = await completeArchivePages(found);
+                if (!sourcePages) return;
             }
 
             const btn = document.getElementById('confirmSendDocToFriendBtn');
@@ -14814,7 +14844,7 @@
 
             try {
                 const { doc, writeBatch, serverTimestamp } = window.FirebaseSDK;
-                const shareId = `sh_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                const shareId = `sh_${crypto.randomUUID()}_n${sourcePages.length}`;
                 const compressedPages = [];
                 for (let i = 0; i < sourcePages.length; i++) {
                     if (progressEl) progressEl.textContent = `Sayfa sıkıştırılıyor (${i + 1}/${sourcePages.length})...`;
@@ -14828,7 +14858,6 @@
 
                 if (progressEl) progressEl.textContent = 'Arkadaşınıza gönderiliyor...';
                 const nowTs = serverTimestamp();
-                const parentRef = doc(fbDb, 'sharedDocuments', shareId);
                 const parentPayload = {
                     shareId,
                     senderUid: currentCloudUser.uid,
@@ -14845,41 +14874,7 @@
                     updatedAt: nowTs
                 };
 
-                // Write parent + first batch of pages cleanly (max 15 ops per batch for payload safety)
-                const firstChunk = compressedPages.slice(0, 10);
-                const firstBatch = writeBatch(fbDb);
-                firstBatch.set(parentRef, parentPayload);
-                for (const pg of firstChunk) {
-                    const pageId = `p_${String(pg.pageIndex).padStart(3, '0')}`;
-                    firstBatch.set(doc(fbDb, 'sharedDocuments', shareId, 'pages', pageId), {
-                        shareId,
-                        senderUid: currentCloudUser.uid,
-                        recipientUid: friend.friendUid,
-                        pageIndex: pg.pageIndex,
-                        imageData: pg.imageData,
-                        ocrText: pg.ocrText,
-                        createdAt: nowTs
-                    });
-                }
-                await firstBatch.commit();
-
-                for (let start = 10; start < compressedPages.length; start += 10) {
-                    const nextChunk = compressedPages.slice(start, start + 10);
-                    const nextBatch = writeBatch(fbDb);
-                    for (const pg of nextChunk) {
-                        const pageId = `p_${String(pg.pageIndex).padStart(3, '0')}`;
-                        nextBatch.set(doc(fbDb, 'sharedDocuments', shareId, 'pages', pageId), {
-                            shareId,
-                            senderUid: currentCloudUser.uid,
-                            recipientUid: friend.friendUid,
-                            pageIndex: pg.pageIndex,
-                            imageData: pg.imageData,
-                            ocrText: pg.ocrText,
-                            createdAt: nowTs
-                        });
-                    }
-                    await nextBatch.commit();
-                }
+                await PageTransfer.upload(PageTransfer.shared('senderUid',parentPayload.senderUid),parentPayload,compressedPages);
 
                 document.getElementById('sendDocToFriendModal')?.classList.add('hidden');
                 showToast(`"${parentPayload.title}" ${friend.displayName} adlı arkadaşınıza gönderildi!`);
@@ -14901,37 +14896,15 @@
             const { collection, query, where, getDocs, doc, updateDoc, serverTimestamp } = window.FirebaseSDK;
             const isRecipient = docMeta.recipientUid === currentCloudUser.uid;
             const filterField = isRecipient ? 'recipientUid' : 'senderUid';
-            const pagesPath = `sharedDocuments/${shareId}/pages`;
 
             showToast('Paylaşılan belge indiriliyor...');
-            let pageSnap = null;
+            let downloadedPages;
             try {
-                pageSnap = await getDocs(query(collection(fbDb, 'sharedDocuments', shareId, 'pages'), where(filterField, '==', currentCloudUser.uid)));
+                downloadedPages = await PageTransfer.download(PageTransfer.shared(filterField,currentCloudUser.uid),docMeta);
+                if (!downloadedPages) return showToast('Tüm sayfalar henüz hazır değil. Lütfen tekrar deneyin.', 'error');
+                for (const page of downloadedPages) await loadImageFromSrc(page.dataUrl);
             } catch (error) {
-                showToast('Belge sayfaları indirilemedi.', 'error');
-                handleFirestoreError(error, OperationType.LIST, pagesPath);
-                return;
-            }
-
-            const downloadedPages = pageSnap.docs
-                .map(d => d.data())
-                .sort((a, b) => (a.pageIndex || 0) - (b.pageIndex || 0))
-                .map(p => ({ dataUrl: p.imageData, ocrText: p.ocrText || '' }));
-
-            if (downloadedPages.length === 0) {
-                showToast('Belgede sayfa bulunamadı.', 'error');
-                return;
-            }
-
-            if (isRecipient && docMeta.status === 'sent') {
-                try {
-                    await updateDoc(doc(fbDb, 'sharedDocuments', shareId), {
-                        status: 'received',
-                        updatedAt: serverTimestamp()
-                    });
-                } catch (error) {
-                    handleFirestoreError(error, OperationType.UPDATE, `sharedDocuments/${shareId}`);
-                }
+                return showToast('Belge eksiksiz indirilemedi. Lütfen tekrar deneyin.', 'error');
             }
 
             const nowStr = new Date().toLocaleString('tr-TR', {
@@ -14949,8 +14922,15 @@
                 pages: downloadedPages
             };
 
+            if (!await SmartScanDB.putDoc(localRecord)) return showToast('Gelen belge kaydedilemedi.', 'error');
             archiveDocsCache = [localRecord, ...archiveDocsCache];
-            await SmartScanDB.putDoc(localRecord);
+            if (isRecipient && docMeta.status === 'sent') {
+                try {
+                    await updateDoc(doc(fbDb, 'sharedDocuments', shareId), {status:'received',updatedAt:serverTimestamp()});
+                } catch (error) {
+                    handleFirestoreError(error, OperationType.UPDATE, `sharedDocuments/${shareId}`);
+                }
+            }
             syncFolderSelects();
             renderHomeDashboard();
             await openArchivedDocument(localRecord);
@@ -14967,11 +14947,7 @@
                     const docMeta = cloudInboxList.find(d => d.shareId === shareId) || cloudSentList.find(d => d.shareId === shareId);
                     const filterField = docMeta && docMeta.recipientUid === currentCloudUser.uid ? 'recipientUid' : 'senderUid';
                     try {
-                        const pageSnap = await getDocs(query(collection(fbDb, 'sharedDocuments', shareId, 'pages'), where(filterField, '==', currentCloudUser.uid)));
-                        const batch = writeBatch(fbDb);
-                        pageSnap.docs.forEach(d => batch.delete(d.ref));
-                        batch.delete(doc(fbDb, 'sharedDocuments', shareId));
-                        await batch.commit();
+                        await PageTransfer.erase(PageTransfer.shared(filterField,currentCloudUser.uid),docMeta);
                         showToast('Paylaşılan belge silindi.');
                     } catch (error) {
                         showToast('Belge silinemedi.', 'error');
@@ -15339,14 +15315,15 @@
                     const { doc, getDoc, collection, query, where, getDocs, writeBatch, serverTimestamp } = window.FirebaseSDK;
                     const uid = currentCloudUser.uid;
                     const docId = getCloudSafeDocId(record.id);
-                    const pagesToSync = record.pages.slice(0, 50);
+                    const pagesToSync = await completeArchivePages(record);
+                    if (!pagesToSync) return false;
                     const compressedPages = [];
                     for (let i = 0; i < pagesToSync.length; i++) {
                         const dataUrl = await compressDataUrlForFirestoreShare(pagesToSync[i]?.dataUrl || '');
-                        if (!dataUrl || dataUrl.length < 20) continue;
+                        if (!dataUrl || dataUrl.length < 30 || dataUrl.length > 900000) return false;
                         compressedPages.push({
                             pageIndex: i,
-                            imageData: dataUrl.slice(0, 900000),
+                            imageData: dataUrl,
                             ocrText: String(pagesToSync[i]?.ocrText || '').slice(0, 60000)
                         });
                     }
@@ -15371,59 +15348,15 @@
                         return false;
                     }
 
-                    const batch = writeBatch(fbDb);
-                    if (existingSnap && existingSnap.exists()) {
-                        let oldPageSnap = null;
-                        try {
-                            oldPageSnap = await getDocs(query(
-                                collection(fbDb, 'users', uid, 'documents', docId, 'pages'),
-                                where('ownerUid', '==', uid)
-                            ));
-                        } catch (_) {}
-                        if (oldPageSnap) {
-                            oldPageSnap.docs.forEach(d => batch.delete(d.ref));
-                        }
-                        batch.update(docRef, {
-                            title: cleanTitle,
-                            folder: cleanFolder,
-                            date: cleanDate,
-                            isFavorite: Boolean(record.isFavorite),
-                            tags: cleanTags,
-                            pageCount: compressedPages.length,
-                            clientUpdatedAt,
-                            updatedAt: serverTimestamp()
-                        });
-                    } else {
-                        batch.set(docRef, {
-                            docId,
-                            ownerUid: uid,
-                            localId: String(record.id).slice(0, 48),
-                            title: cleanTitle,
-                            folder: cleanFolder,
-                            date: cleanDate,
-                            isFavorite: Boolean(record.isFavorite),
-                            tags: cleanTags,
-                            pageCount: compressedPages.length,
-                            clientUpdatedAt,
-                            createdAt: serverTimestamp(),
-                            updatedAt: serverTimestamp()
-                        });
-                    }
-
-                    compressedPages.forEach((pg, idx) => {
-                        const pageRef = doc(fbDb, 'users', uid, 'documents', docId, 'pages', `p_${idx}`);
-                        batch.set(pageRef, {
-                            docId,
-                            ownerUid: uid,
-                            pageIndex: idx,
-                            imageData: pg.imageData,
-                            ocrText: pg.ocrText,
-                            createdAt: serverTimestamp()
-                        });
-                    });
-
                     try {
-                        await batch.commit();
+                        const conn = PageTransfer.backup(uid);
+                        const old = existingSnap?.exists() ? await conn.read(docId) : null;
+                        await PageTransfer.upload(conn,{
+                            docId, ownerUid:uid, localId:String(record.id).slice(0,48),
+                            title:cleanTitle, folder:cleanFolder, date:cleanDate,
+                            isFavorite:Boolean(record.isFavorite), tags:cleanTags,
+                            clientUpdatedAt,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+                        },compressedPages,old);
                         return true;
                     } catch (error) {
                         console.warn('Bulut belge yedekleme hatası:', error);
@@ -15438,14 +15371,7 @@
                     const uid = currentCloudUser.uid;
                     const docId = getCloudSafeDocId(localDocId);
                     try {
-                        const pageSnap = await getDocs(query(
-                            collection(fbDb, 'users', uid, 'documents', docId, 'pages'),
-                            where('ownerUid', '==', uid)
-                        ));
-                        const batch = writeBatch(fbDb);
-                        pageSnap.docs.forEach(d => batch.delete(d.ref));
-                        batch.delete(doc(fbDb, 'users', uid, 'documents', docId));
-                        await batch.commit();
+                        await PageTransfer.erase(PageTransfer.backup(uid),{docId});
                         return true;
                     } catch (error) {
                         console.warn('Bulut belge silme hatası:', error);
@@ -15582,12 +15508,12 @@
                         const uid = currentCloudUser.uid;
                         const docsSnap = await getDocs(query(
                             collection(fbDb, 'users', uid, 'documents'),
-                            where('ownerUid', '==', uid),
-                            limit(100)
+                            where('ownerUid', '==', uid)
                         ));
 
                         const cloudMap = new Map();
                         docsSnap.docs.forEach(d => {
+                            if (PageTransfer.isPart(d.id)) return;
                             const data = d.data();
                             if ((data.folder || 'Genel') !== 'Kilitli') {
                                 cloudMap.set(data.docId || d.id, data);
@@ -15621,15 +15547,9 @@
                             const cloudUpdated = Number(cDoc.clientUpdatedAt || 0);
                             const localUpdated = Number(localDoc?.updatedAt || 0);
                             if (!localDoc || cloudUpdated > localUpdated + 1500) {
-                                const pageSnap = await getDocs(query(
-                                    collection(fbDb, 'users', uid, 'documents', cloudDocId, 'pages'),
-                                    where('ownerUid', '==', uid)
-                                ));
-                                const downloadedPages = pageSnap.docs
-                                    .map(p => p.data())
-                                    .sort((a, b) => (a.pageIndex || 0) - (b.pageIndex || 0))
-                                    .map(p => ({ dataUrl: p.imageData, ocrText: p.ocrText || '' }));
-
+                                const downloadedPages = await PageTransfer.download(PageTransfer.backup(uid),cDoc);
+                                if (!downloadedPages) throw Error('Bulut belgesinde eksik sayfalar var.');
+                                for (const page of downloadedPages) await loadImageFromSrc(page.dataUrl);
                                 if (downloadedPages.length > 0) {
                                     const localRecord = {
                                         id: localDoc ? localDoc.id : parseLocalIdFromCloudDoc(cDoc),
@@ -15646,7 +15566,7 @@
                                     };
                                     isApplyingCloudSync = true;
                                     try {
-                                        await SmartScanDB.putDoc(localRecord);
+                                        if (!await SmartScanDB.putDoc(localRecord)) throw Error('Bulut belgesi kaydedilemedi.');
                                     } finally {
                                         isApplyingCloudSync = false;
                                     }
@@ -15676,7 +15596,8 @@
                             const cloudUpdated = Number(cDoc?.clientUpdatedAt || 0);
                             if (!cDoc || localUpdated > cloudUpdated + 1500) {
                                 const ok = await uploadLocalDocToCloud(localDoc);
-                                if (ok) uploadedCount++;
+                                if (!ok) throw Error('Yedekleme tamamlanamadı.');
+                                uploadedCount++;
                             }
                         }
 
@@ -16723,7 +16644,7 @@
             const validFiles = Array.from(files || []).filter(Boolean);
             if (validFiles.length === 0) return;
             if (pages.length > 0 && typeof returnToHomeDashboard === 'function') {
-                await returnToHomeDashboard();
+                if (await returnToHomeDashboard() === false) return;
             }
             await handleImportedFiles(validFiles);
         }
@@ -17019,7 +16940,8 @@
 
         initSmartScanApp();
     </script>
-    <script src="./public/pdf-text-editor.js?v=49" defer></script>
+    <script src="./public/pdf-text-editor.js?v=50" defer></script>
+    <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/book-scan.js?v=1"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
