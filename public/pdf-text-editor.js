@@ -1944,7 +1944,7 @@
         try {
             doc = await window.pdfjsLib.getDocument({ data: pdfBytes.slice(0) }).promise;
             const total = doc.numPages || 1;
-            const maxSnapPages = Math.min(total, 30);
+            const maxSnapPages = total;
             const targetWidth = total > 12 ? 860 : 960;
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
@@ -1958,14 +1958,14 @@
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 await page.render({ canvasContext: ctx, viewport: vp }).promise;
-                let pageText = '';
-                if (p <= 5) {
-                    try {
-                        const tc = await page.getTextContent({ normalizeWhitespace: true });
-                        pageText = (tc.items || []).map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
-                    } catch (_) {}
-                }
-                compactPages.push({ dataUrl: canvas.toDataURL('image/jpeg', 0.8), ocrText: pageText });
+                let pageText = '', inlineLines;
+                try {
+                    const tc = await page.getTextContent({ normalizeWhitespace: true });
+                    pageText = (tc.items || []).map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+                    if (pageText) inlineLines = await window.SmartScanPdfEditor.studioLines(page,canvas);
+                } catch (_) {}
+                compactPages.push({ dataUrl: canvas.toDataURL('image/jpeg', 0.8), ocrText: pageText, inlineLines });
+                page.cleanup?.();
             }
         } catch (err) {
             console.warn('Archive preview render error:', err);
@@ -2020,7 +2020,11 @@
                 }
             }
 
-            if (savedOk && typeof window.navigateToAllDocumentsView === 'function') {
+            if (!savedOk) {
+                notify('PDF arşive kaydedilemedi. Depolama alanını kontrol edin.', 'error');
+                return;
+            }
+            if (typeof window.navigateToAllDocumentsView === 'function') {
                 await window.navigateToAllDocumentsView();
                 notify('PDF Klasörlerim › Tüm Belgeler bölümüne kaydedildi.', 'success');
             } else {
@@ -2192,6 +2196,7 @@
     }
 
     window.SmartScanPdfEditor = {
+        renderArchivePagesFromPdfBytes,
         async studioLines(page,canvas) {
             const cache = {pageDims:{},textLinesByPage:{}};
             const lines = await extractTextLinesForPage(page,1,canvas,cache);
