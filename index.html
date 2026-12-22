@@ -249,6 +249,44 @@
         .reader-horizontal-card {
             flex: 0 0 auto;
             width: var(--reader-page-w, 340px);
+            max-width: 100%;
+        }
+        .reader-horizontal-card.reader-hug-card {
+            width: fit-content;
+            max-width: var(--reader-page-w, 100%);
+        }
+        .reader-horizontal-slot {
+            flex: 0 0 100%;
+            min-width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 12px;
+            box-sizing: border-box;
+        }
+        #continuousReaderView.reader-horiz-mode {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        #continuousReaderView.reader-horiz-mode #continuousReaderStickyBar {
+            padding-left: max(12px, env(safe-area-inset-left));
+            padding-right: max(12px, env(safe-area-inset-right));
+        }
+        @media (min-width: 640px) {
+            .reader-horizontal-slot {
+                padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+            }
+            #continuousReaderView.reader-horiz-mode #continuousReaderStickyBar {
+                padding-left: max(24px, env(safe-area-inset-left));
+                padding-right: max(24px, env(safe-area-inset-right));
+            }
+        }
+        .reader-fit-img {
+            max-height: calc(var(--reader-page-h, 70dvh) * var(--reader-zoom-fit-scale, 1));
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
         }
         .reader-snap-y {
             scroll-snap-type: y mandatory;
@@ -261,14 +299,53 @@
             scroll-snap-stop: always;
         }
         body.reader-fullscreen-active #appHeader,
+        body.reader-fullscreen-active #docTitleWrapper,
         body.reader-fullscreen-active #appNotificationBar,
         body.reader-fullscreen-active #offlineStatusBanner,
         body.reader-fullscreen-active #leftPagesAside,
         body.reader-fullscreen-active #docBottomBar {
             display: none !important;
         }
+        body.reader-fullscreen-active #continuousReaderView {
+            padding-top: 0.375rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+        body.reader-fullscreen-active #continuousReaderStickyBar {
+            top: 0 !important;
+            margin-bottom: 0.25rem !important;
+        }
         body.reader-fullscreen-active #readerPageNavControls {
-            bottom: 16px;
+            bottom: 10px;
+        }
+        body.reader-landscape-compact #appHeader {
+            height: 2.5rem !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        body.reader-landscape-compact #docTitleWrapper {
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+        }
+        body.reader-landscape-compact #offlineStatusBanner {
+            padding-top: 1px !important;
+            padding-bottom: 1px !important;
+            font-size: 10px !important;
+        }
+        body.reader-landscape-compact #docBottomBar {
+            height: 2.75rem !important;
+        }
+        body.reader-landscape-compact #continuousReaderView {
+            padding: 0.25rem 0.75rem 0.5rem 0.75rem !important;
+        }
+        body.reader-landscape-compact #continuousReaderStickyBar {
+            top: 0 !important;
+            margin-bottom: 0.25rem !important;
+        }
+        body.reader-landscape-compact #readerPageNavControls {
+            bottom: 48px;
+        }
+        body.reader-landscape-compact.reader-fullscreen-active #readerPageNavControls {
+            bottom: 8px;
         }
         input[type="range"].pen-volume-slider {
             -webkit-appearance: none;
@@ -1165,8 +1242,8 @@
                 </div>
 
                 <!-- 1. MOD: SÜREKLİ DİKEY OKUMA GÖRÜNÜMÜ -->
-                <div id="continuousReaderView" class="flex-1 overflow-y-auto reader-desk-bg px-3 sm:px-8 py-4 pb-20 relative">
-                    <div id="continuousReaderStickyBar" class="sticky top-2 left-0 right-0 z-20 flex items-center justify-between gap-2 mb-3 pointer-events-none">
+                <div id="continuousReaderView" class="flex-1 min-h-0 overflow-y-auto reader-desk-bg px-3 sm:px-8 py-3 pb-20 relative">
+                    <div id="continuousReaderStickyBar" class="sticky top-1 left-0 right-0 w-full shrink-0 z-20 flex items-center justify-between gap-2 mb-2.5 pointer-events-none">
                         <div id="floatingPageCounterBadge" class="w-fit bg-slate-900/85 dark:bg-zinc-900/90 backdrop-blur-md text-white font-mono text-xs font-semibold px-3 py-1.5 rounded-lg shadow-md tabular-nums">
                             1 / 1
                         </div>
@@ -1805,7 +1882,30 @@
                 </button>
                 <button id="runAllOcrBtn" type="button" class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold">Tüm Sayfalar</button>
             </div>
-            <div id="ocrStatusText" class="text-xs text-scan-mint font-medium hidden">Metin analiz ediliyor...</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-zinc-300">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input id="ocrAutoRotateToggle" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-500 rounded">
+                    <span>Otomatik yön düzeltme (ters/yan sayfalar)</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                    <button id="ocrRotate90Btn" type="button" class="h-7 px-2 rounded-lg bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-[11px] font-semibold flex items-center gap-1 transition" title="Sayfayı 90° döndür ve tekrar tara">
+                        <i data-lucide="rotate-cw" class="w-3 h-3"></i>
+                        <span>90°</span>
+                    </button>
+                    <button id="ocrRotate180Btn" type="button" class="h-7 px-2 rounded-lg bg-slate-100 dark:bg-white/[0.06] hover:bg-slate-200 dark:hover:bg-white/10 text-[11px] font-semibold flex items-center gap-1 transition" title="Sayfayı 180° çevir ve tekrar tara">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>180°</span>
+                    </button>
+                </div>
+            </div>
+            <div id="ocrRotateSuggestionBanner" class="hidden rounded-xl border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 flex items-center justify-between gap-2">
+                <span id="ocrRotateSuggestionText" class="text-[11px] font-medium text-amber-800 dark:text-amber-200">Sayfa ters algılandı ve düzeltilerek okundu.</span>
+                <button id="ocrApplyRotationBtn" type="button" class="shrink-0 h-7 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition">Sayfayı da Döndür</button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <div id="ocrStatusText" class="text-xs text-scan-mint font-medium hidden">Metin analiz ediliyor...</div>
+                <span id="ocrConfidenceBadge" class="hidden shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-mono font-semibold"></span>
+            </div>
             <textarea id="ocrResultTextarea" rows="8" placeholder="Çıkarılan metin burada görüntülenecek. Dilerseniz metni düzenleyip kaydedebilirsiniz..." class="w-full bg-slate-50 dark:bg-[#0B0D11] border border-slate-200 dark:border-white/10 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:border-scan-mint"></textarea>
             <div class="flex flex-wrap justify-end gap-2">
                 <button id="saveOcrEditsBtn" type="button" class="h-10 px-4 rounded-xl bg-scan-mint hover:bg-scan-mintHover text-white text-xs font-bold flex items-center gap-1.5 transition">
@@ -2288,6 +2388,26 @@
                     </span>
                     <span class="relative inline-flex items-center shrink-0">
                         <input type="checkbox" id="readerWakeLockToggle" class="sr-only peer">
+                        <span class="w-11 h-6 bg-slate-200 dark:bg-zinc-700 rounded-full peer peer-checked:bg-blue-600 transition-colors"></span>
+                        <span class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></span>
+                    </span>
+                </label>
+
+                <label class="flex items-center justify-between gap-3 cursor-pointer py-0.5">
+                    <span class="flex items-center gap-3.5 text-sm font-medium text-slate-900 dark:text-zinc-100">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="16" height="10" rx="2"></rect>
+                            <path d="M18 11h1a2 2 0 0 1 2 2v1"></path>
+                            <path d="M12 3a7 7 0 0 1 6 3"></path>
+                            <polyline points="16 6 18 6 18 4"></polyline>
+                        </svg>
+                        <span>
+                            <span class="block">Otomatik yatay mod</span>
+                            <span class="block text-[11px] font-normal text-slate-500 dark:text-zinc-400">Telefon yatay çevrildiğinde yatay okumaya geçer</span>
+                        </span>
+                    </span>
+                    <span class="relative inline-flex items-center shrink-0">
+                        <input type="checkbox" id="readerAutoRotateToggle" class="sr-only peer" checked>
                         <span class="w-11 h-6 bg-slate-200 dark:bg-zinc-700 rounded-full peer peer-checked:bg-blue-600 transition-colors"></span>
                         <span class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></span>
                     </span>
@@ -3286,8 +3406,12 @@
             background: 'original',
             reflow: false,
             pageByPage: true,
-            wakeLock: false
+            wakeLock: false,
+            autoRotateLandscape: true
         };
+        let readerAutoLandscapePrevDir = null;
+        let readerLastViewportLandscape = false;
+        let readerOrientationTimer = 0;
         let readerWakeLockSentinel = null;
         let isReflowOcrRunning = false;
         const DEFAULT_FOLDERS = [
@@ -4828,9 +4952,13 @@
                     readerModeBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-[#1B2029] text-scan-mint shadow-xs transition whitespace-nowrap';
                 }
                 closeAllDrawers();
+                if (typeof syncReaderOrientationMode === 'function') {
+                    syncReaderOrientationMode({ allowAutoSwitch: true, recenter: false });
+                }
                 if (pages.length > 0) syncHeaderMode(true);
                 renderContinuousReader();
             } else {
+                document.body.classList.remove('reader-landscape-compact');
                 setReaderFullscreen(false);
                 closeReaderPenSession();
                 readerView?.classList.add('hidden');
@@ -4979,12 +5107,77 @@
                         readerPrefs.reflow = Boolean(parsed.reflow);
                         readerPrefs.pageByPage = Boolean(parsed.pageByPage);
                         readerPrefs.wakeLock = Boolean(parsed.wakeLock);
+                        readerPrefs.autoRotateLandscape = parsed.autoRotateLandscape !== undefined ? Boolean(parsed.autoRotateLandscape) : true;
                     }
                 }
             } catch (_) {}
+            readerLastViewportLandscape = isViewportLandscape();
             syncReaderViewOptionsUI();
             applyReaderAppearance();
             if (readerPrefs.wakeLock) toggleWakeLock(true, true);
+        }
+
+        function isViewportLandscape() {
+            const orientType = window.screen?.orientation?.type;
+            if (typeof orientType === 'string' && orientType.length > 0) {
+                if (orientType.startsWith('landscape')) return true;
+                if (orientType.startsWith('portrait')) return false;
+            }
+            if (window.matchMedia && window.matchMedia('(orientation: landscape)').matches) {
+                return true;
+            }
+            return window.innerWidth > window.innerHeight;
+        }
+
+        function isCompactMobileViewport() {
+            const minSide = Math.min(window.innerWidth || 0, window.innerHeight || 0);
+            const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            return minSide <= 900 || isCoarse;
+        }
+
+        function isCompactLandscapeReaderViewport() {
+            return editorViewMode === 'reader' && isViewportLandscape() && window.innerHeight <= 560;
+        }
+
+        function syncReaderOrientationMode({ allowAutoSwitch = true, recenter = false } = {}) {
+            const nowLandscape = isViewportLandscape();
+            const isMobileLike = isCompactMobileViewport();
+            const compactLandscape = editorViewMode === 'reader' && pages.length > 0 && nowLandscape && window.innerHeight <= 560;
+            document.body.classList.toggle('reader-landscape-compact', compactLandscape);
+
+            let dirChanged = false;
+            if (allowAutoSwitch && readerPrefs.autoRotateLandscape && isMobileLike && editorViewMode === 'reader' && pages.length > 0) {
+                if (nowLandscape) {
+                    if (readerPrefs.direction !== 'horizontal') {
+                        if (readerAutoLandscapePrevDir === null) {
+                            readerAutoLandscapePrevDir = readerPrefs.direction;
+                        }
+                        readerPrefs.direction = 'horizontal';
+                        dirChanged = true;
+                    }
+                } else if (!nowLandscape && readerAutoLandscapePrevDir !== null) {
+                    if (readerPrefs.direction !== readerAutoLandscapePrevDir) {
+                        readerPrefs.direction = readerAutoLandscapePrevDir;
+                        dirChanged = true;
+                    }
+                    readerAutoLandscapePrevDir = null;
+                }
+            }
+
+            const orientChanged = nowLandscape !== readerLastViewportLandscape;
+            readerLastViewportLandscape = nowLandscape;
+
+            if (dirChanged) {
+                syncReaderViewOptionsUI();
+            }
+            if (dirChanged || (orientChanged && recenter)) {
+                renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
+                if (pages.length > 0) {
+                    requestAnimationFrame(() => scrollReaderToPage(Math.max(0, activePageIndex), false));
+                }
+                return true;
+            }
+            return false;
         }
 
         function syncReaderViewOptionsUI() {
@@ -5025,9 +5218,11 @@
             const reflowEl = document.getElementById('readerReflowToggle');
             const pageEl = document.getElementById('readerPageByPageToggle');
             const wakeEl = document.getElementById('readerWakeLockToggle');
+            const autoRotateEl = document.getElementById('readerAutoRotateToggle');
             if (reflowEl) reflowEl.checked = readerPrefs.reflow;
             if (pageEl) pageEl.checked = readerPrefs.pageByPage;
             if (wakeEl) wakeEl.checked = readerPrefs.wakeLock;
+            if (autoRotateEl) autoRotateEl.checked = Boolean(readerPrefs.autoRotateLandscape);
         }
 
         function applyReaderAppearance() {
@@ -5041,11 +5236,19 @@
             else if (readerPrefs.background === 'night') readerView.classList.add('reader-desk-night');
             else readerView.classList.add('reader-desk-bg');
 
-            readerView.classList.remove('overflow-y-auto', 'overflow-x-auto', 'overflow-x-hidden', 'reader-snap-y', 'reader-snap-x');
-            if (readerPrefs.direction === 'horizontal') {
-                readerView.classList.add('overflow-x-auto', 'overflow-y-auto');
-                if (readerPrefs.pageByPage && readerZoomLevel <= 100) readerView.classList.add('reader-snap-x');
-                container.className = 'w-max min-w-full flex flex-row items-start gap-4 px-1';
+            const isHorizontal = readerPrefs.direction === 'horizontal';
+            const isSlotSnap = isHorizontal && readerPrefs.pageByPage && readerZoomLevel <= 100;
+
+            readerView.classList.remove('overflow-y-auto', 'overflow-x-auto', 'overflow-x-hidden', 'reader-snap-y', 'reader-snap-x', 'flex', 'flex-col', 'reader-horiz-mode');
+            container.style.maxWidth = '';
+            if (isHorizontal) {
+                readerView.classList.add('flex', 'flex-col', 'reader-horiz-mode', 'overflow-x-auto', 'overflow-y-auto');
+                if (isSlotSnap) {
+                    readerView.classList.add('reader-snap-x');
+                    container.className = 'w-full flex-1 min-h-0 flex flex-row items-stretch';
+                } else {
+                    container.className = `w-max min-w-full flex-1 min-h-0 flex flex-row ${readerZoomLevel <= 100 ? 'items-center' : 'items-start'} gap-4 px-3 sm:px-6`;
+                }
             } else {
                 readerView.classList.add('overflow-y-auto', readerZoomLevel > 100 ? 'overflow-x-auto' : 'overflow-x-hidden');
                 if (readerPrefs.pageByPage && readerZoomLevel <= 100) readerView.classList.add('reader-snap-y');
@@ -5117,11 +5320,12 @@
                         renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
                     }
                     try {
-                        const res = await Tesseract.recognize(p.processedDataUrl, lang);
-                        const txt = (res.data?.text || '').trim();
+                        const ocrOut = await smartRecognizeImage(p.processedDataUrl, lang, { autoRotate: true });
+                        const txt = ocrOut.text;
                         p.ocrAttempted = true;
                         if (txt) {
                             p.ocrText = txt;
+                            p.ocrConfidence = ocrOut.confidence;
                         }
                     } catch (_) {
                         p.ocrFailed = true;
@@ -5142,40 +5346,84 @@
             const container = document.getElementById('continuousPagesContainer');
             const resetBtn = document.getElementById('readerZoomResetBtn');
             if (resetBtn) resetBtn.textContent = `${readerZoomLevel}%`;
+            const isHorizontal = readerPrefs.direction === 'horizontal';
+            const isSlotSnap = isHorizontal && readerPrefs.pageByPage && readerZoomLevel <= 100;
+            const useFit = readerZoomLevel <= 100 && (readerPrefs.pageByPage || isHorizontal);
+            const compactLandscape = isCompactLandscapeReaderViewport();
+
             if (readerView) {
-                const availW = readerView.clientWidth > 60
-                    ? (readerView.clientWidth - (window.innerWidth >= 640 ? 64 : 24))
-                    : Math.min(768, window.innerWidth - 32);
-                const baseHorizW = Math.min(768, Math.max(260, availW));
-                readerView.style.setProperty('--reader-page-w', `${Math.round(baseHorizW * (readerZoomLevel / 100))}px`);
-                readerView.style.setProperty('--reader-zoom-scale', String(readerZoomLevel / 100));
-                if (readerPrefs.direction === 'horizontal') {
-                    readerView.classList.toggle('reader-snap-x', Boolean(readerPrefs.pageByPage && readerZoomLevel <= 100));
-                    readerView.classList.add('overflow-x-auto', 'overflow-y-auto');
-                    readerView.classList.remove('overflow-x-hidden');
+                const stickyBar = document.getElementById('continuousReaderStickyBar');
+                const stickyH = stickyBar && stickyBar.offsetHeight > 0 ? stickyBar.offsetHeight : (compactLandscape ? 36 : 44);
+                const showNav = editorViewMode === 'reader' && (readerPrefs.pageByPage || isHorizontal) && pages.length > 1;
+                const navReserve = showNav ? (isReaderFullscreen ? 44 : (compactLandscape ? 46 : 52)) : (compactLandscape ? 8 : 14);
+                const padX = isHorizontal
+                    ? (compactLandscape ? 24 : (window.innerWidth >= 640 ? 48 : 24))
+                    : (window.innerWidth >= 640 ? 64 : 24);
+                const rawW = readerView.clientWidth > 60 ? (readerView.clientWidth - padX) : (window.innerWidth - padX);
+                const rawH = readerView.clientHeight > 80
+                    ? (readerView.clientHeight - stickyH - navReserve - (isReaderFullscreen ? 8 : (compactLandscape ? 10 : 20)))
+                    : (window.innerHeight - (isReaderFullscreen ? 96 : (compactLandscape ? 130 : 210)));
+                const maxBaseW = isHorizontal ? (window.innerWidth >= 1024 ? 1100 : rawW) : 768;
+                const baseW = Math.min(maxBaseW, Math.max(220, rawW));
+                const availH = Math.max(140, Math.round(rawH));
+                const zoomScale = readerZoomLevel / 100;
+                // In horizontal continuous mode (pageByPage off), never shrink height below viewport fit so slides stay crisp and unclipped
+                const fitScale = isSlotSnap ? Math.min(1, zoomScale) : (isHorizontal ? 1 : Math.min(1, zoomScale));
+
+                readerView.style.setProperty('--reader-page-w', `${Math.round(baseW * zoomScale)}px`);
+                readerView.style.setProperty('--reader-page-h', `${availH}px`);
+                readerView.style.setProperty('--reader-zoom-scale', String(zoomScale));
+                readerView.style.setProperty('--reader-zoom-fit-scale', String(fitScale));
+
+                if (isHorizontal) {
+                    readerView.classList.add('flex', 'flex-col', 'reader-horiz-mode', 'overflow-x-auto', 'overflow-y-auto');
+                    readerView.classList.toggle('reader-snap-x', isSlotSnap);
+                    readerView.classList.remove('overflow-x-hidden', 'overflow-y-hidden');
                 } else {
+                    readerView.classList.remove('flex', 'flex-col', 'reader-horiz-mode');
                     readerView.classList.toggle('reader-snap-y', Boolean(readerPrefs.pageByPage && readerZoomLevel <= 100));
                     readerView.classList.toggle('overflow-x-auto', readerZoomLevel > 100);
                     readerView.classList.toggle('overflow-x-hidden', readerZoomLevel <= 100);
+                    readerView.classList.add('overflow-y-auto');
                 }
             }
             if (container) {
-                if (readerPrefs.direction === 'horizontal') {
+                if (isHorizontal) {
                     container.style.maxWidth = 'none';
+                    container.className = isSlotSnap
+                        ? 'w-full flex-1 min-h-0 flex flex-row items-stretch'
+                        : `w-max min-w-full flex-1 min-h-0 flex flex-row ${readerZoomLevel <= 100 ? 'items-center' : 'items-start'} gap-4 px-3 sm:px-6`;
                 } else {
                     const px = Math.round(768 * (readerZoomLevel / 100));
                     container.style.maxWidth = `${px}px`;
+                    container.className = 'max-w-3xl mx-auto flex flex-col gap-4';
                 }
-                const useFit = readerPrefs.pageByPage && readerZoomLevel <= 100;
+                const hasSlots = Boolean(container.querySelector('.reader-horizontal-slot'));
+                if (isHorizontal && pages.length > 0 && hasSlots !== isSlotSnap) {
+                    // Structure changed between single-slide slot snap and continuous zoomed strip
+                    renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
+                    return;
+                }
                 container.querySelectorAll('[data-reader-page]').forEach(card => {
+                    const isReflow = Boolean(card.querySelector('.reader-reflow-body'));
+                    if (!isReflow) {
+                        card.classList.toggle('reader-hug-card', isHorizontal && useFit);
+                        card.classList.toggle('w-fit', useFit);
+                        card.classList.toggle('mx-auto', useFit && (isSlotSnap || !isHorizontal));
+                        if (isHorizontal && !useFit) {
+                            card.classList.add('my-auto');
+                        } else {
+                            card.classList.remove('my-auto');
+                        }
+                    }
                     const imgWrap = card.querySelector(':scope > div');
                     const img = imgWrap?.querySelector('img');
-                    if (imgWrap && !card.querySelector('.reader-reflow-body')) {
-                        imgWrap.className = useFit ? 'relative inline-block mx-auto' : 'relative w-full';
+                    if (imgWrap && !isReflow) {
+                        imgWrap.className = useFit ? 'relative inline-block mx-auto leading-none' : 'relative w-full';
                     }
-                    if (img && !card.querySelector('.reader-reflow-body')) {
+                    if (img && !isReflow) {
                         const nightCls = readerPrefs.background === 'night' ? 'reader-img-night' : '';
-                        img.className = `${useFit ? 'max-h-[calc(100dvh-13rem)] w-auto max-w-full mx-auto object-contain' : 'w-full h-auto'} block select-none ${nightCls}`;
+                        img.className = `${useFit ? 'reader-fit-img mx-auto' : 'w-full h-auto'} block select-none ${nightCls}`;
                     }
                 });
             }
@@ -5187,14 +5435,34 @@
             }
         }
 
-        window.addEventListener('resize', () => {
-            if (editorViewMode === 'reader' && pages.length > 0) {
-                applyReaderZoomUI();
-            }
-            if (window.innerWidth >= 1024 && typeof setMobileInspectorCollapsed === 'function') {
-                setMobileInspectorCollapsed(false);
-            }
-        });
+        function handleReaderViewportOrOrientationChange() {
+            clearTimeout(readerOrientationTimer);
+            readerOrientationTimer = setTimeout(() => {
+                if (editorViewMode === 'reader' && pages.length > 0) {
+                    const rerendered = syncReaderOrientationMode({ allowAutoSwitch: true, recenter: true });
+                    if (!rerendered) {
+                        applyReaderZoomUI();
+                    }
+                } else {
+                    document.body.classList.remove('reader-landscape-compact');
+                    readerLastViewportLandscape = isViewportLandscape();
+                }
+                if (window.innerWidth >= 1024 && typeof setMobileInspectorCollapsed === 'function') {
+                    setMobileInspectorCollapsed(false);
+                }
+            }, 90);
+        }
+
+        window.addEventListener('resize', handleReaderViewportOrOrientationChange);
+        window.addEventListener('orientationchange', handleReaderViewportOrOrientationChange);
+        try {
+            window.screen?.orientation?.addEventListener?.('change', handleReaderViewportOrOrientationChange);
+        } catch (_) {}
+        try {
+            const landMql = window.matchMedia?.('(orientation: landscape)');
+            if (landMql?.addEventListener) landMql.addEventListener('change', handleReaderViewportOrOrientationChange);
+            else if (landMql?.addListener) landMql.addListener(handleReaderViewportOrOrientationChange);
+        } catch (_) {}
 
         document.getElementById('readerZoomOutBtn')?.addEventListener('click', () => {
             readerZoomLevel = Math.max(60, readerZoomLevel - 20);
@@ -5228,13 +5496,14 @@
             }
         }
 
-        function scrollReaderToPage(idx) {
+        function scrollReaderToPage(idx, smooth = true) {
             if (idx < 0 || idx >= pages.length) return;
             activePageIndex = idx;
             const target = document.querySelector(`[data-reader-page="${idx}"]`);
             if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
+                const snapTarget = target.closest('.reader-horizontal-slot') || target;
+                snapTarget.scrollIntoView({
+                    behavior: smooth ? 'smooth' : 'auto',
                     block: readerPrefs.direction === 'horizontal' ? 'nearest' : 'center',
                     inline: 'center'
                 });
@@ -5253,17 +5522,18 @@
             const container = document.getElementById('continuousPagesContainer');
             if (!container) return;
 
+            document.body.classList.toggle('reader-landscape-compact', isCompactLandscapeReaderViewport() && pages.length > 0);
             applyReaderAppearance();
-            applyReaderZoomUI();
             updateReaderPageNavControls();
 
             const isHorizontal = readerPrefs.direction === 'horizontal';
             const isPageByPage = readerPrefs.pageByPage;
-            const snapCls = isPageByPage ? 'reader-snap-card' : '';
-            const dirCardCls = isHorizontal ? 'reader-horizontal-card' : 'w-full';
-            const pageFrameCls = isPageByPage ? 'min-h-[calc(100dvh-12rem)] flex flex-col justify-center' : '';
-            const fitImgCls = (isPageByPage && readerZoomLevel <= 100)
-                ? 'max-h-[calc(100dvh-13rem)] w-auto max-w-full mx-auto object-contain'
+            const useFit = readerZoomLevel <= 100 && (isPageByPage || isHorizontal);
+            const isSlotSnap = isHorizontal && isPageByPage && readerZoomLevel <= 100;
+            const snapCls = (isPageByPage && !isSlotSnap) ? 'reader-snap-card' : '';
+            const dirCardCls = isHorizontal ? `reader-horizontal-card ${useFit ? 'reader-hug-card' : 'my-auto'}` : 'w-full';
+            const fitImgCls = useFit
+                ? 'reader-fit-img mx-auto'
                 : 'w-full h-auto';
 
             const bgKey = readerPrefs.background;
@@ -5326,8 +5596,8 @@
                             </div>
                         `;
                     }
-                    return `
-                        <div data-reader-page="${idx}" data-page-id="${p.id}" class="${dirCardCls} ${snapCls} relative rounded-xl border shadow-sm p-5 sm:p-7 transition ${reflowThemeCls} ${isNew ? 'reader-page-enter' : ''} ${hasMatch ? 'ring-2 ring-scan-mint' : ''}">
+                    const reflowCardHtml = `
+                        <div data-reader-page="${idx}" data-page-id="${p.id}" class="${dirCardCls} ${snapCls} max-h-full overflow-y-auto relative rounded-xl border shadow-sm p-5 sm:p-7 transition ${reflowThemeCls} ${isNew ? 'reader-page-enter' : ''} ${hasMatch ? 'ring-2 ring-scan-mint' : ''}">
                             <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-current/10">
                                 <span class="text-xs font-mono font-semibold opacity-65">Sayfa ${idx + 1} · Akışkan Metin</span>
                                 <div class="flex items-center gap-2">
@@ -5338,11 +5608,13 @@
                             ${bodyHtml}
                         </div>
                     `;
+                    return isSlotSnap ? `<div class="reader-horizontal-slot reader-snap-card">${reflowCardHtml}</div>` : reflowCardHtml;
                 }
 
-                const imgWrapCls = (isPageByPage && readerZoomLevel <= 100) ? 'relative inline-block mx-auto' : 'relative w-full';
-                return `
-                    <div data-reader-page="${idx}" data-page-id="${p.id}" class="group relative ${dirCardCls} ${snapCls} ${pageFrameCls} ${imgCardThemeCls} rounded-lg border shadow-sm overflow-hidden transition ${isNew ? 'reader-page-enter' : ''} ${hasMatch ? 'ring-2 ring-scan-mint' : ''}">
+                const imgWrapCls = useFit ? 'relative inline-block mx-auto leading-none' : 'relative w-full';
+                const cardWidthCls = useFit ? `w-fit ${isSlotSnap || !isHorizontal ? 'mx-auto' : ''}` : '';
+                const imgCardHtml = `
+                    <div data-reader-page="${idx}" data-page-id="${p.id}" class="group relative ${dirCardCls} ${cardWidthCls} ${snapCls} ${imgCardThemeCls} rounded-lg border shadow-sm overflow-hidden transition ${isNew ? 'reader-page-enter' : ''} ${hasMatch ? 'ring-2 ring-scan-mint' : ''}">
                         <div class="${imgWrapCls}">
                             <img src="${p.processedDataUrl}" alt="Sayfa ${idx + 1}" draggable="false" class="${fitImgCls} block select-none ${imgNightCls}">
                             <canvas data-reader-draw="${idx}" class="${(isReaderPenActive || isReaderEraserActive) ? '' : 'hidden'} reader-draw-overlay absolute inset-0 w-full h-full z-10 touch-none ${isReaderEraserActive ? 'cursor-cell' : 'cursor-crosshair'}"></canvas>
@@ -5350,6 +5622,7 @@
                         ${hasMatch ? `<div class="absolute top-2.5 right-2.5 z-10 bg-scan-mint text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow">Eşleşme bulundu</div>` : ''}
                     </div>
                 `;
+                return isSlotSnap ? `<div class="reader-horizontal-slot reader-snap-card">${imgCardHtml}</div>` : imgCardHtml;
             }).join('');
 
             newlyAddedPageIds.clear();
@@ -5525,6 +5798,7 @@
                 }
             }
             await releaseReaderWakeLock();
+            document.body.classList.remove('reader-landscape-compact');
             setReaderFullscreen(false);
             closeReaderPenSession();
             document.getElementById('readerViewOptionsModal')?.classList.add('hidden');
@@ -6205,10 +6479,13 @@
                 lucide.createIcons();
             }
             if (editorViewMode === 'reader' && pages.length > 0) {
-                setTimeout(() => {
+                const syncFsLayout = () => {
                     applyReaderZoomUI();
-                    if (readerPrefs.pageByPage) renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
-                }, 40);
+                    scrollReaderToPage(Math.max(0, activePageIndex), false);
+                };
+                requestAnimationFrame(syncFsLayout);
+                setTimeout(syncFsLayout, 90);
+                setTimeout(syncFsLayout, 260);
             }
         }
 
@@ -6377,6 +6654,7 @@
             btn.addEventListener('click', () => {
                 const dir = btn.dataset.readDir;
                 if (dir !== 'horizontal' && dir !== 'vertical') return;
+                readerAutoLandscapePrevDir = null;
                 readerPrefs.direction = dir;
                 saveReaderPrefs();
                 syncReaderViewOptionsUI();
@@ -6386,7 +6664,7 @@
                     readerView.scrollTop = 0;
                 }
                 renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
-                if (pages.length > 0) scrollReaderToPage(Math.max(0, activePageIndex));
+                if (pages.length > 0) scrollReaderToPage(Math.max(0, activePageIndex), false);
             });
         });
         document.querySelectorAll('[data-read-bg]').forEach(btn => {
@@ -6419,6 +6697,20 @@
             saveReaderPrefs();
             syncReaderViewOptionsUI();
             toggleWakeLock(readerPrefs.wakeLock);
+        });
+        document.getElementById('readerAutoRotateToggle')?.addEventListener('change', (e) => {
+            readerPrefs.autoRotateLandscape = Boolean(e.target.checked);
+            if (!readerPrefs.autoRotateLandscape && readerAutoLandscapePrevDir !== null) {
+                readerPrefs.direction = readerAutoLandscapePrevDir;
+                readerAutoLandscapePrevDir = null;
+            }
+            saveReaderPrefs();
+            syncReaderViewOptionsUI();
+            if (editorViewMode === 'reader' && pages.length > 0) {
+                syncReaderOrientationMode({ allowAutoSwitch: readerPrefs.autoRotateLandscape, recenter: true });
+                renderContinuousReader(document.getElementById('inDocSearchInput')?.value?.trim() || '');
+                requestAnimationFrame(() => scrollReaderToPage(Math.max(0, activePageIndex), false));
+            }
         });
         document.getElementById('bottomTabEditBtn')?.addEventListener('click', () => setEditorViewMode('edit'));
         document.getElementById('bottomTabShareBtn')?.addEventListener('click', () => {
@@ -6830,6 +7122,9 @@
             syncFolderSelects();
             syncStudioStepperAndStrip();
             if (editorViewMode === 'reader') {
+                if (typeof syncReaderOrientationMode === 'function') {
+                    syncReaderOrientationMode({ allowAutoSwitch: true, recenter: false });
+                }
                 renderContinuousReader();
             }
 
@@ -7972,12 +8267,14 @@
             if (activePageIndex < 0) return;
             const page = pages[activePageIndex];
             const img = page.originalImg;
+            const norm = ((Math.round(degrees) % 360) + 360) % 360;
+            const swapDims = norm === 90 || norm === 270;
             const c = document.createElement('canvas');
-            c.width = img.height;
-            c.height = img.width;
+            c.width = swapDims ? img.height : img.width;
+            c.height = swapDims ? img.width : img.height;
             const rCtx = c.getContext('2d');
             rCtx.translate(c.width / 2, c.height / 2);
-            rCtx.rotate((degrees * Math.PI) / 180);
+            rCtx.rotate((norm * Math.PI) / 180);
             rCtx.drawImage(img, -img.width / 2, -img.height / 2);
 
             page.originalImg = await loadImageFromSrc(c.toDataURL('image/jpeg', 0.94));
@@ -8672,6 +8969,11 @@
             if (labelEl) labelEl.textContent = `Sayfa ${activePageIndex + 1} / ${pages.length}`;
             document.getElementById('ocrResultTextarea').value = pages[activePageIndex]?.ocrText || '';
             document.getElementById('ocrStatusText')?.classList.add('hidden');
+            const savedConf = pages[activePageIndex]?.ocrConfidence;
+            if (typeof updateOcrConfidenceBadgeUI === 'function') {
+                updateOcrConfidenceBadgeUI(Number.isFinite(savedConf) ? savedConf : NaN, Number.isFinite(savedConf) ? savedConf < 52 : false);
+            }
+            if (typeof syncOcrRotationBanner === 'function') syncOcrRotationBanner(0);
             document.getElementById('ocrModal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -8694,6 +8996,333 @@
             });
         }
 
+        let pendingOcrSuggestedRotation = 0;
+
+        const OCR_COMMON_WORDS_TR = new Set([
+            'bir', 've', 'ile', 'için', 'bu', 'da', 'de', 'ki', 'ne', 'ya', 'çok', 'daha', 'gibi', 'olarak',
+            'olan', 'olmalı', 'olmalıdır', 'değil', 'değildir', 'hangi', 'hangileridir', 'hangisidir', 'nasıl',
+            'neden', 'zaman', 'nerede', 'kadar', 'sonra', 'önce', 'üzere', 'göre', 'karşı', 'ancak', 'veya',
+            'yoksa', 'her', 'tüm', 'bütün', 'kendi', 'sadece', 'yalnızca', 'buna', 'bunun', 'olan', 'olur',
+            'edilir', 'yapılır', 'yapılmalıdır', 'bulunur', 'gerekir', 'verilir', 'alınır', 'sayfa', 'soru',
+            'madde', 'tarih', 'tutar', 'toplam', 'kdv', 'fatura', 'sözleşme', 'belge', 'kimlik', 'imza',
+            'durumda', 'şekilde', 'arasında', 'alan', 'yeni', 'eski', 'üst', 'alt', 'sağ', 'sol',
+            'the', 'and', 'for', 'with', 'that', 'this', 'from', 'are', 'not', 'you', 'have', 'can'
+        ]);
+
+        function cleanOcrText(rawText) {
+            if (!rawText) return '';
+            let t = String(rawText).replace(/\r\n?/g, '\n');
+            // Rejoin words broken across line breaks by a hyphen (e.g. "kullanı-\ncılar" -> "kullanıcılar")
+            t = t.replace(/([a-zçğıöşüâîû])-\n([a-zçğıöşüâîû])/g, '$1$2');
+            const lines = t.split('\n').map(line => line.replace(/[ \t]{2,}/g, ' ').trim());
+            const filtered = [];
+            for (const line of lines) {
+                if (!line) {
+                    if (filtered.length > 0 && filtered[filtered.length - 1] !== '') filtered.push('');
+                    continue;
+                }
+                // Drop stray isolated symbol garbage lines (e.g. "|", "_", "~", "©", "—")
+                if (/^[\s|_~`'´^*•·©®™°+=<>\\/\[\]{}().,;:!?-]{1,4}$/.test(line)) continue;
+                filtered.push(line);
+            }
+            while (filtered.length > 0 && filtered[filtered.length - 1] === '') filtered.pop();
+            return filtered.join('\n').trim();
+        }
+
+        function scoreOcrQuality(resData) {
+            const rawText = String(resData?.text || '');
+            const conf = Number.isFinite(resData?.confidence) ? Math.max(0, Math.min(100, resData.confidence)) : 0;
+            // Ignore upright scanner watermarks so they cannot disguise an upside-down page!
+            const strippedText = rawText
+                .replace(/camscanner\s+ile\s+tarand[ıi]/gi, ' ')
+                .replace(/smartscan\s+ile\s+tarand[ıi]/gi, ' ')
+                .replace(/scanned\s+(with|by)\s+\w+/gi, ' ')
+                .trim();
+            const tokens = strippedText.split(/\s+/).filter(Boolean);
+            if (tokens.length === 0) {
+                return { score: 0, confidence: conf, wordScore: 0, meaningfulWords: 0, commonHits: 0, hasGarbage: true };
+            }
+
+            const vowelRe = /[aeıioöuüâîûAEIİOÖUÜÂÎÛ]/;
+            const letterRe = /[a-zA-ZçğıöşüÇĞİÖŞÜâîûÂÎÛ]/;
+            const mixedMidCapRe = /[a-zçğıöşü][A-ZÇĞIÖŞÜ]/;
+            const digitInWordRe = /[a-zA-ZçğıöşüÇĞİÖŞÜ]\d+[a-zA-ZçğıöşüÇĞİÖŞÜ]|\d+[a-zA-ZçğıöşüÇĞİÖŞÜ]{2,}|[a-zA-ZçğıöşüÇĞİÖŞÜ]{2,}\d+/;
+            const badClusterRe = /[bcdfgğhjklmnprsştvyzxqwBCDFGĞHJKLMNPRSŞTVYZXQW]{5,}/;
+            const trSuffixRe = /(lar|ler|dır|dir|dur|dür|tır|tir|tur|tür|lık|lik|luk|lük|sız|siz|suz|süz|malı|meli|mak|mek|yor|yla|yle|nda|nde|dan|den|tan|ten|nın|nin|nun|nün|mı|mi|mu|mü|sın|sin|sun|sün|ken|arak|erek|ecek|acak|mış|miş|muş|müş)$/;
+            const weirdTrPairRe = /(j[bcdfghjklmnpqrstvwxyz]|ee[aeıioöuü]|ii|uu|üü|öö|aa|ae[a-z]|[qwx]|^[jğ]|y[jğp]|p[jğ]|z[jğ])/;
+
+            let evaluated = 0;
+            let goodWeight = 0;
+            let commonHits = 0;
+            let suffixHits = 0;
+            let meaningfulWords = 0;
+            let badTokens = 0;
+
+            for (const rawTok of tokens) {
+                const tok = rawTok.replace(/^[^a-zA-Z0-9çğıöşüÇĞİÖŞÜâîûÂÎÛ]+|[^a-zA-Z0-9çğıöşüÇĞİÖŞÜâîûÂÎÛ]+$/g, '');
+                if (!tok) continue;
+                if (/^\d+([.,/:]\d+)*$/.test(tok)) continue; // Pure numbers/dates are neutral
+                if (!letterRe.test(tok)) continue;
+
+                const lettersOnly = (tok.match(/[a-zA-ZçğıöşüÇĞİÖŞÜâîûÂÎÛ]/g) || []).length;
+                if (lettersOnly < 2) continue;
+
+                evaluated++;
+                const lower = tok.toLocaleLowerCase('tr-TR');
+                const isAllUpper = tok === tok.toLocaleUpperCase('tr-TR') && tok !== tok.toLocaleLowerCase('tr-TR');
+                let tokScore = 1;
+
+                if (!vowelRe.test(tok) && tok.length >= 3) tokScore -= 0.7;
+                if (mixedMidCapRe.test(tok) && !isAllUpper) tokScore -= 0.75;
+                if (digitInWordRe.test(tok)) tokScore -= 0.75;
+                if (badClusterRe.test(tok) && !isAllUpper) tokScore -= 0.55;
+                if (weirdTrPairRe.test(lower) && !OCR_COMMON_WORDS_TR.has(lower)) tokScore -= 0.45;
+                if (/[“”"£©®™*§]/.test(rawTok)) tokScore -= 0.35;
+                if (rawTok.length >= 4 && (rawTok.replace(/[a-zA-Z0-9çğıöşüÇĞİÖŞÜâîûÂÎÛ.,:;!?()'-]/g, '').length >= 2)) tokScore -= 0.5;
+                if (tok.length > 18) tokScore -= 0.35;
+
+                // All-caps gibberish heuristic (e.g. "YEPEJDIYEINI", "SNANINA")
+                if (isAllUpper && tok.length >= 5 && !OCR_COMMON_WORDS_TR.has(lower)) {
+                    if (!trSuffixRe.test(lower)) tokScore -= 0.35;
+                }
+
+                if (OCR_COMMON_WORDS_TR.has(lower)) {
+                    commonHits++;
+                    tokScore = 1;
+                } else if (lower.length >= 5 && trSuffixRe.test(lower) && tokScore >= 0.65) {
+                    suffixHits++;
+                }
+
+                tokScore = Math.max(0, Math.min(1, tokScore));
+                if (tokScore >= 0.7) meaningfulWords++;
+                if (tokScore < 0.5) badTokens++;
+                goodWeight += tokScore;
+            }
+
+            if (evaluated === 0) {
+                return { score: Math.round(conf * 0.4), confidence: conf, wordScore: 0, meaningfulWords: 0, commonHits: 0, hasGarbage: true };
+            }
+
+            const wordScore = goodWeight / evaluated;
+            const badRatio = badTokens / evaluated;
+            const morphRatio = (commonHits + suffixHits) / evaluated;
+            const commonBonus = Math.min(18, commonHits * 2.5 + suffixHits * 1.5);
+            let score = conf * 0.42 + wordScore * 100 * 0.44 + commonBonus;
+            // Strong penalty when a multi-word page has almost no recognizable Turkish/English words or suffixes
+            if (evaluated >= 8 && morphRatio < 0.12) score -= 22;
+            if (badRatio > 0.32) score -= 18;
+            score = Math.max(0, Math.min(100, score));
+
+            return {
+                score,
+                confidence: conf,
+                wordScore,
+                meaningfulWords,
+                commonHits,
+                hasGarbage: score < 58 || conf < 52 || wordScore < 0.62 || (evaluated >= 10 && morphRatio < 0.10)
+            };
+        }
+
+        async function buildOcrPreparedCanvasDataUrl(sourceDataUrl, angleDeg = 0, enhance = true) {
+            const img = await loadImageFromSrc(sourceDataUrl);
+            const norm = ((Math.round(angleDeg) % 360) + 360) % 360;
+            const swap = norm === 90 || norm === 270;
+            const srcW = swap ? img.height : img.width;
+            const srcH = swap ? img.width : img.height;
+            const maxDim = Math.max(srcW, srcH, 1);
+
+            // Upscale small scans (e.g. mobile thumbnails) up to ~1800px; cap very huge scans at 2200px
+            let scale = 1;
+            if (maxDim < 1600) scale = Math.min(2.4, 1800 / maxDim);
+            else if (maxDim > 2300) scale = 2200 / maxDim;
+
+            const pad = 24;
+            const drawW = Math.max(1, Math.round(srcW * scale));
+            const drawH = Math.max(1, Math.round(srcH * scale));
+
+            const c = document.createElement('canvas');
+            c.width = drawW + pad * 2;
+            c.height = drawH + pad * 2;
+            const oCtx = c.getContext('2d', { willReadFrequently: true });
+            oCtx.fillStyle = '#FFFFFF';
+            oCtx.fillRect(0, 0, c.width, c.height);
+            oCtx.imageSmoothingEnabled = true;
+            oCtx.imageSmoothingQuality = 'high';
+
+            oCtx.save();
+            oCtx.translate(c.width / 2, c.height / 2);
+            oCtx.rotate((norm * Math.PI) / 180);
+            oCtx.drawImage(img, (-img.width * scale) / 2, (-img.height * scale) / 2, img.width * scale, img.height * scale);
+            oCtx.restore();
+
+            if (enhance) {
+                try {
+                    const imgData = oCtx.getImageData(0, 0, c.width, c.height);
+                    const d = imgData.data;
+                    const pxCount = c.width * c.height;
+                    const gray = new Uint8Array(pxCount);
+                    const hist = new Uint32Array(256);
+                    let sum = 0;
+
+                    for (let i = 0, p = 0; i < pxCount; i++, p += 4) {
+                        const l = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]);
+                        gray[i] = l;
+                        hist[l]++;
+                        sum += l;
+                    }
+
+                    // Percentile contrast stretch (keeps crisp anti-aliased Turkish diacritics)
+                    const lowTarget = Math.floor(pxCount * 0.02);
+                    const highTarget = Math.floor(pxCount * 0.94);
+                    let acc = 0;
+                    let lowVal = 0;
+                    let highVal = 255;
+                    for (let v = 0; v < 256; v++) {
+                        acc += hist[v];
+                        if (acc >= lowTarget) { lowVal = v; break; }
+                    }
+                    acc = 0;
+                    for (let v = 0; v < 256; v++) {
+                        acc += hist[v];
+                        if (acc >= highTarget) { highVal = v; break; }
+                    }
+                    const meanL = sum / Math.max(1, pxCount);
+                    const span = Math.max(32, highVal - lowVal);
+
+                    // If photo paper is dim/shadowed, also apply fast local background flattening via integral image
+                    const needsFlatten = meanL < 192;
+                    let outGray = gray;
+                    if (needsFlatten) {
+                        const w = c.width;
+                        const h = c.height;
+                        const integ = new Float64Array((w + 1) * (h + 1));
+                        for (let y = 0; y < h; y++) {
+                            let rowSum = 0;
+                            const rowBase = (y + 1) * (w + 1);
+                            const prevBase = y * (w + 1);
+                            const gBase = y * w;
+                            for (let x = 0; x < w; x++) {
+                                rowSum += gray[gBase + x];
+                                integ[rowBase + x + 1] = integ[prevBase + x + 1] + rowSum;
+                            }
+                        }
+                        const rad = Math.max(16, Math.min(42, Math.round(Math.min(w, h) * 0.03)));
+                        outGray = new Uint8Array(pxCount);
+                        for (let y = 0; y < h; y++) {
+                            const y0 = Math.max(0, y - rad);
+                            const y1 = Math.min(h, y + rad + 1);
+                            const base0 = y0 * (w + 1);
+                            const base1 = y1 * (w + 1);
+                            const gBase = y * w;
+                            for (let x = 0; x < w; x++) {
+                                const x0 = Math.max(0, x - rad);
+                                const x1 = Math.min(w, x + rad + 1);
+                                const area = (x1 - x0) * (y1 - y0);
+                                const localMean = (integ[base1 + x1] - integ[base1 + x0] - integ[base0 + x1] + integ[base0 + x0]) / Math.max(1, area);
+                                const val = localMean > 20 ? (gray[gBase + x] / localMean) * 242 : gray[gBase + x];
+                                outGray[gBase + x] = Math.max(0, Math.min(255, Math.round(val)));
+                            }
+                        }
+                    }
+
+                    const invSpan = 255 / span;
+                    for (let i = 0, p = 0; i < pxCount; i++, p += 4) {
+                        const v = needsFlatten
+                            ? outGray[i]
+                            : Math.max(0, Math.min(255, Math.round((gray[i] - lowVal) * invSpan)));
+                        // Gently clean near-white paper speckles while preserving thin letters
+                        const boosted = v > 224 ? 255 : (v < 45 ? Math.round(v * 0.65) : v);
+                        d[p] = boosted;
+                        d[p + 1] = boosted;
+                        d[p + 2] = boosted;
+                        d[p + 3] = 255;
+                    }
+                    oCtx.putImageData(imgData, 0, 0);
+                } catch (_) {}
+            }
+
+            return c.toDataURL('image/png');
+        }
+
+        async function smartRecognizeImage(sourceDataUrl, lang, { autoRotate = true, onStatus = null, pageLabel = '' } = {}) {
+            const prefix = pageLabel ? `${pageLabel} — ` : '';
+            onStatus?.(`${prefix}Görüntü netleştiriliyor...`);
+            const baseUrl = await buildOcrPreparedCanvasDataUrl(sourceDataUrl, 0, true);
+            onStatus?.(`${prefix}Metin okunuyor (0°)...`);
+            const firstRes = await Tesseract.recognize(baseUrl, lang);
+            let best = {
+                angle: 0,
+                rawText: firstRes.data?.text || '',
+                ...scoreOcrQuality(firstRes.data)
+            };
+
+            // If 0° read looks weak/garbled, test upside-down (180°) first — then sideways (90°, 270°)
+            if (autoRotate && (best.score < 66 || best.confidence < 62 || best.wordScore < 0.62)) {
+                const candidateAngles = [180, 90, 270];
+                for (const angle of candidateAngles) {
+                    onStatus?.(`${prefix}Sayfa yönü kontrol ediliyor (${angle}°)...`);
+                    const rotUrl = await buildOcrPreparedCanvasDataUrl(sourceDataUrl, angle, true);
+                    const res = await Tesseract.recognize(rotUrl, lang);
+                    const scored = {
+                        angle,
+                        rawText: res.data?.text || '',
+                        ...scoreOcrQuality(res.data)
+                    };
+                    if (scored.score > best.score + 5) {
+                        best = scored;
+                        // Stop early as soon as a clearly upright orientation is found (fast!)
+                        if (best.score >= 68 && best.confidence >= 60 && best.wordScore >= 0.64) {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            const cleanedText = cleanOcrText(best.rawText);
+            return {
+                text: cleanedText,
+                rawText: best.rawText,
+                angle: best.angle,
+                confidence: Math.round(best.confidence),
+                score: Math.round(best.score),
+                wordScore: best.wordScore,
+                lowQuality: !cleanedText || best.score < 58 || best.confidence < 52
+            };
+        }
+
+        function updateOcrConfidenceBadgeUI(confidence, lowQuality) {
+            const badge = document.getElementById('ocrConfidenceBadge');
+            if (!badge) return;
+            if (!Number.isFinite(confidence)) {
+                badge.classList.add('hidden');
+                return;
+            }
+            badge.classList.remove('hidden');
+            if (!lowQuality && confidence >= 72) {
+                badge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+                badge.textContent = `Güven: %${confidence}`;
+            } else if (!lowQuality && confidence >= 55) {
+                badge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-mono font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300';
+                badge.textContent = `Güven: %${confidence}`;
+            } else {
+                badge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-mono font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300';
+                badge.textContent = `Güven: %${confidence} · Düşük`;
+            }
+        }
+
+        function syncOcrRotationBanner(angle) {
+            pendingOcrSuggestedRotation = angle || 0;
+            const banner = document.getElementById('ocrRotateSuggestionBanner');
+            const textEl = document.getElementById('ocrRotateSuggestionText');
+            if (!banner || !textEl) return;
+            if (angle && angle !== 0) {
+                textEl.textContent = `Sayfa ${angle}° döndürülerek daha net okundu.`;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
         document.getElementById('quickCopyOcrBtn')?.addEventListener('click', async () => {
             if (activePageIndex < 0 || !pages[activePageIndex]) return;
             const page = pages[activePageIndex];
@@ -8703,13 +9332,14 @@
                     showToast('OCR kütüphanesi hazır değil.', 'error');
                     return;
                 }
-                showToast('Metin okunuyor...');
+                showToast('Metin netleştirilip okunuyor...');
                 renderProcessedCanvas(false);
                 try {
                     const lang = document.getElementById('studioOcrLangSync')?.value || document.getElementById('ocrLangSelect')?.value || 'tur';
-                    const res = await Tesseract.recognize(page.processedDataUrl, lang);
-                    text = (res.data?.text || '').trim();
+                    const ocrOut = await smartRecognizeImage(page.processedDataUrl, lang, { autoRotate: true });
+                    text = ocrOut.text;
                     page.ocrText = text;
+                    page.ocrConfidence = ocrOut.confidence;
                     markOcrLangCached(lang);
                     if (typeof syncOfflineOcrPackUI === 'function') syncOfflineOcrPackUI();
                     syncStudioOcrPreview(page);
@@ -8739,30 +9369,60 @@
             const statusEl = document.getElementById('ocrStatusText');
             const outArea = document.getElementById('ocrResultTextarea');
             const lang = document.getElementById('ocrLangSelect').value;
+            const autoRotate = document.getElementById('ocrAutoRotateToggle')?.checked !== false;
 
             statusEl.classList.remove('hidden');
-            statusEl.textContent = 'Metin okunuyor, lütfen bekleyin...';
+            statusEl.className = 'text-xs text-scan-mint font-medium';
+            statusEl.textContent = 'Görüntü netleştiriliyor, lütfen bekleyin...';
+            updateOcrConfidenceBadgeUI(NaN, false);
+            syncOcrRotationBanner(0);
             renderProcessedCanvas(false);
 
             try {
                 const targetIndices = allPages ? pages.map((_, i) => i) : [activePageIndex];
-                let combinedText = [];
+                const combinedText = [];
+                let totalConf = 0;
+                let anyLowQuality = false;
+                let activeSuggestedAngle = 0;
 
                 for (const idx of targetIndices) {
-                    statusEl.textContent = `Sayfa ${idx + 1} / ${pages.length} taranıyor...`;
-                    const res = await Tesseract.recognize(pages[idx].processedDataUrl, lang);
-                    const text = (res.data?.text || '').trim();
-                    pages[idx].ocrText = text;
-                    combinedText.push(allPages ? `--- Sayfa ${idx + 1} ---\n${text}` : text);
+                    const pageLabel = `Sayfa ${idx + 1} / ${pages.length}`;
+                    const ocrOut = await smartRecognizeImage(pages[idx].processedDataUrl, lang, {
+                        autoRotate,
+                        pageLabel,
+                        onStatus: (msg) => { statusEl.textContent = msg; }
+                    });
+                    pages[idx].ocrText = ocrOut.text;
+                    pages[idx].ocrConfidence = ocrOut.confidence;
+                    totalConf += ocrOut.confidence;
+                    if (ocrOut.lowQuality) anyLowQuality = true;
+                    if (!allPages && idx === activePageIndex && ocrOut.angle !== 0) {
+                        activeSuggestedAngle = ocrOut.angle;
+                    }
+                    combinedText.push(allPages ? `--- Sayfa ${idx + 1} ---\n${ocrOut.text}` : ocrOut.text);
                 }
 
+                const avgConf = Math.round(totalConf / Math.max(1, targetIndices.length));
                 markOcrLangCached(lang);
                 if (typeof syncOfflineOcrPackUI === 'function') syncOfflineOcrPackUI();
                 outArea.value = combinedText.join('\n\n');
-                statusEl.textContent = 'Metin çıkarma tamamlandı!';
-                showToast('Metin başarıyla okundu.');
+                updateOcrConfidenceBadgeUI(avgConf, anyLowQuality);
+                syncOcrRotationBanner(activeSuggestedAngle);
+
+                if (anyLowQuality) {
+                    statusEl.className = 'text-xs text-amber-600 dark:text-amber-400 font-medium';
+                    statusEl.textContent = 'Güvenilirlik düşük: sayfa bulanık, çok küçük veya farklı açıda olabilir.';
+                    showToast('OCR düşük güvenilirlikle tamamlandı — döndürme veya kırpma deneyin.');
+                } else {
+                    statusEl.className = 'text-xs text-scan-mint font-medium';
+                    statusEl.textContent = activeSuggestedAngle
+                        ? `Metin çıkarma tamamlandı (${activeSuggestedAngle}° otomatik düzeltildi)!`
+                        : 'Metin çıkarma tamamlandı!';
+                    showToast('Metin başarıyla okundu.');
+                }
             } catch (err) {
                 console.error(err);
+                statusEl.className = 'text-xs text-rose-500 font-medium';
                 statusEl.textContent = 'OCR sırasında hata oluştu.';
                 showToast('Metin okunamadı.', 'error');
             }
@@ -8770,6 +9430,25 @@
 
         document.getElementById('runOcrBtn').addEventListener('click', () => runOcrOnPages(false));
         document.getElementById('runAllOcrBtn').addEventListener('click', () => runOcrOnPages(true));
+        document.getElementById('ocrApplyRotationBtn')?.addEventListener('click', async () => {
+            if (!pendingOcrSuggestedRotation || activePageIndex < 0) return;
+            const angle = pendingOcrSuggestedRotation;
+            await rotateActivePage(angle);
+            syncOcrRotationBanner(0);
+            showToast(`Sayfa ${angle}° döndürüldü.`);
+        });
+        document.getElementById('ocrRotate90Btn')?.addEventListener('click', async () => {
+            if (activePageIndex < 0) return;
+            await rotateActivePage(90);
+            syncOcrRotationBanner(0);
+            await runOcrOnPages(false);
+        });
+        document.getElementById('ocrRotate180Btn')?.addEventListener('click', async () => {
+            if (activePageIndex < 0) return;
+            await rotateActivePage(180);
+            syncOcrRotationBanner(0);
+            await runOcrOnPages(false);
+        });
 
         document.getElementById('saveOcrEditsBtn')?.addEventListener('click', async () => {
             if (pages.length === 0 || activePageIndex < 0) return;
