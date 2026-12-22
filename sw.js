@@ -5,6 +5,7 @@ const PRECACHE_URLS = [
   './',
   './index.html',
   './public/scan-tools.js',
+  './public/document-assistant.js',
   './manifest.json',
   './firebase-applet-config.json',
   './public/privacy.html',
