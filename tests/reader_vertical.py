@@ -15,12 +15,17 @@ with sync_playwright() as pw:
         pdf.addPage();
         pdf.text('Second page',25,55);
         await handleImportedFiles([new File([pdf.output('blob')],'test.pdf',{type:'application/pdf'})]);
-        activePageIndex=1;
-        loadActivePageToEditor();
-        activateEditorTab('ocr');
     }""")
+    assert page.evaluate('activePageIndex') == 0
+    page.evaluate('switchStudioPageTo(1)')
+    page.evaluate('''async()=>{
+        await saveCurrentDocumentToArchive();
+        await openArchivedDocument((await SmartScanDB.getAllDocs())[0]);
+    }''')
+    assert page.evaluate('activePageIndex') == 0
     page.locator('#switchToReaderModeBtn').click()
     page.wait_for_timeout(500)
+    assert page.evaluate('activePageIndex') == 0
     def vertical():
         a,b = page.locator('[data-reader-page]').evaluate_all(
             "nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON())")
