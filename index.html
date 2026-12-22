@@ -15503,6 +15503,8 @@
                 let triedAutoAnon = false;
                 onAuthStateChanged(fbAuth, async (user) => {
                     currentCloudUser = user || null;
+                    syncProfileAccountBarUI();
+                    resumeVerification();
                     if (!user) {
                         currentCloudProfile = null;
                         cloudFriendsList = [];
@@ -15752,8 +15754,13 @@
                     btn.disabled = true;
                     try {
                         await window.FirebaseSDK.reload(user);
-                        if (fbAuth.currentUser?.uid !== user.uid) return;
-                        if (user.emailVerified) await user.getIdToken(true);
+                        if (fbAuth.currentUser !== user) return;
+                        verificationDelay = 4000;
+                        if (user.emailVerified) {
+                            clearTimeout(verificationTimer);
+                            syncProfileAccountBarUI();
+                            await user.getIdToken(true);
+                        }
                         if (fbAuth.currentUser?.uid !== user.uid) return;
                         currentCloudUser = user;
                         syncProfileAccountBarUI();
@@ -15766,6 +15773,7 @@
                             showToast('Henüz doğrulanmadı. E-postadaki en son bağlantıyı açın.');
                         }
                     } catch (err) {
+                        verificationDelay = Math.min(60000, verificationDelay * 2);
                         if (!silent) showToast(formatFirebaseAuthErrorTr(err), 'error');
                     } finally {
                         checkingVerification = false;
@@ -15773,11 +15781,28 @@
                     }
                 }
                 document.getElementById('profileVerifyCheckBtn')?.addEventListener('click', () => refreshVerification());
-                document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden && fbAuth.currentUser?.email && !fbAuth.currentUser.emailVerified) {
-                        refreshVerification(true);
+                let verificationPoll;
+                let verificationDelay = 4000;
+                function resumeVerification() {
+                    clearTimeout(verificationPoll);
+                    verificationDelay = 4000;
+                    pollVerification(true);
+                }
+
+                async function pollVerification(immediate = false) {
+                    const user = fbAuth.currentUser;
+                    if (document.hidden || !user?.email || user.isAnonymous || user.emailVerified) return;
+                    const visible = document.getElementById('profileEmailVerifyBar')?.getClientRects().length;
+                    if (immediate || visible) {
+                        await refreshVerification(true);
+                        if (fbAuth.currentUser !== user || user.emailVerified || document.hidden) return;
                     }
-                });
+                    clearTimeout(verificationPoll);
+                    verificationPoll = setTimeout(pollVerification, verificationDelay);
+                }
+                document.addEventListener('visibilitychange', resumeVerification);
+                window.addEventListener('focus', resumeVerification);
+                window.addEventListener('online', resumeVerification);
                 document.getElementById('profileVerifyResendBtn')?.addEventListener('click', () => requestVerification(fbAuth.currentUser));
                 document.getElementById('profileCloudSyncNowBtn')?.addEventListener('click', () => {
                     syncLocalAndCloudDocuments(true);

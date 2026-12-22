@@ -16,7 +16,8 @@ function mock(sendEmailVerification) {
         setTimeout:()=>{},clearTimeout:()=>{},showToast:()=>{},lucide:{createIcons(){}},
         syncProfileAccountBarUI:()=>{},syncLocalAndCloudDocuments:async()=>{}
     };
-    runInNewContext(helpers+refresh,ctx);
+    const poll = section('let verificationPoll;', "document.addEventListener('visibilitychange', resumeVerification)");
+    runInNewContext(helpers+refresh+poll,ctx);
     return {ctx,user,elements};
 }
 test('accepted request blocks duplicate sends without claiming delivery',async()=>{
@@ -41,4 +42,21 @@ test('refresh obtains a fresh token after Firebase verifies the address',async()
     await ctx.refreshVerification(true);
     assert.equal(forced,true);
     assert.equal(ctx.currentCloudUser.emailVerified,true);
+});
+
+test('visible profile detects remote verification and stops checking',async()=>{
+    const {ctx,user,elements}=mock(async()=>{});
+    elements.profileEmailVerifyBar={getClientRects:()=>[{}]};
+    let next;
+    ctx.setTimeout=(fn,ms)=>{next={fn,ms}};
+    ctx.window.FirebaseSDK.reload=async()=>{};
+    await ctx.pollVerification();
+    assert.equal(next.ms,4000);
+    const tick=next.fn;
+    next=null;
+    user.getIdToken=async()=>{};
+    ctx.window.FirebaseSDK.reload=async u=>{u.emailVerified=true};
+    await tick();
+    assert.equal(ctx.currentCloudUser.emailVerified,true);
+    assert.equal(next,null);
 });
