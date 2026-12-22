@@ -784,7 +784,7 @@
                                     </div>
                                     <div class="min-w-0">
                                         <div class="text-xs font-bold text-amber-900 dark:text-amber-200">E-posta Doğrulaması Bekleniyor</div>
-                                        <p id="profileEmailVerifyDesc" class="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed mt-0.5">Bulut belge yedeklemesini etkinleştirmek için e-posta adresinize gönderilen doğrulama bağlantısına tıklayın.</p>
+                                        <p id="profileEmailVerifyDesc" role="status" class="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed mt-0.5">Bulut belge yedeklemesini etkinleştirmek için e-posta adresinize gönderilen doğrulama bağlantısına tıklayın.</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
@@ -14890,6 +14890,7 @@
                     fbDb = getFirestore(fbApp, firebaseConfig.firestoreDatabaseId);
                 }
                 fbAuth = getAuth(fbApp);
+                fbAuth.languageCode = 'tr';
 
                 // Yönetici Google oturumunu izole tut: anonim profil kodu & arkadaş listesi bozulmaz
                 adminFbApp = (getApps && getApps().find(a => a.name === 'adminSession')) || initializeApp(firebaseConfig, 'adminSession');
@@ -15025,6 +15026,53 @@
                     return Boolean(fbDb && currentCloudUser && !currentCloudUser.isAnonymous && currentCloudUser.emailVerified);
                 }
 
+                const verificationStates = new Map();
+                let verificationTimer;
+                function renderVerification(user) {
+                    clearTimeout(verificationTimer);
+                    const btn = document.getElementById('profileVerifyResendBtn');
+                    const desc = document.getElementById('profileEmailVerifyDesc');
+                    if (!user?.email || user.emailVerified || !btn || !desc) return;
+                    const state = verificationStates.get(user.uid) || {};
+                    const seconds = Math.max(0, Math.ceil(((state.until || 0) - Date.now()) / 1000));
+                    btn.disabled = Boolean(state.pending || seconds);
+                    btn.textContent = state.pending ? 'Gönderiliyor…' : seconds ? 'Tekrar gönder (' + seconds + ' sn)' : 'Tekrar Gönder';
+                    desc.textContent = user.email + ' · ' + (state.message ||
+                        'Doğrulama bağlantısını gelen kutunuzda ve spam klasöründe arayın. Bulamazsanız tekrar gönderin.');
+                    if (seconds) verificationTimer = setTimeout(()=>renderVerification(fbAuth.currentUser),1000);
+                }
+
+                async function requestVerification(user) {
+                    if (!user?.email || user.emailVerified || user.isAnonymous || user.uid !== fbAuth.currentUser?.uid) return false;
+                    const previous = verificationStates.get(user.uid);
+                    if (previous?.pending || previous?.until > Date.now()) return false;
+                    const state = {pending:true, message:'Doğrulama bağlantısı isteniyor…'};
+                    verificationStates.set(user.uid,state);
+                    renderVerification(user);
+                    try {
+                        await window.FirebaseSDK.sendEmailVerification(user);
+                        state.message = 'Firebase gönderim isteğini kabul etti. Birkaç dakika içinde gelmezse Spam ve Tüm Postalar klasörlerini kontrol edin. En son bağlantıyı açın.';
+                        state.until = Date.now()+60000;
+                        return true;
+                    } catch (err) {
+                        const code = err?.code || 'auth/unknown';
+                        const messages = {
+                            'auth/too-many-requests':'Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.',
+                            'auth/quota-exceeded':'E-posta gönderim kotası doldu. Daha sonra tekrar deneyin.',
+                            'auth/network-request-failed':'Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.',
+                            'auth/invalid-user-token':'Oturum geçersiz. Yeniden giriş yapın.',
+                            'auth/user-token-expired':'Oturum süresi doldu. Yeniden giriş yapın.',
+                            'auth/operation-not-allowed':'Firebase gönderime izin vermedi. Giriş ayarlarını kontrol edin.'
+                        };
+                        if (code === 'auth/too-many-requests') state.until = Date.now()+60000;
+                        state.message = (messages[code] || 'Doğrulama isteği tamamlanamadı. Tekrar deneyin.') + ' (' + code + ')';
+                        return false;
+                    } finally {
+                        state.pending = false;
+                        if (fbAuth.currentUser?.uid === user.uid) renderVerification(user);
+                    }
+                }
+
                 function syncProfileAccountBarUI() {
                     const titleEl = document.getElementById('profileAccountStatusTitle');
                     const subEl = document.getElementById('profileAccountStatusSub');
@@ -15053,7 +15101,7 @@
                         if (verifyBar) {
                             verifyBar.classList.toggle('hidden', isVerified);
                             if (verifyDesc && currentCloudUser.email) {
-                                verifyDesc.textContent = `Bulut belge yedeklemesini başlatmak için ${currentCloudUser.email} adresine gönderilen doğrulama bağlantısına tıklayın.`;
+                                renderVerification(currentCloudUser);
                             }
                         }
                         openBtn?.classList.add('hidden');
@@ -15704,6 +15752,7 @@
                                 signedUser = res?.user || fbAuth.currentUser;
                             }
                             if (signedUser) currentCloudUser = signedUser;
+                            const verificationSent = await requestVerification(signedUser);
                             if (signedUser && typeof window.FirebaseSDK.updateProfile === 'function') {
                                 await window.FirebaseSDK.updateProfile(signedUser, { displayName: fullName }).catch(() => {});
                             }
@@ -15711,25 +15760,18 @@
                                 localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: fullName, saved: true }));
                             } catch (_) {}
                             if (currentCloudProfile) {
-                                await syncCloudProfileFields({ displayName: fullName }).catch(() => {});
+                                void syncCloudProfileFields({ displayName: fullName }).catch(() => {});
                             } else if (signedUser) {
-                                await ensureCloudUserProfile(signedUser).catch(() => {});
-                            }
-                            let verificationSent = false;
-                            if (signedUser && !signedUser.emailVerified && typeof window.FirebaseSDK.sendEmailVerification === 'function') {
-                                try {
-                                    await window.FirebaseSDK.sendEmailVerification(signedUser);
-                                    verificationSent = true;
-                                } catch (_) {}
+                                void ensureCloudUserProfile(signedUser).catch(() => {});
                             }
                             syncProfileSectionUI();
                             closeAuthWelcomeModal(true);
                             if (signedUser?.emailVerified) {
                                 syncLocalAndCloudDocuments(false).catch(() => {});
                             }
-                            showToast(verificationSent
-                                ? `Hoş geldiniz, ${fullName}! Doğrulama bağlantısı ${email} adresine gönderildi.`
-                                : `Hoş geldiniz, ${fullName}!`);
+                            if (signedUser?.emailVerified) showToast('Hesabınız oluşturuldu.');
+                            else if (verificationSent) showToast('Hesabınız oluşturuldu. Gelen kutunuzu ve spam klasörünü kontrol edin.');
+                            else showToast('Hesabınız oluşturuldu. Doğrulama için Profil bölümünden tekrar deneyin.', 'error');
                         } else {
                             await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, email, password);
                             closeAuthWelcomeModal(true);
@@ -15765,40 +15807,42 @@
                 document.getElementById('profileOpenAuthBtn')?.addEventListener('click', () => {
                     openAuthWelcomeModal('register', 'profile');
                 });
-                document.getElementById('profileVerifyCheckBtn')?.addEventListener('click', async () => {
-                    if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.reload !== 'function') return;
+                let checkingVerification = false;
+                async function refreshVerification(silent = false) {
+                    const user = fbAuth.currentUser;
+                    if (!user?.email || user.isAnonymous || checkingVerification) return;
+                    checkingVerification = true;
                     const btn = document.getElementById('profileVerifyCheckBtn');
-                    if (btn) btn.disabled = true;
+                    btn.disabled = true;
                     try {
-                        await window.FirebaseSDK.reload(fbAuth.currentUser);
-                        currentCloudUser = fbAuth.currentUser;
+                        await window.FirebaseSDK.reload(user);
+                        if (fbAuth.currentUser?.uid !== user.uid) return;
+                        if (user.emailVerified) await user.getIdToken(true);
+                        if (fbAuth.currentUser?.uid !== user.uid) return;
+                        currentCloudUser = user;
                         syncProfileAccountBarUI();
                         lucide.createIcons();
-                        if (currentCloudUser?.emailVerified) {
-                            showToast('E-posta adresiniz doğrulandı! Bulut yedekleme başlatılıyor.');
+                        if (user.emailVerified) {
+                            verificationStates.delete(user.uid);
+                            showToast('E-posta adresiniz doğrulandı.');
                             syncLocalAndCloudDocuments(false).catch(() => {});
-                        } else {
-                            showToast('E-posta henüz doğrulanmamış görünüyor. Gelen kutunuzu veya spam klasörünü kontrol edin.', 'error');
+                        } else if (!silent) {
+                            showToast('Henüz doğrulanmadı. E-postadaki en son bağlantıyı açın.');
                         }
                     } catch (err) {
-                        showToast(formatFirebaseAuthErrorTr(err), 'error');
+                        if (!silent) showToast(formatFirebaseAuthErrorTr(err), 'error');
                     } finally {
-                        if (btn) btn.disabled = false;
+                        checkingVerification = false;
+                        btn.disabled = false;
+                    }
+                }
+                document.getElementById('profileVerifyCheckBtn')?.addEventListener('click', () => refreshVerification());
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && fbAuth.currentUser?.email && !fbAuth.currentUser.emailVerified) {
+                        refreshVerification(true);
                     }
                 });
-                document.getElementById('profileVerifyResendBtn')?.addEventListener('click', async () => {
-                    if (!fbAuth?.currentUser || typeof window.FirebaseSDK?.sendEmailVerification !== 'function') return;
-                    const btn = document.getElementById('profileVerifyResendBtn');
-                    if (btn) btn.disabled = true;
-                    try {
-                        await window.FirebaseSDK.sendEmailVerification(fbAuth.currentUser);
-                        showToast('Doğrulama bağlantısı e-posta adresinize tekrar gönderildi.');
-                    } catch (err) {
-                        showToast(formatFirebaseAuthErrorTr(err), 'error');
-                    } finally {
-                        if (btn) btn.disabled = false;
-                    }
-                });
+                document.getElementById('profileVerifyResendBtn')?.addEventListener('click', () => requestVerification(fbAuth.currentUser));
                 document.getElementById('profileCloudSyncNowBtn')?.addEventListener('click', () => {
                     syncLocalAndCloudDocuments(true);
                 });
