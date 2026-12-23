@@ -2,6 +2,16 @@
 <html lang="tr" class="light">
 <head>
     <meta charset="UTF-8">
+    <script>
+        const sharedLogin = new URLSearchParams(location.search).get('entry') === 'login';
+        if (sharedLogin) document.documentElement.classList.add('shared-login');
+    </script>
+    <style>
+        html.shared-login body > :not(#authWelcomeModal):not(#loginLoading),
+        html.shared-login #authHeaderSkipBtn, html.shared-login #authSkipFooter { display:none!important }
+        html:not(.shared-login) #loginLoading { display:none }
+        #loginLoading { margin:auto; padding:1rem; text-align:center }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#10A37F">
     <meta name="description" content="SmartScan — Belge tarama, perspektif düzeltme, filtreleme, çok dilli OCR, e-imza ve PDF/Word dışa aktarma stüdyosu.">
@@ -2103,7 +2113,7 @@
             </div>
 
             <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                SmartScan uygulamasını arkadaşlarınıza gönderin veya QR kodu okutarak başka cihazda açın.
+                Bağlantıyı açan kişi kendi hesabıyla giriş yapar. Hesabınız ve belgeleriniz paylaşılmaz.
             </p>
 
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 inline-flex flex-col items-center justify-center mx-auto">
@@ -2116,9 +2126,9 @@
             </div>
 
             <div class="space-y-1.5 text-left">
-                <label class="text-xs font-semibold text-slate-500 dark:text-zinc-400 px-0.5">Uygulama / APK Linki</label>
+                <label class="text-xs font-semibold text-slate-500 dark:text-zinc-400 px-0.5">Giriş bağlantısı</label>
                 <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 rounded-xl p-1.5">
-                    <input type="text" id="appShareLinkInput" value="https://github.com/akyaz67/SmartScan-APK/actions" class="bg-transparent text-xs font-medium text-slate-700 dark:text-zinc-200 px-2 py-1 flex-1 focus:outline-none truncate">
+                    <input type="text" id="appShareLinkInput" readonly class="bg-transparent text-xs font-medium text-slate-700 dark:text-zinc-200 px-2 py-1 flex-1 focus:outline-none truncate">
                     <button id="copyAppLinkBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 hover:bg-slate-50 text-slate-800 dark:text-white text-xs font-semibold border border-slate-200/70 dark:border-white/10 shrink-0 transition">
                         Kopyala
                     </button>
@@ -3282,6 +3292,7 @@
     </div>
 
     <!-- MODAL 26: KARŞILAMA & HESAP GİRİŞİ / KAYIT -->
+    <div id="loginLoading" role="status">SmartScan giriş ekranı hazırlanıyor…</div>
     <div id="authWelcomeModal" class="studio-dialog hidden fixed inset-0 z-[60] bg-slate-50/95 dark:bg-[#0B0D11]/95 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
         <div class="modal-sheet-anim bg-white dark:bg-[#161A21] border border-slate-200 dark:border-white/10 rounded-xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-6 shadow-xl space-y-5">
             <div class="flex items-start justify-between gap-3">
@@ -13570,27 +13581,22 @@
         });
 
         // --- UYGULAMAYI PAYLAŞ & QR LİNK EKRANI ---
-        const APP_SHARE_STORAGE_KEY = 'smartscan_custom_share_url_v1';
+        const APP_SHARE_URL = 'https://akyaz67.github.io/SmartScan-APK/?entry=login';
 
-        function updateAppShareQrCode(url) {
+        function updateAppShareQrCode() {
             const qrImg = document.getElementById('appShareQrImg');
             const fallback = document.getElementById('qrFallbackBox');
             if (!qrImg) return;
             qrImg.style.display = 'block';
             fallback?.classList.add('hidden');
-            const cleanUrl = (url || 'https://github.com/akyaz67/SmartScan-APK/actions').trim();
-            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(cleanUrl)}`;
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(APP_SHARE_URL)}`;
         }
 
         function openShareAppModal() {
             document.getElementById('moreDropdownMenu')?.classList.add('hidden');
             const inputEl = document.getElementById('appShareLinkInput');
-            const savedUrl = localStorage.getItem(APP_SHARE_STORAGE_KEY);
-            const currentHref = window.location.href && window.location.href.startsWith('http')
-                ? window.location.href
-                : 'https://github.com/akyaz67/SmartScan-APK/actions';
-            inputEl.value = savedUrl || currentHref;
-            updateAppShareQrCode(inputEl.value);
+            inputEl.value = APP_SHARE_URL;
+            updateAppShareQrCode();
             document.getElementById('shareAppModal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -13600,16 +13606,11 @@
             document.getElementById('shareAppModal').classList.add('hidden');
         });
 
-        document.getElementById('appShareLinkInput')?.addEventListener('input', (e) => {
-            const val = e.target.value.trim();
-            localStorage.setItem(APP_SHARE_STORAGE_KEY, val);
-            updateAppShareQrCode(val);
-        });
-
         document.getElementById('copyAppLinkBtn')?.addEventListener('click', async () => {
             const inputEl = document.getElementById('appShareLinkInput');
+            inputEl.value = APP_SHARE_URL;
             try {
-                await navigator.clipboard.writeText(inputEl.value);
+                await navigator.clipboard.writeText(APP_SHARE_URL);
             } catch (_) {
                 inputEl.select();
                 inputEl.setSelectionRange(0, 99999);
@@ -13619,13 +13620,13 @@
         });
 
         document.getElementById('whatsappShareAppBtn')?.addEventListener('click', () => {
-            const link = document.getElementById('appShareLinkInput').value.trim();
+            const link = APP_SHARE_URL;
             const shareText = `SmartScan — Ücretsiz PDF Tarayıcı ve Belge Stüdyosu uygulamasını buradan açabilirsin:\n${link}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener');
         });
 
         document.getElementById('nativeShareAppBtn')?.addEventListener('click', async () => {
-            const link = document.getElementById('appShareLinkInput').value.trim();
+            const link = APP_SHARE_URL;
             const shareText = 'SmartScan — PDF Tarayıcı & Belge Stüdyosu';
             if (navigator.share) {
                 try {
@@ -15140,6 +15141,7 @@
                 }
 
                 function closeAuthWelcomeModal(markDismissed = false) {
+                    if (sharedLogin) return;
                     if (markDismissed) {
                         try { localStorage.setItem(AUTH_ONBOARDING_DISMISSED_KEY, '1'); } catch (_) {}
                     }
@@ -15637,12 +15639,14 @@
                 window.syncLocalAndCloudDocuments = syncLocalAndCloudDocuments;
                 window.toggleDocumentCloudBackup = toggleDocumentCloudBackup;
 
-                if (!isAuthOnboardingDismissed() && (!fbAuth.currentUser || fbAuth.currentUser.isAnonymous)) {
+                if (sharedLogin) {
+                    openAuthWelcomeModal('login', 'boot');
+                } else if (!isAuthOnboardingDismissed() && (!fbAuth.currentUser || fbAuth.currentUser.isAnonymous)) {
                     openAuthWelcomeModal('register', 'boot');
                 }
 
                 let triedAutoAnon = false;
-                onAuthStateChanged(fbAuth, async (user) => {
+                if (!sharedLogin) onAuthStateChanged(fbAuth, async (user) => {
                     currentCloudUser = user || null;
                     syncProfileAccountBarUI();
                     resumeVerification();
@@ -15692,7 +15696,7 @@
                     }
                 });
 
-                onAuthStateChanged(adminFbAuth, (adminUser) => {
+                if (!sharedLogin) onAuthStateChanged(adminFbAuth, (adminUser) => {
                     currentAdminUser = adminUser || null;
                     syncAdminFeedbackModalUI();
                 });
@@ -15718,6 +15722,7 @@
                 });
 
                 const handleSkipAuthOnboarding = async () => {
+                    if (sharedLogin) return;
                     closeAuthWelcomeModal(true);
                     if (!fbAuth.currentUser) {
                         triedAutoAnon = true;
@@ -15764,6 +15769,7 @@
                         } else {
                             await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
                         }
+                        if (sharedLogin) return location.replace(location.pathname);
                         preferDirectGoogleSignIn = false;
                         closeAuthWelcomeModal(true);
                         showToast('Google hesabınızla giriş yapıldı!');
@@ -15838,6 +15844,7 @@
                             try {
                                 localStorage.setItem(USER_PROFILE_KEY, JSON.stringify({ name: fullName, saved: true }));
                             } catch (_) {}
+                            if (sharedLogin) return location.replace(location.pathname);
                             if (currentCloudProfile) {
                                 void syncCloudProfileFields({ displayName: fullName }).catch(() => {});
                             } else if (signedUser) {
@@ -15853,6 +15860,7 @@
                             else showToast('Hesabınız oluşturuldu. Doğrulama için Profil bölümünden tekrar deneyin.', 'error');
                         } else {
                             await window.FirebaseSDK.signInWithEmailAndPassword(fbAuth, email, password);
+                            if (sharedLogin) return location.replace(location.pathname);
                             closeAuthWelcomeModal(true);
                             showToast('Hesabınıza giriş yapıldı!');
                         }
@@ -16625,6 +16633,20 @@
                     document.getElementById('ocrLangSelect').value = savedLang;
                 }
             } catch (_) {}
+
+            // Shared links must not restore the dashboard or a persisted user before explicit sign-in.
+            if (sharedLogin) {
+                await initFirebaseCloudSystem();
+                const loading = document.getElementById('loginLoading');
+                if (document.getElementById('authWelcomeModal').classList.contains('hidden')) {
+                    loading.textContent = 'Giriş ekranı yüklenemedi. Bağlantınızı kontrol edin. ';
+                    const retry = document.createElement('button');
+                    retry.textContent = 'Tekrar Dene';
+                    retry.onclick = () => location.reload();
+                    loading.append(retry);
+                } else loading.remove();
+                return;
+            }
 
             await SmartScanDB.init();
             loadReaderPrefs();
