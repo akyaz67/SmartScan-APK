@@ -43,6 +43,16 @@ with sync_playwright() as pw:
     page.click('#pptReader aside button:first-child')
     assert not page.is_visible('#pptReader aside')
     page.screenshot(path='/tmp/readerview.png')
+    page.click('#pptReader [data-mode]')
+    page.wait_for_selector('#pptReader .stream section:first-child canvas')
+    assert page.locator('#pptReader .stream section').count()==count
+    if count>4:
+        page.eval_on_selector('#pptReader .stream','s=>s.scrollTop=s.scrollHeight')
+        page.wait_for_selector('#pptReader .stream section:last-child canvas')
+        assert page.locator('#pptReader select').input_value()==str(count-1)
+        page.click('#pptReader [data-mode]')
+        assert page.locator('#pptReader select').input_value()==str(count-1)
+    page.click('#pptReader [data-more]')
     page.click('#pptReader [data-studio]')
     page.wait_for_function('n=>pages.length===n',arg=count)
     page.wait_for_timeout(500)
