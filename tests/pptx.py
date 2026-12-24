@@ -1,6 +1,6 @@
 """python tests/pptx.py presentation.pptx with the app served on port 8112."""
 from pathlib import Path
-import base64, sys, zipfile, shutil
+import sys, zipfile, shutil
 from xml.etree import ElementTree
 from playwright.sync_api import sync_playwright
 
@@ -14,8 +14,21 @@ with sync_playwright() as pw:
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
     page.goto(origin, wait_until='domcontentloaded')
     page.wait_for_timeout(800)
-    page.evaluate("""data=>handleImportedFiles([new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'test.pptx')])""",
-                  base64.b64encode(source.read_bytes()).decode())
+    page.set_default_timeout(6000)
+    if page.is_visible('#authHeaderSkipBtn'):
+        page.click('#authHeaderSkipBtn')
+    page.click('[data-home-section="tools"]')
+    for width in (390,1280):
+        page.set_viewport_size({'width':width,'height':800})
+        with page.expect_file_chooser() as chooser:
+            page.click('#openPptxBtn')
+        chooser.value.set_files(source)
+        page.wait_for_selector('#pptReader [data-full]:enabled')
+        assert page.locator('#pptReader strong').inner_text()==source.name
+        if width==390:
+            page.wait_for_selector('#pptReader .stream canvas')
+            page.click('#pptReader [data-close]')
+            page.wait_for_selector('#pptReader',state='detached')
     assert page.evaluate('pages.length') == 0
     assert page.locator('#pptReader select option').count() == count
     page.click("#pptReader [data-full]")
