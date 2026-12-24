@@ -23,16 +23,82 @@ export async function openPresentation(file, toStudio) {
     #pptReader output{position:absolute;top:48%;background:#111827dd;color:white;border-radius:10px;padding:12px}
     #pptReader output:empty{display:none}
     @media(max-width:600px){#pptReader header,#pptReader footer{padding:8px;gap:6px;font-size:12px}#pptReader strong{min-width:60%}#pptReader button,#pptReader select,#pptReader a{padding:9px}}
+    #pptReader{background:#252525;font:14px "Segoe UI",system-ui}
+    #pptReader header,#pptReader footer{background:#161616;padding:7px 14px;gap:8px}
+    #pptReader footer{background:#242424;border-top:1px solid #454545}
+    #pptReader header button,#pptReader footer button,#pptReader select,#pptReader a{background:#333;border-radius:5px;padding:7px 11px}
+    #pptReader header button:hover,#pptReader footer button:hover,#pptReader a:hover{background:#505050}
+    #pptReader .workspace{display:flex;min-height:0;position:relative}
+    #pptReader article{flex:1;padding:14px;position:relative}
+    #pptReader article:fullscreen{padding:0;background:black}
+    #pptReader article canvas{width:100%;height:100%;box-shadow:none}
+    #pptReader aside{width:clamp(194px,16vw,310px);overflow:auto;border-right:1px solid #505050;scrollbar-color:#888 #252525;overscroll-behavior:contain}
+    #pptReader aside button{display:flex;gap:10px;width:100%;align-items:flex-start;background:transparent;padding:12px 18px 12px 4px;font-weight:400}
+    #pptReader aside span{width:24px;flex:none;text-align:right}
+    #pptReader aside canvas{width:calc(100% - 34px);background:white;box-shadow:0 1px 5px #111}
+    #pptReader aside button:hover canvas{outline:2px solid #eca889}
+    #pptReader aside button[aria-current=true] canvas{outline:3px solid #ff956e;outline-offset:2px}
+    #pptReader aside button[aria-current=true]{color:#ffac8d}
+    #pptReader [data-count]{margin-right:auto}
+    #pptReader input{width:110px;accent-color:#ff966d}
+    @media(max-width:700px){
+      #pptReader aside{position:absolute;inset:0 auto 0 0;background:#242424;z-index:2}
+      #pptReader header,#pptReader footer{padding:6px;gap:5px}
+      #pptReader [data-count],#pptReader input,#pptReader [data-fit]{display:none}
+      #pptReader article{padding:4px}
+      #pptReader strong{min-width:50%}
+    }
     </style>
-    <header><b>PPTX</b><strong></strong><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button><button data-close>Kapat</button></header>
-    <article><canvas></canvas><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article>
-    <footer><button data-back disabled>‹ Önceki</button><select aria-label="Slayta git"></select><button data-next disabled>Sonraki ›</button><button data-full>Tam ekran</button></footer>`;
+    <header><button data-panel aria-label="Slaytları göster veya gizle">☰</button><b>PPTX</b><strong></strong><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button><button data-close>Kapat</button></header>
+    <div class="workspace"><aside aria-label="Slaytlar"></aside><article><canvas></canvas><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
+    <footer><span data-count></span><button data-back disabled>‹ Önceki</button><select aria-label="Slayta git"></select><button data-next disabled>Sonraki ›</button><button data-full>Tam ekran</button><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
     const get = selector => dialog.querySelector(selector);
     const deck = new PptxRenderer();
     const link = get('a'), select = get('select'), stage = get('article'), message = get('output');
     const prev = get('[data-back]'), next = get('[data-next]'), full = get('[data-full]');
     link.href = URL.createObjectURL(file);
     link.download = get('strong').textContent = file.name;
+    const rail = get('aside'), panel = get('[data-panel]'), zoom = get('input');
+    const mobile = matchMedia('(max-width:700px)');
+    rail.hidden = mobile.matches;
+    panel.onclick = () => { rail.hidden = !rail.hidden; mark(); };
+    const mark = () => {
+        get('[data-count]').textContent = 'Slayt ' + (target+1) + ' / ' + deck.slideCount;
+        rail.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        const row = rail.children[target];
+        row?.setAttribute('aria-current','true');
+        if (row && !rail.hidden) {
+            const top = row.offsetTop, bottom = top+row.offsetHeight;
+            if(top < rail.scrollTop || bottom > rail.scrollTop+rail.clientHeight)
+                rail.scrollTop = top - (rail.clientHeight-row.offsetHeight)/2;
+        }
+    };
+    function fit(){
+        const percent = document.fullscreenElement===stage ? 100 : Number(zoom.value);
+        const page = get('article canvas');
+        page.style.cssText = 'width:'+percent+'%;height:'+percent+'%;max-width:none;max-height:none';
+        stage.style.placeItems = percent>100?'start':'center';
+        get('[data-fit]').textContent = percent+'%';
+    }
+    zoom.oninput = fit;
+    get('[data-fit]').onclick = () => { zoom.value=100; fit(); };
+    let observer;
+    const queue = new Set();
+    let busy = false;
+    async function previews(){
+        if(busy) return;
+        busy = true;
+        while(queue.size && dialog.open){
+            const canvas = queue.values().next().value;
+            queue.delete(canvas);
+            try {
+                await deck.renderSlide(Number(canvas.dataset.index),canvas,400);
+                observer.unobserve(canvas);
+            } catch { canvas.title='Önizleme yüklenemedi'; }
+            await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        busy=false;
+    }
     let target = 0, shown = -1, rendering = false, ready = false;
     const syncFull = () => full.textContent = document.fullscreenElement === stage ? 'Küçült' : 'Tam ekran';
     full.hidden = !document.fullscreenEnabled;
@@ -42,7 +108,7 @@ export async function openPresentation(file, toStudio) {
             else await stage.requestFullscreen();
         } catch { message.textContent = 'Tam ekran açılamadı.'; }
     };
-    stage.onfullscreenchange = syncFull;
+    stage.onfullscreenchange = () => {syncFull();fit();};
     stage.ondblclick = () => full.click();
     get("article button").onclick = () => document.exitFullscreen();
     get('[data-close]').onclick = () => dialog.close();
@@ -51,6 +117,8 @@ export async function openPresentation(file, toStudio) {
         toStudio(file);
     };
     dialog.onclose = () => {
+        observer?.disconnect();
+        queue.clear();
         URL.revokeObjectURL(link.href);
         if (ready && !rendering) deck.destroy();
         dialog.remove();
@@ -58,6 +126,7 @@ export async function openPresentation(file, toStudio) {
     async function go(index) {
         if (!ready || !dialog.open) return;
         target = Math.min(deck.slideCount-1, Math.max(0,index));
+        mark();
         select.value = String(target);
         prev.disabled = target === 0;
         next.disabled = target === deck.slideCount-1;
@@ -72,12 +141,13 @@ export async function openPresentation(file, toStudio) {
                 await deck.renderSlide(i,canvas,Math.round(2048/Math.max(1,ratio)));
                 if (!dialog.open) break;
                 shown = i;
-                get('canvas').replaceWith(canvas);
+                get('article canvas').replaceWith(canvas);
+                fit();
                 message.textContent = '';
             }
         } catch {
             shown = -1;
-            get('canvas').hidden = true;
+            get('article canvas').hidden = true;
             message.textContent = 'Slayt görüntülenemedi. Orijinal dosyayı PowerPoint ile açabilirsiniz.';
         } finally {
             rendering = false;
@@ -89,7 +159,7 @@ export async function openPresentation(file, toStudio) {
     select.onchange = () => go(Number(select.value));
     dialog.onkeydown = e => {
         e.stopPropagation();
-        if (e.target === select) return;
+        if (e.target === select || e.target === zoom) return;
         const step = {ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1}[e.key];
         if (step) { e.preventDefault(); go(target+step); }
     };
@@ -108,6 +178,25 @@ export async function openPresentation(file, toStudio) {
         if (!dialog.open) return deck.destroy();
         if (!deck.slideCount) throw Error('Empty deck');
         for(let i=0;i<deck.slideCount;i++) select.add(new Option((i+1)+' / '+deck.slideCount,i));
+        observer = new IntersectionObserver(entries=>{
+            for(const entry of entries) {
+                if(entry.isIntersecting) queue.add(entry.target);
+                else queue.delete(entry.target);
+            }
+            previews();
+        },{root:rail,rootMargin:'320px'});
+        for(let i=0;i<deck.slideCount;i++){
+            const row=document.createElement('button'), label=document.createElement('span'), thumb=document.createElement('canvas');
+            label.textContent=i+1;
+            thumb.dataset.index=i;
+            thumb.width=400;
+            thumb.height=Math.round(400*deck.slideSize.cy/deck.slideSize.cx);
+            row.setAttribute('aria-label','Slayt '+(i+1));
+            row.onclick=()=>{ if(mobile.matches) rail.hidden=true; go(i); };
+            row.append(label,thumb);
+            rail.append(row);
+            observer.observe(thumb);
+        }
         ready = true;
         await go(0);
     } catch {

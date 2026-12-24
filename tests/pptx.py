@@ -26,11 +26,22 @@ with sync_playwright() as pw:
         page.keyboard.press('ArrowRight')
         page.wait_for_function("document.querySelector('#pptReader output').textContent===''")
         assert page.locator('#pptReader select').input_value() == '1'
+    assert page.locator('#pptReader aside button').count() == count
+    page.click('#pptReader aside button:last-child')
+    page.wait_for_function("document.querySelector('#pptReader output').textContent===''")
+    assert page.locator('#pptReader select').input_value()==str(count-1)
+    page.locator('#pptReader input').fill('150')
+    assert page.inner_text('#pptReader [data-fit]')=='150%'
+    page.click('#pptReader [data-fit]')
     with page.expect_download() as event:
         page.click('#pptReader a')
     assert event.value.path().read_bytes()==source.read_bytes()
     page.set_viewport_size({'width':390,'height':780})
     page.wait_for_timeout(200)
+    if not page.is_visible('#pptReader aside'):
+        page.click('#pptReader [data-panel]')
+    page.click('#pptReader aside button:first-child')
+    assert not page.is_visible('#pptReader aside')
     page.screenshot(path='/tmp/readerview.png')
     page.click('#pptReader [data-studio]')
     page.wait_for_function('n=>pages.length===n',arg=count)
