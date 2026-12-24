@@ -48,7 +48,21 @@
             const data=await res.json();
             if(job.signal.aborted) return;
             if(!res.ok||!Array.isArray(data.items)){
-                status.textContent=({401:'Hesabınızın erişimini kontrol edin.',429:'İstek sınırına ulaşıldı. Biraz sonra tekrar deneyin.',503:'Gemini anahtarı yapılandırılmadı.'})[res.status]||'Gemini yanıt veremedi. Model ve bağlantı ayarlarını kontrol edin.';
+                const messages={
+                    key:'Gemini API anahtarı reddedildi. Worker ayarlarını kontrol edin.',
+                    access:'Gemini erişimi reddetti. Proje izinlerini ve API kısıtlamalarını kontrol edin.',
+                    model:'Uygun Gemini modeli bulunamadı. Worker model ayarını kontrol edin.',
+                    request:'Gemini istek biçimini kabul etmedi.',
+                    quota:'Gemini kullanım kotası doldu. Kotayı kontrol edin.',
+                    timeout:'Gemini zaman aşımına uğradı. Daha kısa bir bölüm deneyin.',
+                    busy:'Gemini şu an yoğun. Biraz sonra tekrar deneyin.',
+                    blocked:'Gemini bu içerik için yanıt üretmedi.',
+                    length:'Yanıt tamamlanamadı. Daha kısa bir bölüm seçin.',
+                    empty:'Gemini boş yanıt döndürdü. Tekrar deneyin.',
+                    format:'Gemini yanıtı okunamadı. Tekrar deneyin.'
+                };
+                status.textContent=(messages[data.error] || ({400:'Gönderilen metni kontrol edin.',401:'Hesabınızın erişimini kontrol edin.',403:'SmartScan’i resmi bağlantıdan açın.',413:'Metin çok büyük. Daha kısa bir bölüm seçin.',429:'İstek sınırına ulaşıldı. Bir dakika sonra tekrar deneyin.',503:'Gemini anahtarı yapılandırılmadı.'})[res.status] || 'Gemini işlemi tamamlanamadı.')+
+                    ' ('+res.status+' · '+(data.error||'worker')+' · v'+(info.version||'1/2')+')';
                 return;
             }
             const norm=s=>s.replace(/\s+/g,' ').trim();
