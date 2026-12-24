@@ -10517,11 +10517,18 @@
             }
         }
 
-        async function handleImportedFiles(fileList) {
+        async function handleImportedFiles(fileList, asPages = false) {
             if (!fileList || fileList.length === 0) return;
             const files = Array.from(fileList);
             const startPageCount = pages.length;
             const firstExt = (files[0]?.name.split('.').pop() || '').toLowerCase();
+            if (!asPages && files.length === 1 && firstExt === 'pptx') {
+                try {
+                    const { openPresentation } = await import('./public/presentation.js');
+                    await openPresentation(files[0], file => handleImportedFiles([file], true));
+                } catch { showToast('Sunum okuyucu yüklenemedi.', 'error'); }
+                return;
+            }
 
             showImportLoading(
                 firstExt === 'pdf' ? 'PDF Yükleniyor...' : 'Belge Yükleniyor...',
@@ -11226,7 +11233,7 @@
         document.getElementById('mergeDocFileInput')?.addEventListener('change', async (e) => {
             if (!e.target.files?.length) return;
             document.getElementById('mergeActiveDocModal')?.classList.add('hidden');
-            await handleImportedFiles(e.target.files);
+            await handleImportedFiles(e.target.files, true);
             e.target.value = '';
         });
         document.getElementById('closeMergeActiveDocModalBtn')?.addEventListener('click', () => document.getElementById('mergeActiveDocModal')?.classList.add('hidden'));
@@ -13321,7 +13328,7 @@
             const prevDocTitle = document.getElementById('docTitleInput')?.value || '';
             const startIdx = pages.length;
 
-            await handleImportedFiles(files);
+            await handleImportedFiles(files, true);
             const indices = [];
             for (let i = startIdx; i < pages.length; i++) indices.push(i);
             if (indices.length > 0) {
