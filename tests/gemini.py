@@ -35,5 +35,6 @@ with sync_playwright() as pw:
         page.wait_for_selector('#aiOutput section')
         assert page.evaluate('calls.at(-1).mode')==mode
         assert page.evaluate('calls.at(-1).pages.length')==2
+        assert 'sayfalar: 2' in page.inner_text('#aiStatus')
     print('UI OK')
     browser.close()
