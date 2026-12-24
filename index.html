@@ -676,6 +676,17 @@
                 <!-- ANA ARAÇLAR SEKMESİ (DÖNÜŞTÜR) -->
                 <div id="homeToolsSection" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
                     <h1 class="font-display font-bold text-2xl sm:text-[28px] text-slate-900 dark:text-white tracking-tight">Araçlar</h1>
+                    <input hidden type="file" id="openPptxInput" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+                    <button type="button" id="openPptxBtn" class="flex items-center gap-4 w-full text-left rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111419] hover:border-orange-400 focus-visible:ring-2 focus-visible:ring-orange-500">
+                        <span class="flex items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-400 w-14 h-14 shrink-0">
+                            <i data-lucide="presentation" class="w-7 h-7"></i>
+                        </span>
+                        <span class="flex-1">
+                            <span class="block text-base font-bold text-slate-900 dark:text-white">Sunu Aç</span>
+                            <span class="block text-sm text-slate-500 dark:text-zinc-400">PowerPoint dosyası seç (.pptx)</span>
+                        </span>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                    </button>
                     <div class="bg-white dark:bg-[#111419] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-5 sm:p-7 shadow-xs space-y-6">
                         <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Dönüştür</h2>
                         <div class="grid grid-cols-4 gap-x-2 sm:gap-x-5 gap-y-6">
@@ -10516,6 +10527,19 @@
                 addImageAsPage(img, true, slice.join('\n').trim(), deferUiSync);
             }
         }
+
+        const openPptxInput = document.getElementById('openPptxInput');
+        document.getElementById('openPptxBtn').onclick = () => openPptxInput.click();
+        openPptxInput.onchange = async () => {
+            const file = openPptxInput.files[0];
+            openPptxInput.value = '';
+            if (!file) return;
+            if (!/\.pptx$/i.test(file.name)) {
+                showToast('Lütfen .pptx uzantılı bir PowerPoint sunusu seçin.', 'error');
+                return;
+            }
+            await handleImportedFiles([file]);
+        };
 
         async function handleImportedFiles(fileList, asPages = false) {
             if (!fileList || fileList.length === 0) return;
