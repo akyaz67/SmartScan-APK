@@ -16,6 +16,25 @@ with sync_playwright() as pw:
     page.wait_for_timeout(800)
     page.evaluate("""data=>handleImportedFiles([new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],'test.pptx')])""",
                   base64.b64encode(source.read_bytes()).decode())
+    assert page.evaluate('pages.length') == 0
+    assert page.locator('#pptReader select option').count() == count
+    page.click("#pptReader [data-full]")
+    page.wait_for_function("!!document.fullscreenElement")
+    page.click("#pptReader article button")
+    page.wait_for_function("!document.fullscreenElement")
+    if count>1:
+        page.keyboard.press('ArrowRight')
+        page.wait_for_function("document.querySelector('#pptReader output').textContent===''")
+        assert page.locator('#pptReader select').input_value() == '1'
+    with page.expect_download() as event:
+        page.click('#pptReader a')
+    assert event.value.path().read_bytes()==source.read_bytes()
+    page.set_viewport_size({'width':390,'height':780})
+    page.wait_for_timeout(200)
+    page.screenshot(path='/tmp/readerview.png')
+    page.click('#pptReader [data-studio]')
+    page.wait_for_function('n=>pages.length===n',arg=count)
+    page.wait_for_timeout(500)
     assert page.evaluate('pages.length') == count
     assert page.evaluate('activePageIndex') == 0
     assert page.evaluate("""()=>pages.every(({ocrText,originalImg},i)=>{
