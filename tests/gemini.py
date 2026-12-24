@@ -24,5 +24,16 @@ with sync_playwright() as pw:
     page.click('#aiRun')
     page.wait_for_selector('#aiOutput section')
     assert page.evaluate('calls[0].pages.length===1 && aiDialog.scrollWidth<=aiDialog.clientWidth')
+    assert page.evaluate("calls[0].mode==='balanced' && aiOutput.querySelector('button').hidden")
+    page.check('#aiQuotes')
+    assert page.is_visible('#aiOutput button')
+    page.select_option('#aiScope','all')
+    for mode in ['study','quick']:
+        page.select_option('#aiMode',mode)
+        page.once('dialog',lambda d:d.accept())
+        page.click('#aiRun')
+        page.wait_for_selector('#aiOutput section')
+        assert page.evaluate('calls.at(-1).mode')==mode
+        assert page.evaluate('calls.at(-1).pages.length')==2
     print('UI OK')
     browser.close()
