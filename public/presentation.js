@@ -63,14 +63,19 @@ export async function openPresentation(file, toStudio) {
         #pptReader footer{padding:5px 3px;gap:4px;font-size:12px}
     }
     @media(min-width:701px){#pptReader [data-more]{display:none}}
+    #pptReader footer [data-full]{display:grid;place-items:center;border-radius:24px;background:#303033;width:56px;height:42px;color:white}
+    #pptReader footer [data-full]:hover{background:#086e60}
+    #pptReader.presenting article{position:fixed;inset:0;z-index:10;padding:0;background:black;touch-action:manipulation;outline:none}
+    #pptReader.presenting article button{display:block;position:absolute;right:12px;bottom:12px;opacity:.8}
+    #pptReader.presenting header,#pptReader.presenting footer,#pptReader.presenting aside{visibility:hidden}
     </style>
     <header><button data-panel aria-label="Slaytları göster veya gizle">☰</button><b>PPTX</b><strong></strong><button data-mode disabled>Dikey oku</button><button data-more aria-label="Dosya seçenekleri">•••</button><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button><button data-close>Kapat</button></header>
-    <div class="workspace"><aside aria-label="Slaytlar"></aside><article><canvas></canvas><div class="stream" tabindex="0" aria-label="Dikey slaytlar"></div><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
-    <footer><span data-count></span><button data-back disabled>‹ Önceki</button><select aria-label="Slayta git"></select><button data-next disabled>Sonraki ›</button><button data-full>Tam ekran</button><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
+    <div class="workspace"><aside aria-label="Slaytlar"></aside><article tabindex="-1"><canvas></canvas><div class="stream" tabindex="0" aria-label="Dikey slaytlar"></div><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
+    <footer><span data-count></span><button disabled data-full title="Slayt gösterisini başlat" aria-label="Slayt gösterisini başlat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20 Z"/></svg></button><select aria-label="Slayta git"></select><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
     const get = selector => dialog.querySelector(selector);
     const deck = new PptxRenderer();
     const link = get('a'), select = get('select'), stage = get('article'), message = get('output');
-    const prev = get('[data-back]'), next = get('[data-next]'), full = get('[data-full]');
+    const full = get('[data-full]');
     link.href = URL.createObjectURL(file);
     link.download = get('strong').textContent = file.name;
     const rail = get('aside'), panel = get('[data-panel]'), zoom = get('input');
@@ -156,7 +161,7 @@ export async function openPresentation(file, toStudio) {
     }
     mode.onclick=()=>{vertical=!vertical;changeView();};
     function fit(){
-        const percent = document.fullscreenElement===stage ? 100 : Number(zoom.value);
+        const percent = presenting ? 100 : Number(zoom.value);
         if(vertical){
             stream.style.setProperty('--width',percent+'%');
             get('[data-fit]').textContent = percent+'%';
@@ -188,17 +193,43 @@ export async function openPresentation(file, toStudio) {
         busy=false;
     }
     let target = 0, shown = -1, rendering = false, ready = false;
-    const syncFull = () => full.textContent = document.fullscreenElement === stage ? 'Küçült' : 'Tam ekran';
-    full.hidden = !document.fullscreenEnabled;
+    let presenting=false, previousVertical=false;
+    function restoreReader(){
+        if(!presenting) return;
+        presenting=false;
+        dialog.classList.remove('presenting');
+        vertical=previousVertical;
+        changeView();
+        full.focus({preventScroll:true});
+    }
+    function exitShow(){
+        if(document.fullscreenElement===stage) document.exitFullscreen().catch(restoreReader);
+        else restoreReader();
+    }
     full.onclick = async () => {
-        try {
-            if (document.fullscreenElement === stage) await document.exitFullscreen();
-            else await stage.requestFullscreen();
-        } catch { message.textContent = 'Tam ekran açılamadı.'; }
+        if(!ready || presenting) return;
+        previousVertical=vertical;
+        vertical=false;
+        presenting=true;
+        dialog.classList.add('presenting');
+        changeView();
+        stage.scrollTo(0,0);
+        stage.focus({preventScroll:true});
+        if(document.fullscreenEnabled){
+            try { await stage.requestFullscreen(); }
+            catch { /* Keep the viewport presentation on unsupported devices. */ }
+        }
     };
-    stage.onfullscreenchange = () => {syncFull();fit();};
-    stage.ondblclick = () => full.click();
-    get("article button").onclick = () => document.exitFullscreen();
+    stage.onfullscreenchange = () => {
+        if(document.fullscreenElement!==stage) restoreReader();
+    };
+    dialog.oncancel = e => {
+        if(presenting){e.preventDefault();exitShow();}
+    };
+    stage.onclick = e => {
+        if(presenting && !e.target.closest('button')) go(target+1);
+    };
+    get('article button').onclick = exitShow;
     get('[data-close]').onclick = () => dialog.close();
     get('[data-studio]').onclick = () => {
         dialog.close();
@@ -214,8 +245,6 @@ export async function openPresentation(file, toStudio) {
     function syncPosition(){
         mark();
         select.value = String(target);
-        prev.disabled = target===0;
-        next.disabled = target===deck.slideCount-1;
     }
     async function go(index) {
         if (!ready || !dialog.open) return;
@@ -246,11 +275,14 @@ export async function openPresentation(file, toStudio) {
             if (!dialog.open) deck.destroy();
         }
     }
-    prev.onclick = () => go(target-1);
-    next.onclick = () => go(target+1);
     select.onchange = () => go(Number(select.value));
     dialog.onkeydown = e => {
         e.stopPropagation();
+        if(presenting && e.key==='Enter' && !e.target.closest('button')){
+            e.preventDefault();
+            if(!e.repeat) go(target+1);
+            return;
+        }
         if (e.target === select || e.target === zoom) return;
         const step = {ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1}[e.key];
         if (step) { e.preventDefault(); go(target+step); }
@@ -296,6 +328,7 @@ export async function openPresentation(file, toStudio) {
             observer.observe(thumb);
         }
         ready = true;
+        full.disabled=false;
         mode.disabled=false;
         message.textContent='';
         await changeView();
