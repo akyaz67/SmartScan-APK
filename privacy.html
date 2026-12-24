@@ -93,7 +93,9 @@
     <h2>2. Yerel Veri Saklama</h2>
     <p>Taradığınız belgeler, klasörler, kilitli kasa (“Kilitli” klasörü) içerikleri, imzalar ve uygulama tercihleri öncelikli olarak cihazınızın kendi yerel tarayıcı/uygulama depolamasında (IndexedDB ve LocalStorage) saklanır. Kilitli klasördeki belgeler yalnızca cihazınızda tutulur ve buluta gönderilmez.</p>
 
-    <h2>3. Hesap, Bulut Yedekleme ve Arkadaş Paylaşımı</h2>
+    <h2>İsteğe bağlı Gemini asistanı</h2>
+        <p>Onayınızla seçilen metin ve sorunuz Cloudflare Workers üzerinden Google Gemini API’ye gönderilir. Worker, Firebase oturum belirtecinizi doğrular. Google’ın ücretsiz hizmetinde içerikler model geliştirmede kullanılabilir. Gizli veya kişisel bilgi göndermeyin. <a href="https://ai.google.dev/gemini-api/terms">Gemini koşulları</a></p>
+        <h2>3. Hesap, Bulut Yedekleme ve Arkadaş Paylaşımı</h2>
     <ul>
       <li>Google veya E-posta/Şifre ile giriş yaptığınızda kimlik doğrulama ve bulut eşitleme için <strong>Firebase Authentication</strong> ve <strong>Cloud Firestore</strong> kullanılır.</li>
       <li>Görünen adınız, profil kodunuz, arkadaşlık istekleriniz, arkadaş listeniz, geri bildirim mesajlarınız ve (yalnızca e-posta doğrulaması tamamlanmış hesaplarda) kilitli olmayan belgeleriniz bulutta güvenli şekilde saklanır.</li>

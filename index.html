@@ -1705,6 +1705,7 @@
                                 <i data-lucide="file-pen-line" class="w-4 h-4 text-scan-mint shrink-0"></i>
                                 <span class="text-[11px] font-bold text-slate-800 dark:text-zinc-100 leading-tight truncate">PDF Yazısını Düzenle</span>
                             </button>
+                            <button type="button" id="aiOpen" class="col-span-2 p-2.5 rounded-lg bg-scan-mint text-white font-bold text-xs">✧ Belge Asistanı · Gemini</button>
                         </div>
                     </div>
                 </div>
@@ -17138,6 +17139,30 @@
         });
     </script>
     <script src="./public/pdf-text-editor.js?v=50" defer></script>
+    <style>
+        #aiDialog{margin:auto;width:min(92vw,530px);max-height:88dvh;overflow:auto;padding:22px;border-radius:20px;background:white;color:#152339;font-size:14px;line-height:1.55}
+        .dark #aiDialog{background:#17202c;color:white}
+        #aiDialog::backdrop{background:#07132899}
+        #aiDialog select,#aiDialog textarea{width:100%;margin:6px 0 12px;padding:10px;border:1px solid #94a3b866;border-radius:10px;background:transparent;color:inherit;font-size:16px}
+        #aiDialog option{color:#152339;background:white}
+        #aiDialog button{font-weight:600;padding:8px 0}
+        #aiDialog #aiRun{background:#078767;color:white;border-radius:12px;width:100%;padding:12px}
+        #aiRun:disabled{opacity:.55}
+        #aiOutput section{border-top:1px solid #94a3b860;padding:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+        #aiOutput button,#aiPrint,#aiOcr{color:#0fa989;text-align:left;font-size:13px}
+    </style>
+    <dialog id="aiDialog" aria-labelledby="aiHeading">
+        <div class="flex justify-between items-center"><h2 id="aiHeading" class="font-bold text-lg">Belge asistanı · Gemini</h2><form method="dialog"><button>Kapat</button></form></div>
+        <label>Kaynak<select id="aiScope"><option value="current">Açık sayfa</option><option value="all">Tüm belge</option></select></label>
+        <label>İşlem<select id="aiTask"><option value="summary">Özetle</option><option value="ask">Belgeye soru sor</option><option value="quiz">Cevaplı test hazırla</option></select></label>
+        <textarea id="aiQuestion" hidden rows="2" maxlength="500" placeholder="Sorunuzu yazın" aria-label="Soru"></textarea>
+        <p class="text-xs mb-3">Yalnızca onayladığınız metin ve soru Google Gemini’ye iletilir. Gizli belge göndermeyin.</p>
+        <button id="aiRun">Gönderimi incele</button>
+        <div id="aiStatus" class="text-sm my-3" role="status"></div>
+        <div id="aiOutput"></div>
+        <div class="flex justify-between"><button id="aiOcr">Metin tanıma (OCR)</button><button id="aiPrint" hidden>Yazdır / PDF kaydet</button></div>
+    </dialog>
+    <script src="./public/gemini.js?v=1" defer></script>
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/book-scan.js?v=1"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>

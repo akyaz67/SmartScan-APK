@@ -1,9 +1,10 @@
-const APP_CACHE = 'smartscan-app-v70';
+const APP_CACHE = 'smartscan-app-v71';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './public/gemini.js?v=1',
   './public/page-transfer.js?v=1',
   './public/book-scan.js?v=1',
   './public/dialogs.css?v=1',
