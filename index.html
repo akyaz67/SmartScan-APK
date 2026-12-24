@@ -17155,14 +17155,15 @@
         <div class="flex justify-between items-center"><h2 id="aiHeading" class="font-bold text-lg">Belge asistanı · Gemini</h2><form method="dialog"><button>Kapat</button></form></div>
         <label>Kaynak<select id="aiScope"><option value="current">Açık sayfa</option><option value="all">Tüm belge</option></select></label>
         <label>İşlem<select id="aiTask"><option value="summary">Özetle</option><option value="ask">Belgeye soru sor</option><option value="quiz">Cevaplı test hazırla</option></select></label>
+        <label id="aiOptions">Özet türü<select id="aiMode"><option value="quick">Hızlı · Ana fikirler</option><option value="balanced" selected>Dengeli · Ana başlıklar ve sayılar</option><option value="study">Ders çalışma · Ayrıntılar ve sorular</option></select></label>
         <textarea id="aiQuestion" hidden rows="2" maxlength="500" placeholder="Sorunuzu yazın" aria-label="Soru"></textarea>
         <p class="text-xs mb-3">Yalnızca onayladığınız metin ve soru Google Gemini’ye iletilir. Gizli belge göndermeyin.</p>
         <button id="aiRun">Gönderimi incele</button>
         <div id="aiStatus" class="text-sm my-3" role="status"></div>
-        <div id="aiOutput"></div>
+        <label id="aiRefs" hidden><input type="checkbox" id="aiQuotes"> Kaynak alıntılarını göster ve PDF’ye ekle</label><div id="aiOutput"></div>
         <div class="flex justify-between"><button id="aiOcr">Metin tanıma (OCR)</button><button id="aiPrint" hidden>Yazdır / PDF kaydet</button></div>
     </dialog>
-    <script src="./public/gemini.js?v=2" defer></script>
+    <script src="./public/gemini.js?v=3" defer></script>
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/book-scan.js?v=1"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>

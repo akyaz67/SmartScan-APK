@@ -3,11 +3,15 @@
     const el=id=>document.getElementById(id);
     const dialog=el('aiDialog'), output=el('aiOutput'), status=el('aiStatus');
     const run=el('aiRun'), task=el('aiTask'), question=el('aiQuestion'), scope=el('aiScope');
+    const mode=el('aiMode'), quotes=el('aiQuotes');
+    quotes.onchange=()=>output.querySelectorAll('button').forEach(b=>b.hidden=!quotes.checked);
     let pending;
     function reset(){
         pending?.abort();
         pending=null;
         run.disabled=false;
+        el('aiOptions').hidden=task.value!=='summary';
+        el('aiRefs').hidden=true;
         question.hidden=task.value!=='ask';
         output.replaceChildren();
         el('aiPrint').hidden=true;
@@ -20,7 +24,7 @@
         dialog.showModal();
     };
     dialog.onclose=reset;
-    for(const field of [scope,task,question]) field.oninput=reset;
+    for(const field of [scope,task,question,mode]) field.oninput=reset;
     el('aiOcr').onclick=()=>{dialog.close();openOcrModal();};
     run.onclick=async()=>{
         reset();
@@ -35,15 +39,16 @@
         if(selected.length>100||JSON.stringify(selected).length>50000) return status.textContent='Metin çok uzun. Yalnızca açık sayfayı seçin.';
         if(!confirm(selected.length+' sayfanın metni ve varsa sorunuz Cloudflare üzerinden Google Gemini’ye gönderilecek. Ücretsiz hizmette içerikler model geliştirmede kullanılabilir. Kişisel veya gizli bilgi göndermeyin. Bu işlem için izin veriyor musunuz?')) return;
         const job=pending=new AbortController();
-        const payload=JSON.stringify({action:task.value,pages:selected,question:q});
+        const payload=JSON.stringify({action:task.value,mode:mode.value,pages:selected,question:q});
         run.disabled=true;
-        status.textContent='Metin inceleniyor ve alıntılar kontrol ediliyor…';
+        status.textContent='Bağlantı kontrol ediliyor…';
         try{
             const health=await fetch(endpoint,{signal:job.signal,redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
             const info=await health.json();
             if(info.service!=='SmartScan AI'||!info.configured) throw Error('Worker');
             const token=await user.getIdToken();
             if(job.signal.aborted || user.uid!==fbAuth?.currentUser?.uid) return;
+            status.textContent='Gemini yanıtı hazırlanıyor…';
             const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:payload,signal:job.signal,referrerPolicy:'no-referrer',redirect:'error'});
             const data=await res.json();
             if(job.signal.aborted) return;
@@ -73,12 +78,14 @@
                 const text=document.createElement('p'), cite=document.createElement('button');
                 text.textContent=item.text;
                 cite.textContent='Sayfa '+item.page+' · “'+item.quote+'”';
+                cite.hidden=task.value==='summary'&&!quotes.checked;
                 cite.onclick=()=>{dialog.close();switchStudioPageTo(item.page-1);};
                 block.append(text,cite);
                 output.append(block);
             }
             el('aiPrint').hidden=!output.childElementCount;
-            status.textContent=output.childElementCount?'Alıntılar metinle eşleşti. Yanıtı kontrol etmek için kaynağa dokunun.':'Belgede yeterli kanıt bulunamadı.';
+            el('aiRefs').hidden=task.value!=='summary'||!output.childElementCount;
+            status.textContent=output.childElementCount?((task.value==='summary'&&!(info.version>=4)?'Standart özet üretildi. Özet türleri için Worker v4 gerekli. ':'')+output.childElementCount+' madde · Alıntılar metinle eşleşti.'):'Belgede yeterli kanıt bulunamadı.';
         }catch{
             if(!job.signal.aborted) status.textContent='Asistana ulaşılamadı. İnternet bağlantısını ve Worker kurulumunu kontrol edin.';
         }finally{if(job===pending){pending=null;run.disabled=false;}}
@@ -90,7 +97,19 @@
         w.document.title='SmartScan • '+task.selectedOptions[0].textContent;
         const main=w.document.createElement('main');
         main.style.cssText='white-space:pre-wrap;font:16px/1.6 sans-serif;margin:32px;overflow-wrap:anywhere';
-        main.textContent=[w.document.title,question.hidden?'':question.value,...Array.from(output.children,b=>b.firstChild.textContent+'\n'+b.lastChild.textContent)].filter(Boolean).join('\n\n');
+        const style=w.document.createElement('style');
+        style.textContent='@page{margin:0} body{margin:0;color:#16263b} h1{color:#06745e;font-size:22px;border-bottom:2px solid;padding-bottom:10px} section{break-inside:avoid;margin:14px 0} small{display:block;color:#546478;margin-top:4px} @media print{main{display:table;width:90%;margin:auto!important} header,footer{height:14mm} header{display:table-header-group} footer{display:table-footer-group}}';
+        w.document.head.append(style);
+        const add=(parent,tag,value='')=>{const n=w.document.createElement(tag);n.textContent=value;parent.append(n);return n;};
+        add(main,'header');
+        const content=add(main,'div');
+        add(content,'h1',task.value==='summary'?'SmartScan · Belge özeti':w.document.title);
+        if(!question.hidden) add(content,'strong',question.value);
+        Array.from(output.children).forEach((block,i)=>{
+            const row=add(content,'section',(i+1)+'. '+block.firstChild.textContent);
+            if(!block.lastChild.hidden) add(row,'small',block.lastChild.textContent);
+        });
+        add(main,'footer');
         w.document.body.append(main);
         w.print();
     };
