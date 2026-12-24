@@ -10604,7 +10604,7 @@
             const firstExt = (files[0]?.name.split('.').pop() || '').toLowerCase();
             if (!asPages && files.length === 1 && firstExt === 'pptx') {
                 try {
-                    const { openPresentation } = await import('./public/presentation.js');
+                    const { openPresentation } = await import('./public/presentation.js?v=82');
                     await openPresentation(files[0], file => handleImportedFiles([file], true));
                 } catch { showToast('Sunum okuyucu yüklenemedi.', 'error'); }
                 return;

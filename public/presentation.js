@@ -68,8 +68,27 @@ export async function openPresentation(file, toStudio) {
     #pptReader.presenting article{position:fixed;inset:0;z-index:10;padding:0;background:black;touch-action:manipulation;outline:none}
     #pptReader.presenting article button{display:block;position:absolute;right:12px;bottom:12px;opacity:.8}
     #pptReader.presenting header,#pptReader.presenting footer,#pptReader.presenting aside{visibility:hidden}
+    #pptReader .file-actions{display:contents}
+    @media(max-width:700px){
+        #pptReader header{background:#16181b;gap:4px;padding:3px 6px;flex-wrap:nowrap;position:relative;z-index:4}
+        #pptReader header strong{font-size:14px;font-weight:500;min-width:0}
+        #pptReader header button,#pptReader header a{background:transparent;min-height:44px;min-width:44px;font-size:14px}
+        #pptReader header [data-close]{order:-1;font-size:0}
+        #pptReader header [data-close]:before{content:"←";font:24px system-ui}
+        #pptReader .file-actions{display:none}
+        #pptReader header.expanded .file-actions{display:grid;position:absolute;right:8px;top:calc(100% - 2px);padding:5px;background:#24272b;box-shadow:0 6px 20px #0004;border-radius:14px;min-width:194px}
+        #pptReader .file-actions>*{text-align:left;padding:12px 16px}
+        #pptReader .file-actions [data-panel]:after{content:"  Slayt listesi";white-space:pre}
+        #pptReader .file-actions [data-mode]{background:transparent}
+        #pptReader .file-actions>*:hover{background:#363a40}
+        #pptReader footer{background:#16181b;border:0;padding:3px 0 max(3px,env(safe-area-inset-bottom));gap:0}
+        #pptReader footer [data-full]{background:transparent;height:44px;color:#5ee4bf}
+        #pptReader footer select{background:#16181b;color:#eee;font-size:14px;border:0;border-left:1px solid #42454b;border-radius:0;padding:3px 10px}
+        #pptReader .stream section:after{display:none}
+        #pptReader .stream section{margin-bottom:2px}
+    }
     </style>
-    <header><button data-panel aria-label="Slaytları göster veya gizle">☰</button><b>PPTX</b><strong></strong><button data-mode disabled>Dikey oku</button><button data-more aria-label="Dosya seçenekleri">•••</button><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button><button data-close>Kapat</button></header>
+    <header><b>PPTX</b><strong></strong><button data-more aria-expanded="false" aria-label="Dosya seçenekleri">•••</button><div class="file-actions"><button data-panel aria-label="Slaytları göster veya gizle">☰</button><button data-mode disabled>Dikey oku</button><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button></div><button data-close aria-label="Kapat">Kapat</button></header>
     <div class="workspace"><aside aria-label="Slaytlar"></aside><article tabindex="-1"><canvas></canvas><div class="stream" tabindex="0" aria-label="Dikey slaytlar"></div><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
     <footer><span data-count></span><button disabled data-full title="Slayt gösterisini başlat" aria-label="Slayt gösterisini başlat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20 Z"/></svg></button><select aria-label="Slayta git"></select><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
     const get = selector => dialog.querySelector(selector);
@@ -94,7 +113,19 @@ export async function openPresentation(file, toStudio) {
         }
     };
     const stream = get('.stream'), mode = get('[data-mode]');
-    get('[data-more]').onclick = () => get('header').classList.toggle('expanded');
+    const more = get('[data-more]');
+    function menu(open){
+        get('header').classList.toggle('expanded',open);
+        more.setAttribute('aria-expanded',String(open));
+    }
+    more.onclick = () => menu(!get('header').classList.contains('expanded'));
+    dialog.addEventListener('click',e=>{ if(!more.contains(e.target)) menu(false); });
+    dialog.addEventListener('cancel',e=>{
+        if(get('header').classList.contains('expanded')){
+            e.preventDefault();
+            menu(false);
+        }
+    });
     let vertical = mobile.matches, drawing = false;
     const active = new Set();
     async function paintStream(){
