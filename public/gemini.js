@@ -85,7 +85,16 @@
             }
             el('aiPrint').hidden=!output.childElementCount;
             el('aiRefs').hidden=task.value!=='summary'||!output.childElementCount;
-            status.textContent=output.childElementCount?((task.value==='summary'&&!(info.version>=4)?'Standart özet üretildi. Özet türleri için Worker v4 gerekli. ':'')+output.childElementCount+' madde · Alıntılar metinle eşleşti.'):'Belgede yeterli kanıt bulunamadı.';
+            const notes=[output.childElementCount?'Alıntılar kaynak metinde bulundu. Bilgileri kaynaktan kontrol edin.':'Belgede yeterli kanıt bulunamadı.'];
+            if(task.value==='summary'){
+                if(!(info.version>=5)) notes.push('Eski Worker madde sayısını sınırlayabilir. V5 güncellemesi gerekli.');
+                const cited=new Set(data.items.filter(i=>i.quote && selected.some(p=>p.page===i.page && norm(p.text).includes(norm(i.quote)))).map(i=>i.page));
+                const missing=selected.filter(p=>!cited.has(p.page)).map(p=>p.page);
+                if(missing.length) notes.push('Doğrudan alıntı bulunmayan sayfalar: '+missing.join(', ')+'.');
+                if(data.removed) notes.push(data.removed+' ifade kaynakla eşleşmediği için çıkarıldı.');
+                if(data.missingParts) notes.push('Bazı bölümler için doğrulanabilir alıntı bulunamadı. Özet eksik olabilir.');
+            }
+            status.textContent=notes.join(' ');
         }catch{
             if(!job.signal.aborted) status.textContent='Asistana ulaşılamadı. İnternet bağlantısını ve Worker kurulumunu kontrol edin.';
         }finally{if(job===pending){pending=null;run.disabled=false;}}
@@ -104,6 +113,7 @@
         add(main,'header');
         const content=add(main,'div');
         add(content,'h1',task.value==='summary'?'SmartScan · Belge özeti':w.document.title);
+        if(task.value==='summary') add(content,'small',status.textContent);
         if(!question.hidden) add(content,'strong',question.value);
         Array.from(output.children).forEach((block,i)=>{
             const row=add(content,'section',(i+1)+'. '+block.firstChild.textContent);
