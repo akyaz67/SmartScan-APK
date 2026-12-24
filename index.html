@@ -10710,33 +10710,35 @@
                                 });
                                 importedCount++;
                             }
-                        } else if (ext === 'pptx' && window.JSZip) {
-                            showImportLoading('Sunum Yükleniyor...', `${file.name} işleniyor...`, Math.max(15, fileProgressBase + 15), 'Yükleniyor...');
-                            await yieldImportFrame(0);
-                            const zip = await JSZip.loadAsync(await file.arrayBuffer());
-                            const parseXml = xml => new DOMParser().parseFromString(xml, 'application/xml');
-                            const manifest = parseXml(await zip.file('ppt/presentation.xml').async('text'));
-                            const rels = parseXml(await zip.file('ppt/_rels/presentation.xml.rels').async('text'));
-                            const targets = new Map(Array.from(rels.getElementsByTagNameNS('*','Relationship'), rel =>
-                                [rel.getAttribute('Id'),rel.getAttribute('Target')]));
-                            const order = manifest.getElementsByTagNameNS('*','sldIdLst')[0];
-                            const slideKeys = Array.from(order?.children || []).filter(n=>n.localName==='sldId').map(n=>{
-                                const id = Array.from(n.attributes).find(a=>a.localName==='id' && a.namespaceURI)?.value;
-                                const target = targets.get(id);
-                                if(!target) throw Error('Slayt bağlantısı bulunamadı.');
-                                return new URL(target,'https://local.invalid/ppt/presentation.xml').pathname.slice(1);
-                            });
-                            if(!slideKeys.length) throw Error('Sunumda slayt bulunamadı.');
-                            let fullSlidesText = '';
-                            for (let i = 0; i < slideKeys.length; i++) {
-                                const xml = await zip.file(slideKeys[i]).async('text');
-                                const plain = Array.from(parseXml(xml).getElementsByTagNameNS('*','t'),n=>n.textContent).join(' ').replace(/\s+/g,' ').trim();
-                                fullSlidesText += `Slayt ${i + 1}: ${plain}\n\n`;
+                        } else if (ext === 'pptx') {
+                            const { PptxRenderer } = await import('./public/vendor/pptx-browser.js');
+                            const deck = new PptxRenderer();
+                            const canvas = document.createElement('canvas');
+                            const first = pages.length;
+                            const previous = activePageIndex;
+                            try {
+                                await deck.load(file);
+                                const ratio = deck.slideSize.cy / deck.slideSize.cx;
+                                if (!deck.slideCount || !Number.isFinite(ratio) || ratio <= 0) throw Error('Geçersiz sunum');
+                                const width = Math.round(1600 / Math.max(1, ratio));
+                                for (let i = 0; i < deck.slideCount; i++) {
+                                    const pct = fileProgressBase + (i + 1) / deck.slideCount * fileProgressSpan;
+                                    showImportLoading('Sunum açılıyor…', 'Slayt ' + (i + 1) + ' / ' + deck.slideCount, pct, Math.round(pct) + '%');
+                                    await yieldImportFrame(0);
+                                    await deck.renderSlide(i, canvas, width);
+                                    const xml = new DOMParser().parseFromString(deck._readText(deck.slidePaths[i]), 'application/xml');
+                                    const plain = Array.from(xml.getElementsByTagNameNS('*','t'), n => n.textContent).join(' ').replace(/\s+/g,' ').trim();
+                                    const img = await loadImageFromSrc(canvas.toDataURL('image/jpeg', 0.95));
+                                    addImageAsPage(img, true, plain ? 'Slayt ' + (i + 1) + ': ' + plain : '', true);
+                                }
+                            } catch (error) {
+                                pages.splice(first);
+                                activePageIndex = previous;
+                                throw error;
+                            } finally {
+                                deck.destroy();
+                                canvas.width = canvas.height = 0;
                             }
-                            await renderTextLinesAsPages(fullSlidesText, file.name, true, (pNum, totalP) => {
-                                const pct = fileProgressBase + (pNum / totalP) * fileProgressSpan;
-                                showImportLoading('Sunum Yükleniyor...', `${file.name} · Sayfa ${pNum} / ${totalP}`, pct, `%${Math.round(pct)}`);
-                            });
                             importedCount++;
                         } else if (ext === 'txt') {
                             showImportLoading('Metin Yükleniyor...', file.name, Math.max(15, fileProgressBase + 25), 'Yükleniyor...');
