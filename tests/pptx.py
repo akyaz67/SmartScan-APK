@@ -9,7 +9,7 @@ with zipfile.ZipFile(source) as deck:
     count = len(ElementTree.fromstring(deck.read('ppt/presentation.xml')).find('{*}sldIdLst'))
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-    page = browser.new_page()
+    page = browser.new_page(has_touch=True)
     origin = 'http://127.0.0.1:8112/'
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
     page.goto(origin, wait_until='domcontentloaded')
@@ -47,6 +47,17 @@ with sync_playwright() as pw:
     page.wait_for_selector('#pptReader .stream section:first-child canvas')
     assert page.locator('#pptReader .stream section').count()==count
     if count>4:
+        assert not page.locator('#pptReader [data-next],#pptReader [data-back]').count()
+        page.select_option('#pptReader select','1')
+        page.tap('#pptReader [data-full]')
+        page.wait_for_function('!!document.fullscreenElement')
+        page.keyboard.press('Enter')
+        assert page.locator('#pptReader select').input_value()=='2'
+        page.tap('#pptReader article canvas')
+        assert page.locator('#pptReader select').input_value()=='3'
+        page.tap('#pptReader article button')
+        page.wait_for_selector('#pptReader .stream')
+        assert page.locator('#pptReader select').input_value()=='3'
         page.eval_on_selector('#pptReader .stream','s=>s.scrollTop=s.scrollHeight')
         page.wait_for_selector('#pptReader .stream section:last-child canvas')
         assert page.locator('#pptReader select').input_value()==str(count-1)
