@@ -48,9 +48,24 @@ export async function openPresentation(file, toStudio) {
       #pptReader article{padding:4px}
       #pptReader strong{min-width:50%}
     }
+    #pptReader article.vertical{display:block;padding:0;overflow:hidden}
+    #pptReader article.vertical>canvas,#pptReader article:not(.vertical) .stream{display:none}
+    #pptReader .stream{width:100%;height:100%;overflow:auto;overscroll-behavior:contain;overflow-anchor:none}
+    #pptReader .stream section{position:relative;margin:0 auto 3px;background:white;color:#555;display:grid;place-items:center}
+    #pptReader .stream canvas{position:absolute;inset:0}
+    #pptReader .stream section:after{content:attr(data-number);position:absolute;bottom:6px;right:6px;padding:2px 6px;border-radius:5px;background:#14171bbd;color:white;font:11px system-ui}
+    #pptReader [data-mode]{background:#086e60}
+    @media(max-width:700px){
+        #pptReader strong{min-width:50px}
+        #pptReader header b{display:none}
+        #pptReader header a,#pptReader header [data-studio]{display:none}
+        #pptReader header.expanded a,#pptReader header.expanded [data-studio]{display:block;order:5}
+        #pptReader footer{padding:5px 3px;gap:4px;font-size:12px}
+    }
+    @media(min-width:701px){#pptReader [data-more]{display:none}}
     </style>
-    <header><button data-panel aria-label="Slaytları göster veya gizle">☰</button><b>PPTX</b><strong></strong><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button><button data-close>Kapat</button></header>
-    <div class="workspace"><aside aria-label="Slaytlar"></aside><article><canvas></canvas><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
+    <header><button data-panel aria-label="Slaytları göster veya gizle">☰</button><b>PPTX</b><strong></strong><button data-mode disabled>Dikey oku</button><button data-more aria-label="Dosya seçenekleri">•••</button><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button><button data-close>Kapat</button></header>
+    <div class="workspace"><aside aria-label="Slaytlar"></aside><article><canvas></canvas><div class="stream" tabindex="0" aria-label="Dikey slaytlar"></div><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
     <footer><span data-count></span><button data-back disabled>‹ Önceki</button><select aria-label="Slayta git"></select><button data-next disabled>Sonraki ›</button><button data-full>Tam ekran</button><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
     const get = selector => dialog.querySelector(selector);
     const deck = new PptxRenderer();
@@ -73,8 +88,81 @@ export async function openPresentation(file, toStudio) {
                 rail.scrollTop = top - (rail.clientHeight-row.offsetHeight)/2;
         }
     };
+    const stream = get('.stream'), mode = get('[data-mode]');
+    get('[data-more]').onclick = () => get('header').classList.toggle('expanded');
+    let vertical = mobile.matches, drawing = false;
+    const active = new Set();
+    async function paintStream(){
+        if(drawing) return;
+        drawing=true;
+        try {
+            while(dialog.open && vertical){
+                const section = [...active].find(el=>!el.firstElementChild && !el.dataset.failed);
+                if(!section) break;
+                const canvas = document.createElement('canvas');
+                const width = Math.min(2048,Math.max(960,Math.round(stream.clientWidth*devicePixelRatio)));
+                try {
+                    await deck.renderSlide(Number(section.dataset.number)-1,canvas,width);
+                    if(active.has(section) && dialog.open) section.replaceChildren(canvas);
+                } catch {
+                    section.dataset.failed='1';
+                    section.textContent='Slayt yüklenemedi';
+                }
+            }
+        } finally { drawing=false; }
+    }
+    function updateStream(){
+        if(!vertical || !ready || !dialog.open) return;
+        const stride=stream.children[0].getBoundingClientRect().height+3;
+        const first=Math.min(deck.slideCount-1,Math.max(0,Math.floor((stream.scrollTop+2)/stride)));
+        const last=Math.min(deck.slideCount-1,Math.ceil((stream.scrollTop+stream.clientHeight)/stride));
+        const nextSet=new Set();
+        for(let i=first;i<=last;i++) nextSet.add(stream.children[i]);
+        if(first) nextSet.add(stream.children[first-1]);
+        for(const el of active) if(!nextSet.has(el)){
+            active.delete(el);
+            el.replaceChildren();
+            delete el.dataset.failed;
+        }
+        nextSet.forEach(el=>active.add(el));
+        paintStream();
+    }
+    stream.onscroll=()=>{
+        if(!vertical || !ready) return;
+        const stride=stream.children[0].getBoundingClientRect().height+3;
+        const end=stream.scrollTop+stream.clientHeight>=stream.scrollHeight-1;
+        const i=end && stream.scrollTop>0 ? deck.slideCount-1 : Math.min(deck.slideCount-1,Math.floor((stream.scrollTop+stride*0.35)/stride));
+        if(i!==target && !programmatic) { target=i; syncPosition(); }
+        updateStream();
+    };
+    let programmatic=false;
+    function jump(){
+        programmatic=true;
+        stream.scrollTop=target*(stream.children[0].getBoundingClientRect().height+3);
+        requestAnimationFrame(()=>{programmatic=false;});
+        updateStream();
+    }
+    const resize=new ResizeObserver(()=>{if(ready && vertical && dialog.open) jump();});
+    resize.observe(stream);
+    function changeView(){
+        stage.classList.toggle('vertical',vertical);
+        mode.textContent=vertical?'Tek slayt':'Dikey oku';
+        if(!vertical){
+            for(const el of active) el.replaceChildren();
+            active.clear();
+        }
+        fit();
+        return go(target);
+    }
+    mode.onclick=()=>{vertical=!vertical;changeView();};
     function fit(){
         const percent = document.fullscreenElement===stage ? 100 : Number(zoom.value);
+        if(vertical){
+            stream.style.setProperty('--width',percent+'%');
+            get('[data-fit]').textContent = percent+'%';
+            if(ready) jump();
+            return;
+        }
         const page = get('article canvas');
         page.style.cssText = 'width:'+percent+'%;height:'+percent+'%;max-width:none;max-height:none';
         stage.style.placeItems = percent>100?'start':'center';
@@ -117,23 +205,27 @@ export async function openPresentation(file, toStudio) {
         toStudio(file);
     };
     dialog.onclose = () => {
-        observer?.disconnect();
+        resize.disconnect(); active.clear(); observer?.disconnect();
         queue.clear();
         URL.revokeObjectURL(link.href);
         if (ready && !rendering) deck.destroy();
         dialog.remove();
     };
+    function syncPosition(){
+        mark();
+        select.value = String(target);
+        prev.disabled = target===0;
+        next.disabled = target===deck.slideCount-1;
+    }
     async function go(index) {
         if (!ready || !dialog.open) return;
         target = Math.min(deck.slideCount-1, Math.max(0,index));
-        mark();
-        select.value = String(target);
-        prev.disabled = target === 0;
-        next.disabled = target === deck.slideCount-1;
+        syncPosition();
+        if(vertical) return jump();
         if (rendering) return;
         rendering = true;
         try {
-            while (dialog.open && target !== shown) {
+            while (dialog.open && !vertical && target !== shown) {
                 const i = target;
                 message.textContent = 'Slayt ' + (i+1) + ' açılıyor…';
                 const canvas = document.createElement('canvas');
@@ -166,7 +258,7 @@ export async function openPresentation(file, toStudio) {
     let start;
     stage.ontouchstart = e => { start = e.touches.length===1 ? e.touches[0].clientX : null; };
     stage.ontouchend = e => {
-        if (start == null) return;
+        if (vertical || start == null) return;
         const dx = e.changedTouches[0].clientX-start;
         if(Math.abs(dx)>60) go(target-Math.sign(dx));
         start = null;
@@ -194,11 +286,19 @@ export async function openPresentation(file, toStudio) {
             row.setAttribute('aria-label','Slayt '+(i+1));
             row.onclick=()=>{ if(mobile.matches) rail.hidden=true; go(i); };
             row.append(label,thumb);
+            const section=document.createElement('section');
+            section.dataset.number=String(i+1);
+            section.style.width='var(--width,100%)';
+            section.style.aspectRatio=String(deck.slideSize.cx/deck.slideSize.cy);
+            section.setAttribute('aria-label','Slayt '+(i+1));
+            stream.append(section);
             rail.append(row);
             observer.observe(thumb);
         }
         ready = true;
-        await go(0);
+        mode.disabled=false;
+        message.textContent='';
+        await changeView();
     } catch {
         deck.destroy();
         message.textContent = 'Sunum açılamadı. Dosyanın geçerli bir PPTX olduğunu kontrol edin.';
