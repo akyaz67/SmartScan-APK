@@ -10714,11 +10714,23 @@
                             showImportLoading('Sunum Yükleniyor...', `${file.name} işleniyor...`, Math.max(15, fileProgressBase + 15), 'Yükleniyor...');
                             await yieldImportFrame(0);
                             const zip = await JSZip.loadAsync(await file.arrayBuffer());
-                            const slideKeys = Object.keys(zip.files).filter(k => k.startsWith('ppt/slides/slide') && k.endsWith('.xml')).sort();
+                            const parseXml = xml => new DOMParser().parseFromString(xml, 'application/xml');
+                            const manifest = parseXml(await zip.file('ppt/presentation.xml').async('text'));
+                            const rels = parseXml(await zip.file('ppt/_rels/presentation.xml.rels').async('text'));
+                            const targets = new Map(Array.from(rels.getElementsByTagNameNS('*','Relationship'), rel =>
+                                [rel.getAttribute('Id'),rel.getAttribute('Target')]));
+                            const order = manifest.getElementsByTagNameNS('*','sldIdLst')[0];
+                            const slideKeys = Array.from(order?.children || []).filter(n=>n.localName==='sldId').map(n=>{
+                                const id = Array.from(n.attributes).find(a=>a.localName==='id' && a.namespaceURI)?.value;
+                                const target = targets.get(id);
+                                if(!target) throw Error('Slayt bağlantısı bulunamadı.');
+                                return new URL(target,'https://local.invalid/ppt/presentation.xml').pathname.slice(1);
+                            });
+                            if(!slideKeys.length) throw Error('Sunumda slayt bulunamadı.');
                             let fullSlidesText = '';
                             for (let i = 0; i < slideKeys.length; i++) {
-                                const xml = await zip.files[slideKeys[i]].async('text');
-                                const plain = xml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                                const xml = await zip.file(slideKeys[i]).async('text');
+                                const plain = Array.from(parseXml(xml).getElementsByTagNameNS('*','t'),n=>n.textContent).join(' ').replace(/\s+/g,' ').trim();
                                 fullSlidesText += `Slayt ${i + 1}: ${plain}\n\n`;
                             }
                             await renderTextLinesAsPages(fullSlidesText, file.name, true, (pNum, totalP) => {
@@ -17163,7 +17175,7 @@
         <label id="aiRefs" hidden><input type="checkbox" id="aiQuotes"> Kaynak alıntılarını göster ve PDF’ye ekle</label><div id="aiOutput"></div>
         <div class="flex justify-between"><button id="aiOcr">Metin tanıma (OCR)</button><button id="aiPrint" hidden>Yazdır / PDF kaydet</button></div>
     </dialog>
-    <script src="./public/gemini.js?v=4" defer></script>
+    <script src="./public/gemini.js?v=5" defer></script>
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/book-scan.js?v=1"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>

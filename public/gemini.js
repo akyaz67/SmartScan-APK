@@ -39,7 +39,8 @@
         if(selected.length>100||JSON.stringify(selected).length>50000) return status.textContent='Metin çok uzun. Yalnızca açık sayfayı seçin.';
         if(!confirm(selected.length+' sayfanın metni ve varsa sorunuz Cloudflare üzerinden Google Gemini’ye gönderilecek. Ücretsiz hizmette içerikler model geliştirmede kullanılabilir. Kişisel veya gizli bilgi göndermeyin. Bu işlem için izin veriyor musunuz?')) return;
         const job=pending=new AbortController();
-        const payload=JSON.stringify({action:task.value,mode:mode.value,pages:selected,question:q});
+        const study=task.value==='summary'&&mode.value==='study';
+        const payload=JSON.stringify({action:task.value,mode:mode.value,pages:selected,question:study?'Her slayttaki özgün bilgileri ayrı ayrı incele. Sadece sınıflandırma listesini verme. Alt türleri, amaçlarını, aralarındaki farkları ve ölçüleri açıkla. Her farklı konu için ilgili slayttan alıntı ver.':q});
         run.disabled=true;
         status.textContent='Bağlantı kontrol ediliyor…';
         try{
@@ -91,6 +92,29 @@
                 const cited=new Set(data.items.filter(i=>i.quote && selected.some(p=>p.page===i.page && norm(p.text).includes(norm(i.quote)))).map(i=>i.page));
                 const missing=selected.filter(p=>!cited.has(p.page)).map(p=>p.page);
                 if(missing.length) notes.push('Doğrudan alıntı bulunmayan sayfalar: '+missing.join(', ')+'.');
+                if(study&&output.childElementCount){
+                    const slides=[];
+                    for(const page of selected){
+                        const parts=page.text.split(/(?:^|\n)\s*Slayt\s+(\d+):\s*/i);
+                        if(slides.length) slides.at(-1).body+=' '+parts[0];
+                        for(let i=1;i<parts.length;i+=2) slides.push({id:parts[i],body:parts[i+1]});
+                    }
+                    const absent=slides.filter(s=>!data.items.some(i=>i.quote&&norm(s.body).includes(norm(i.quote).replace(/^Slayt \d+: /i,''))));
+                    if(absent.length){
+                        notes.push('Metninde eşleşen alıntı bulunmayan slaytlar: '+absent.map(s=>s.id).join(', ')+'. Aşağıda kaynak metinleri ayrıca verilmiştir.');
+                        const extra=document.createElement('details');
+                        const heading=document.createElement('summary');
+                        heading.textContent='Ek okuma · Alıntı bulunmayan slaytların özgün metni';
+                        extra.append(heading);
+                        for(const slide of absent){
+                            const para=document.createElement('p');
+                            para.textContent='Slayt '+slide.id+' · '+(norm(slide.body)||'Metin bulunamadı.');
+                            para.style.margin='12px 0';
+                            extra.append(para);
+                        }
+                        output.append(extra);
+                    }
+                }
                 if(data.removed) notes.push(data.removed+' ifade kaynakla eşleşmediği için çıkarıldı.');
                 if(data.missingParts) notes.push('Bazı bölümler için doğrulanabilir alıntı bulunamadı. Özet eksik olabilir.');
             }
@@ -116,6 +140,11 @@
         if(task.value==='summary') add(content,'small',status.textContent);
         if(!question.hidden) add(content,'strong',question.value);
         Array.from(output.children).forEach((block,i)=>{
+            if(block.tagName==='DETAILS'){
+                add(content,'h2',block.firstChild.textContent);
+                block.querySelectorAll('p').forEach(p=>add(content,'section',p.textContent));
+                return;
+            }
             const row=add(content,'section',(i+1)+'. '+block.firstChild.textContent);
             if(!block.lastChild.hidden) add(row,'small',block.lastChild.textContent);
         });
