@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(700)
     page.evaluate("""()=>{
       fbAuth={currentUser:{emailVerified:true,uid:'test',getIdToken:async()=>'demo'}};
-      pages=[{ocrText:'Örnek sayfa metni.'},{ocrText:'Başka sayfa'}];activePageIndex=0;
+      pages=[{ocrText:'Slayt 1: Örnek sayfa metni.'},{ocrText:'Slayt 2: Başka sayfa'}];activePageIndex=0;
       window.calls=[];window.fetch=async (u,p)=>{if(!p.body)return Response.json({service:'SmartScan AI',configured:true});calls.push(JSON.parse(p.body));return Response.json({items:[{page:1,quote:'Örnek sayfa',text:'Özet'}]})};
       aiOpen.click()
     }""")
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('#aiOutput section')
         assert page.evaluate('calls.at(-1).mode')==mode
         assert page.evaluate('calls.at(-1).pages.length')==2
+        assert page.locator('#aiOutput details').count()==int(mode=='study')
         assert 'sayfalar: 2' in page.inner_text('#aiStatus')
     print('UI OK')
     browser.close()
