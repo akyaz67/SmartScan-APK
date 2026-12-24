@@ -52,10 +52,12 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':390,'height':780})
     page.wait_for_timeout(200)
     if not page.is_visible('#pptReader aside'):
+        page.click('#pptReader [data-more]')
         page.click('#pptReader [data-panel]')
     page.click('#pptReader aside button:first-child')
     assert not page.is_visible('#pptReader aside')
     page.screenshot(path='/tmp/readerview.png')
+    page.click('#pptReader [data-more]')
     page.click('#pptReader [data-mode]')
     page.wait_for_selector('#pptReader .stream section:first-child canvas')
     assert page.locator('#pptReader .stream section').count()==count
@@ -74,6 +76,7 @@ with sync_playwright() as pw:
         page.eval_on_selector('#pptReader .stream','s=>s.scrollTop=s.scrollHeight')
         page.wait_for_selector('#pptReader .stream section:last-child canvas')
         assert page.locator('#pptReader select').input_value()==str(count-1)
+        page.click('#pptReader [data-more]')
         page.click('#pptReader [data-mode]')
         assert page.locator('#pptReader select').input_value()==str(count-1)
     page.click('#pptReader [data-more]')
