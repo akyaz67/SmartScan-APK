@@ -1,6 +1,6 @@
 import { PptxRenderer } from './vendor/pptx-browser.js';
 
-export async function openPresentation(file, toStudio) {
+export async function openPresentation(file, initialSlide = 0) {
     const dialog = document.createElement('dialog');
     dialog.id = 'pptReader';
     dialog.setAttribute('aria-label', 'PowerPoint okuyucu');
@@ -58,8 +58,8 @@ export async function openPresentation(file, toStudio) {
     @media(max-width:700px){
         #pptReader strong{min-width:50px}
         #pptReader header b{display:none}
-        #pptReader header a,#pptReader header [data-studio]{display:none}
-        #pptReader header.expanded a,#pptReader header.expanded [data-studio]{display:block;order:5}
+        #pptReader header a{display:none}
+        #pptReader header.expanded a{display:block;order:5}
         #pptReader footer{padding:5px 3px;gap:4px;font-size:12px}
     }
     @media(min-width:701px){#pptReader [data-more]{display:none}}
@@ -88,7 +88,7 @@ export async function openPresentation(file, toStudio) {
         #pptReader .stream section{margin-bottom:2px}
     }
     </style>
-    <header><b>PPTX</b><strong></strong><button data-more aria-expanded="false" aria-label="Dosya seçenekleri">•••</button><div class="file-actions"><button data-panel aria-label="Slaytları göster veya gizle">☰</button><button data-mode disabled>Dikey oku</button><a>Orijinali indir</a><button data-studio>Stüdyoya aktar</button></div><button data-close aria-label="Kapat">Kapat</button></header>
+    <header><b>PPTX</b><strong></strong><button data-more aria-expanded="false" aria-label="Dosya seçenekleri">•••</button><div class="file-actions"><button data-panel aria-label="Slaytları göster veya gizle">☰</button><button data-mode disabled>Dikey oku</button><a>Orijinali indir</a></div><button data-close aria-label="Kapat">Kapat</button></header>
     <div class="workspace"><aside aria-label="Slaytlar"></aside><article tabindex="-1"><canvas></canvas><div class="stream" tabindex="0" aria-label="Dikey slaytlar"></div><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
     <footer><span data-count></span><button disabled data-full title="Slayt gösterisini başlat" aria-label="Slayt gösterisini başlat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20 Z"/></svg></button><select aria-label="Slayta git"></select><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
     const get = selector => dialog.querySelector(selector);
@@ -262,10 +262,6 @@ export async function openPresentation(file, toStudio) {
     };
     get('article button').onclick = exitShow;
     get('[data-close]').onclick = () => dialog.close();
-    get('[data-studio]').onclick = () => {
-        dialog.close();
-        toStudio(file);
-    };
     dialog.onclose = () => {
         resize.disconnect(); active.clear(); observer?.disconnect();
         queue.clear();
@@ -358,6 +354,7 @@ export async function openPresentation(file, toStudio) {
             rail.append(row);
             observer.observe(thumb);
         }
+        target = Math.min(initialSlide, deck.slideCount-1);
         ready = true;
         full.disabled=false;
         mode.disabled=false;

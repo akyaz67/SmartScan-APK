@@ -23,13 +23,23 @@ with sync_playwright() as pw:
         with page.expect_file_chooser() as chooser:
             page.click('#openPptxBtn')
         chooser.value.set_files(source)
+        page.wait_for_function('n=>pages.length===n && activePageIndex===0 && editorViewMode==="edit"',arg=count,timeout=30000)
+        page.wait_for_selector('#singleEditorView')
+        assert not page.locator('#pptReader').count()
+        page.click('#viewOriginalPresentation')
         page.wait_for_selector('#pptReader [data-full]:enabled')
+        assert not page.locator('[data-studio]').count()
         assert page.locator('#pptReader strong').inner_text()==source.name
         if width==390:
             page.wait_for_selector('#pptReader .stream canvas')
             page.click('#pptReader [data-close]')
             page.wait_for_selector('#pptReader',state='detached')
-    assert page.evaluate('pages.length') == 0
+            page.reload(wait_until='domcontentloaded')
+            page.wait_for_timeout(800)
+            if page.is_visible('#authHeaderSkipBtn'):
+                page.click('#authHeaderSkipBtn')
+            page.click('[data-home-section="tools"]')
+    assert page.evaluate('pages.length') == count
     assert page.locator('#pptReader select option').count() == count
     page.click("#pptReader [data-full]")
     page.wait_for_function("!!document.fullscreenElement")
@@ -80,7 +90,7 @@ with sync_playwright() as pw:
         page.click('#pptReader [data-mode]')
         assert page.locator('#pptReader select').input_value()==str(count-1)
     page.click('#pptReader [data-more]')
-    page.click('#pptReader [data-studio]')
+    page.click('#pptReader [data-close]')
     page.wait_for_function('n=>pages.length===n',arg=count)
     page.wait_for_timeout(500)
     assert page.evaluate('pages.length') == count
