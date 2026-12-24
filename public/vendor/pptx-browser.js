@@ -502,9 +502,15 @@ function applyColorTransforms(c, transformEl) {
       }
       case "shade": {
         const f = val / 1e5;
-        r = Math.round(r * f);
-        g = Math.round(g * f);
-        b = Math.round(b * f);
+        // DrawingML shade multiplies linear RGB.
+        const shade = channel => {
+          const v = channel / 255;
+          const linear = (v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4) * f;
+          return Math.round(255 * (linear <= .0031308 ? linear*12.92 : 1.055*linear**(1/2.4)-.055));
+        };
+        r = shade(r);
+        g = shade(g);
+        b = shade(b);
         break;
       }
       case "satMod": {
@@ -3069,7 +3075,7 @@ async function applyFill(ctx, fillEl, x, y, w, h, scale, themeColors, imageCache
     if (linEl || !linEl && !pathEl) {
       const angRaw = attrInt(linEl, "ang", 0);
       const angDeg = angRaw / 6e4;
-      const angRad = (angDeg - 90) * Math.PI / 180;
+      const angRad = angDeg * Math.PI / 180;
       const cosA = Math.cos(angRad);
       const sinA = Math.sin(angRad);
       const len = Math.abs(w * cosA) + Math.abs(h * sinA);
@@ -3425,7 +3431,7 @@ function drawBullet(ctx, bullet, x, baseline, autoNumCounters) {
   if (!bullet) return;
   const fontMatch = ctx.font.match(/(d+(?:.d+)?)px/);
   const baseSzPx = fontMatch ? parseFloat(fontMatch[1]) : 16;
-  const szPx = bullet.sizePts != null ? bullet.sizePts * (baseSzPx / 12) : baseSzPx * bullet.sizePct;
+  const szPx = baseSzPx * bullet.sizePct;
   ctx.save();
   if (bullet.color) {
     ctx.fillStyle = colorToCss(bullet.color);
@@ -3588,7 +3594,7 @@ async function renderTextBody(ctx, txBody, bx, by, bw, bh, scale, themeColors, t
     if (currentLine.length > 0) {
       paraLines.push({ runs: currentLine, maxSzPx: Math.max(maxSzPx, paraDefSz * 127 * scale) });
     }
-    const lnSpcPx = lnSpc ? computeLineHeight(lnSpc, paraDefSz * 127 * scale * fontScaleAttr, scale) : null;
+    const lnSpcPx = lnSpc ? computeLineHeight(lnSpc, paraLines.reduce((n,l)=>Math.max(n,l.maxSzPx),0) * 1.2, scale) : null;
     paraLayouts.push({ lines: paraLines, algn, marL, indent, spaceBefore, spaceAfter, lnSpcPx, emptyPara: false, bullet });
     for (const line of paraLines) {
       totalHeight += spaceBefore + (lnSpcPx || line.maxSzPx * 1.2) + spaceAfter;
@@ -3635,7 +3641,8 @@ async function renderTextBody(ctx, txBody, bx, by, bw, bh, scale, themeColors, t
       }
       const isFirstLineOfPara = lineObj === lines[0];
       if (bullet && isFirstLineOfPara) {
-        const bulletX = tx + marL + indent;
+        const bulletX = runX + indent;
+        if (bullet.sizePts) bullet.sizePct = bullet.sizePts * 12700 * scale / 16;
         drawBullet(ctx, bullet, bulletX, baseline, autoNumCounters);
       }
       let justWordGap = 0;
@@ -3791,8 +3798,8 @@ async function renderShape(ctx, spEl, rels, imageCache, themeColors, themeData, 
   if (w <= 0 || h <= 0) return;
   if (parentGroup) {
     const { grpOff, grpExt, chOff, chExt } = parentGroup;
-    const scaleX = grpExt.cx / chExt.cx;
-    const scaleY = grpExt.cy / chExt.cy;
+    const scaleX = grpExt.cx / chExt.cx / scale;
+    const scaleY = grpExt.cy / chExt.cy / scale;
     x = grpOff.x + (x / scale - chOff.x) * scaleX * scale;
     y = grpOff.y + (y / scale - chOff.y) * scaleY * scale;
     w = w * scaleX;
@@ -3826,7 +3833,7 @@ async function renderShape(ctx, spEl, rels, imageCache, themeColors, themeData, 
   const getFill = () => {
     const fillNames = ["noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill"];
     for (const fn of fillNames) {
-      const el = g1(spPr, fn);
+      const el = Array.from(spPr.children).find(child => child.localName === fn);
       if (el) return el;
     }
     const styleEl = g1(spEl, "style");
@@ -4023,7 +4030,12 @@ function applyOutline(ctx, lnEl, themeColors, scale) {
     const c = resolveColorElement(colorChild, themeColors);
     if (c) strokeColor = colorToCss(c);
   } else if (gradFill) {
-    strokeColor = "#888888";
+    const gradient = ctx.createLinearGradient(0,0,ctx.canvas.width,0);
+    for (const stop of gtn(gradFill,"gs")) {
+      const color = resolveColorElement(findFirstColorChild(stop),themeColors);
+      if (color) gradient.addColorStop(clamp(attrInt(stop,"pos",0)/1e5,0,1),colorToCss(color));
+    }
+    strokeColor = gradient;
   }
   const prstDash = g1(lnEl, "prstDash");
   const dashType = prstDash ? attr(prstDash, "val", "solid") : "solid";
