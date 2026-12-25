@@ -620,7 +620,6 @@
             <div class="inline-flex items-center bg-slate-100/90 dark:bg-white/[0.05] p-0.5 rounded-lg text-[11px] font-semibold">
                 <button id="switchToStudioModeBtn" type="button" class="px-2.5 py-1 rounded-md bg-white dark:bg-[#1D222C] text-scan-mint shadow-xs transition whitespace-nowrap">Stüdyo</button>
                 <button id="switchToReaderModeBtn" type="button" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-white transition whitespace-nowrap">Okuyucu</button>
-                <button id="viewOriginalPresentation" type="button" hidden class="px-2 py-1 text-scan-mint" title="Orijinal sunuyu aç" aria-label="Orijinal sunuyu aç">▶</button>
             </div>
         </div>
     </div>
@@ -7723,18 +7722,7 @@
             }
         }
 
-        const presentationSources = new WeakMap();
-        const originalPresentationBtn = document.getElementById('viewOriginalPresentation');
-        originalPresentationBtn.onclick = async () => {
-            const source = presentationSources.get(pages[activePageIndex]);
-            if (!source) return;
-            try {
-                const { openPresentation } = await import('./public/presentation.js?v=83');
-                await openPresentation(source.file, source.index);
-            } catch { showToast('Sunum açılamadı.', 'error'); }
-        };
         function loadActivePageToEditor() {
-            originalPresentationBtn.hidden = !presentationSources.has(pages[activePageIndex]);
             window.stopStudioEdit?.();
             if (activePageIndex < 0 || !pages[activePageIndex]) return;
             const page = pages[activePageIndex];
@@ -10609,11 +10597,19 @@
             await handleImportedFiles([file]);
         };
 
-        async function handleImportedFiles(fileList) {
+        async function handleImportedFiles(fileList, asPages = false) {
             if (!fileList || fileList.length === 0) return;
             const files = Array.from(fileList);
             const startPageCount = pages.length;
             const firstExt = (files[0]?.name.split('.').pop() || '').toLowerCase();
+            if (!asPages && files.length === 1 && firstExt === 'pptx') {
+                try {
+                    const { openPresentation } = await import('./public/presentation.js?v=83');
+                    await openPresentation(files[0]);
+                } catch { showToast('Sunum okuyucu yüklenemedi.', 'error'); }
+                return;
+            }
+
             showImportLoading(
                 firstExt === 'pdf' ? 'PDF Yükleniyor...' : 'Belge Yükleniyor...',
                 files.length > 1 ? `${files.length} dosya hazırlanıyor...` : (files[0]?.name || 'Dosya hazırlanıyor...'),
@@ -10765,7 +10761,6 @@
                                     const plain = Array.from(xml.getElementsByTagNameNS('*','t'), n => n.textContent).join(' ').replace(/\s+/g,' ').trim();
                                     const img = await loadImageFromSrc(canvas.toDataURL('image/jpeg', 0.95));
                                     addImageAsPage(img, true, plain ? 'Slayt ' + (i + 1) + ': ' + plain : '', true);
-                                    presentationSources.set(pages[pages.length-1], {file,index:i});
                                 }
                             } catch (error) {
                                 pages.splice(first);
@@ -10813,7 +10808,6 @@
                     showImportLoading('Belge Açılıyor...', 'Çalışma alanı hazırlanıyor...', 100, '%100');
                     await yieldImportFrame(40);
                     showLoadedPages(startPageCount);
-                    if (presentationSources.has(pages[startPageCount])) setEditorViewMode('edit');
                     if (startPageCount === 0 && typeof pushAppBackStep === 'function') {
                         pushAppBackStep('doc');
                     }
@@ -11319,7 +11313,7 @@
         document.getElementById('mergeDocFileInput')?.addEventListener('change', async (e) => {
             if (!e.target.files?.length) return;
             document.getElementById('mergeActiveDocModal')?.classList.add('hidden');
-            await handleImportedFiles(e.target.files);
+            await handleImportedFiles(e.target.files, true);
             e.target.value = '';
         });
         document.getElementById('closeMergeActiveDocModalBtn')?.addEventListener('click', () => document.getElementById('mergeActiveDocModal')?.classList.add('hidden'));
@@ -13422,7 +13416,7 @@
             const prevDocTitle = document.getElementById('docTitleInput')?.value || '';
             const startIdx = pages.length;
 
-            await handleImportedFiles(files);
+            await handleImportedFiles(files, true);
             const indices = [];
             for (let i = startIdx; i < pages.length; i++) indices.push(i);
             if (indices.length > 0) {

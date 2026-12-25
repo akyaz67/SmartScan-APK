@@ -1,3 +1,4 @@
+import base64
 """python tests/pptx.py presentation.pptx with the app served on port 8112."""
 from pathlib import Path
 import sys, zipfile, shutil
@@ -23,10 +24,6 @@ with sync_playwright() as pw:
         with page.expect_file_chooser() as chooser:
             page.click('#openPptxBtn')
         chooser.value.set_files(source)
-        page.wait_for_function('n=>pages.length===n && activePageIndex===0 && editorViewMode==="edit"',arg=count,timeout=30000)
-        page.wait_for_selector('#singleEditorView')
-        assert not page.locator('#pptReader').count()
-        page.click('#viewOriginalPresentation')
         page.wait_for_selector('#pptReader [data-full]:enabled')
         assert not page.locator('[data-studio]').count()
         assert page.locator('#pptReader strong').inner_text()==source.name
@@ -39,7 +36,7 @@ with sync_playwright() as pw:
             if page.is_visible('#authHeaderSkipBtn'):
                 page.click('#authHeaderSkipBtn')
             page.click('[data-home-section="tools"]')
-    assert page.evaluate('pages.length') == count
+    assert page.evaluate('pages.length') == 0
     assert page.locator('#pptReader select option').count() == count
     page.click("#pptReader [data-full]")
     page.wait_for_function("!!document.fullscreenElement")
@@ -91,7 +88,10 @@ with sync_playwright() as pw:
         assert page.locator('#pptReader select').input_value()==str(count-1)
     page.click('#pptReader [data-more]')
     page.click('#pptReader [data-close]')
-    page.wait_for_function('n=>pages.length===n',arg=count)
+    page.wait_for_selector('#pptReader',state='detached')
+    assert page.evaluate('pages.length') == 0
+    # Explicit merge/conversion still needs page rendering.
+    page.evaluate('''data=>handleImportedFiles([new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],"test.pptx")],true)''',base64.b64encode(source.read_bytes()).decode())
     page.wait_for_timeout(500)
     assert page.evaluate('pages.length') == count
     assert page.evaluate('activePageIndex') == 0
