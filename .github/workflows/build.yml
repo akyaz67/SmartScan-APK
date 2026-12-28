@@ -5,7 +5,107 @@ on:
   workflow_dispatch:
 
 jobs:
+  quality:
+    name: Scan and PDF quality checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install playwright==1.62.0 reportlab==4.4.10 python-pptx==1.0.2
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y poppler-utils
+          # Existing tests look for an executable named chromium on PATH.
+          mkdir -p "$RUNNER_TEMP/test-browser"
+          python - <<'PYBROWSER'
+          import os
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              target = Path(pw.chromium.executable_path)
+              assert target.is_file(), target
+              (Path(os.environ['RUNNER_TEMP']) / 'test-browser/chromium').symlink_to(target)
+          PYBROWSER
+          echo "$RUNNER_TEMP/test-browser" >> "$GITHUB_PATH"
+
+      - name: Run existing browser and PDF tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture_dir="$(mktemp -d)"
+          export fixture_dir
+          python - <<'PYFIXTURES'
+          import os
+          from pathlib import Path
+          from pptx import Presentation
+          from reportlab.pdfgen.canvas import Canvas
+
+          folder = Path(os.environ['fixture_dir'])
+          presentation = Presentation()
+          for i in range(1, 4):
+              slide = presentation.slides.add_slide(presentation.slide_layouts[1])
+              slide.shapes.title.text = f'Slayt {i}: SmartScan'
+              slide.placeholders[1].text = 'Tarama ve PDF testi'
+          presentation.save(folder / 'sample.pptx')
+
+          pdf = Canvas(str(folder / 'sample.pdf'))
+          for i in range(1, 4):
+              pdf.drawString(50, 750, f'SmartScan page {i}')
+              pdf.showPage()
+          pdf.save()
+          PYFIXTURES
+
+          python -m http.server 8111 --bind 127.0.0.1 > "$fixture_dir/server-8111.log" 2>&1 &
+          scan_server=$!
+          python -m http.server 8112 --bind 127.0.0.1 > "$fixture_dir/server-8112.log" 2>&1 &
+          pdf_server=$!
+          trap 'kill "$scan_server" "$pdf_server" 2>/dev/null || true; rm -rf "$fixture_dir"' EXIT
+          for port in 8111 8112; do
+            curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" >/dev/null
+          done
+
+          failures=0
+          printf '### SmartScan quality checks\n\n| Test | Result |\n| --- | --- |\n' >> "$GITHUB_STEP_SUMMARY"
+          run_test() {
+            local test_name="$1"
+            shift
+            echo "::group::$test_name"
+            if timeout 150 "$@"; then
+              printf '| %s | PASS |\n' "$test_name" >> "$GITHUB_STEP_SUMMARY"
+            else
+              printf '| %s | FAIL |\n' "$test_name" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error title=Quality check failed::$test_name"
+              failures=$((failures + 1))
+            fi
+            echo "::endgroup::"
+          }
+          for test in scan_filters quality neural opencv_camera camera_modes camera_access camera_output book_camera studio_edit page_transfer; do
+            run_test "$test" python "tests/$test.py"
+          done
+          run_test pdf_recent python tests/pdf_recent.py "$fixture_dir/sample.pdf"
+          run_test pdf_modes python tests/pdf_modes.py "$fixture_dir/sample.pptx"
+          run_test pptx python tests/pptx.py "$fixture_dir/sample.pptx"
+          run_test verification node --test tests/verification.test.mjs
+          if (( failures > 0 )); then
+            echo "$failures quality checks failed; APK build blocked."
+            exit 1
+          fi
+
   build:
+    needs: quality
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
