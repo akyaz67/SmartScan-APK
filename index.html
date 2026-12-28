@@ -9121,7 +9121,9 @@
         const cameraProbeCanvas = document.createElement('canvas');
         const cameraProbeCtx = cameraProbeCanvas.getContext('2d', { willReadFrequently: true });
 
+        let cameraEpoch = 0;
         function stopCameraEdgeDetectionLoop() {
+            cameraEpoch++;
             if (cameraEdgeRafId !== null) {
                 cancelAnimationFrame(cameraEdgeRafId);
                 cameraEdgeRafId = null;
@@ -9247,9 +9249,10 @@
                 }
                 const framed = mode === 'identity' || mode === 'passport';
                 const filter = framed ? 'identity' : mode === 'board' ? 'board' : mode === 'ocr' ? 'professional' : 'magic';
-                const corners = framed ? null : CameraModes.paper(c);
+                const cvResult = framed ? null : await CameraCV.scan(c);
+                const corners = framed ? null : cvResult?.corners || CameraModes.paper(c);
                 const img = await loadImageFromSrc(dataUrl);
-                const corrected = corners && await warpPerspectiveToImage(img,corners);
+                const corrected = cvResult?.image || (corners && await warpPerspectiveToImage(img,corners));
                 if (cameraStream !== streamAtCapture) return;
                 currentDocVectorPdfStale = true;
                 addImageAsPage(img, framed || !!corners, '', false, filter);
@@ -9278,7 +9281,8 @@
 
         function startCameraEdgeDetectionLoop() {
             stopCameraEdgeDetectionLoop();
-            const tick = (ts) => {
+            const epoch = cameraEpoch;
+            const tick = async (ts) => {
                 if (!cameraStream) return;
                 const videoEl = document.getElementById('cameraVideo');
                 if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && ts - lastEdgeSampleAt >= 180) {
@@ -9301,7 +9305,9 @@
                         return;
                     }
                     const frame = cameraProbeCtx.getImageData(0, 0, pw, ph).data;
-                    const quad = detectQuadFromPixels(frame, pw, ph);
+                    const preview = await CameraCV.scan(videoEl,true);
+                    if (epoch !== cameraEpoch || !cameraStream) return;
+                    const quad = preview?.corners || detectQuadFromPixels(frame, pw, ph);
 
                     if (quad) {
                         let maxDelta = 1;
@@ -9368,6 +9374,7 @@
                 });
                 videoEl.srcObject = cameraStream;
                 cameraModal.classList.remove('hidden');
+                CameraCV.open();
                 CameraModes.open(idFaceTarget);
                 lastAutoCaptureAt = performance.now();
                 startCameraEdgeDetectionLoop();
@@ -9396,6 +9403,7 @@
         }
 
         function closeDocumentCamera() {
+            CameraCV.close();
             CameraModes.clear();
             BookScan.reset();
             pendingIdCardCaptureTarget = null;
@@ -17397,6 +17405,7 @@
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/recent.js?v=1"></script>
     <script src="./public/vendor/zxing-0.21.3.min.js" defer></script>
+    <script src="./public/cv-camera.js?v=1"></script>
     <script src="./public/quality.js?v=1"></script>
     <script src="./public/modes.js?v=3"></script>
     <script src="./public/book-scan.js?v=3"></script>
