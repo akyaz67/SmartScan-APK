@@ -62,7 +62,7 @@
     <script src="./public/vendor/pdf.min.js"></script>
     <script src="./public/vendor/mammoth.browser.min.js"></script>
     <script src="./public/vendor/jszip.min.js"></script>
-    <script src="./public/scan-filters.js?v=2"></script>
+    <script src="./public/scan-filters.js?v=3"></script>
     <script src="./public/vendor/tesseract.min.js"></script>
     <script src="./public/vendor/firebase-sdk.js"></script>
 
@@ -1881,11 +1881,19 @@
                 <input id="bookDivider" type="range" min="25" max="75" step="0.1" value="50" class="flex-1 min-w-0 accent-emerald-400">
                 <button type="button" id="bookFind" class="bg-white/15 px-3 py-1 rounded-xl">Otomatik bul</button>
             </div>
+            <div class="flex gap-4 mt-2">
+                <label><input id="bookCurve" type="checkbox" checked> Satırları düzelt</label>
+                <label><input id="bookFinger" type="checkbox"> Kenardaki parmağı temizle</label>
+            </div>
         </div>
         <div class="relative w-full max-w-2xl flex-1 min-h-0 my-3 rounded-2xl overflow-hidden bg-zinc-900 flex items-center justify-center">
             <video id="cameraVideo" autoplay playsinline class="w-full h-full object-contain"></video>
             <canvas id="cameraEdgeOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
             <div hidden id="captureGuide"></div>
+            <div class="absolute top-2 flex flex-col items-center max-w-full px-2 text-xs text-center">
+                <span id="scanAdvice" hidden role="status" class="bg-black/80 text-amber-200 rounded-xl px-3 py-2"></span>
+                <button id="suggestMode" type="button" hidden class="bg-emerald-700 text-white rounded-full px-4 py-3 font-bold"></button>
+            </div>
             <div hidden id="codeResult"><textarea readonly aria-label="Okunan kod"></textarea><button type="button">Kopyala</button></div>
             <div id="cameraFlashOverlay" class="hidden absolute inset-0 bg-white/75 pointer-events-none"></div>
             <div class="absolute inset-x-4 bottom-3 pointer-events-none flex items-center justify-center">
@@ -9187,7 +9195,7 @@
 
             if (hintEl) {
                 const autoOn = Boolean(document.getElementById('autoCaptureScanToggle')?.checked);
-                hintEl.textContent = autoOn
+                hintEl.textContent = ScanQuality.blocked() ? "Elle çekmek için dokunun" : autoOn
                     ? (steadyRatio >= 0.75 ? 'Sabitleniyor — otomatik çekilecek...' : 'Belge algılandı — sabit tutun')
                     : 'Belge algılandı ✓ Çekim için dokunun';
             }
@@ -9275,6 +9283,7 @@
                 const videoEl = document.getElementById('cameraVideo');
                 if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && ts - lastEdgeSampleAt >= 180) {
                     lastEdgeSampleAt = ts;
+                    ScanQuality.tick(videoEl,ts,CameraModes.mode);
                     if (CameraModes.waiting(videoEl,ts) || CameraModes.guide(videoEl)) {
                         cameraEdgeRafId = requestAnimationFrame(tick);
                         return;
@@ -9311,7 +9320,7 @@
                         drawCameraQuadOverlay(quad, steadyRatio);
 
                         const autoEnabled = Boolean(document.getElementById('autoCaptureScanToggle')?.checked);
-                        if (autoEnabled && steadyQuadFrames >= 4 && ts - lastAutoCaptureAt > 2600 && !isCapturingFrame) {
+                        if (autoEnabled && !ScanQuality.blocked() && steadyQuadFrames >= 4 && ts - lastAutoCaptureAt > 2600 && !isCapturingFrame) {
                             lastAutoCaptureAt = ts;
                             steadyQuadFrames = 0;
                             if (ScanTools.blurry(frame,pw,ph)) {
@@ -17388,8 +17397,9 @@
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/recent.js?v=1"></script>
     <script src="./public/vendor/zxing-0.21.3.min.js" defer></script>
-    <script src="./public/modes.js?v=2"></script>
-    <script src="./public/book-scan.js?v=2"></script>
+    <script src="./public/quality.js?v=1"></script>
+    <script src="./public/modes.js?v=3"></script>
+    <script src="./public/book-scan.js?v=3"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
 </html>
