@@ -44,7 +44,10 @@ with sync_playwright() as pw:
             paint('white');
             mockCamera.getContext('2d').drawImage(img,200,100);
         }""",'data:image/svg+xml;base64,'+b64encode(svg).decode())
-        shoot()
+        if key=='QR':
+            page.wait_for_selector('#codeResult textarea')
+        else:
+            shoot()
         assert page.input_value('#codeResult textarea')=='12345678', key
     page.click('#captureModes [data-mode=identity]')
     page.evaluate("paint('red')")

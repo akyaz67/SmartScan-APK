@@ -3474,7 +3474,10 @@
         if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
             const origTesseractRecognize = window.Tesseract.recognize.bind(window.Tesseract);
             window.Tesseract.recognize = (image, langs, options = {}) =>
-                origTesseractRecognize(image, langs, { workerPath: './public/vendor/tesseract-worker.min.js', ...options });
+                origTesseractRecognize(image, langs, { workerPath: './public/vendor/tesseract-worker.min.js',
+                    corePath: new URL('./public/vendor/tesseract-core-lstm.wasm.js', location.href).href,
+                    ...(langs === 'tur' ? {langPath:new URL('./public/vendor', location.href).href} : {}),
+                    ...options });
         }
 
         // --- UYGULAMA DURUMU (STATE) ---
@@ -9206,7 +9209,8 @@
                 c.height = videoEl.videoHeight;
                 c.getContext('2d').drawImage(videoEl, 0, 0);
                 const mode = CameraModes.mode;
-                const shot = CameraModes.capture(c);
+                const streamAtCapture = cameraStream;
+                const shot = await CameraModes.capture(c);
                 if (!shot) return;
                 const dataUrl = BookScan.enabled() ? null : shot.toDataURL('image/jpeg', 0.94);
 
@@ -9233,16 +9237,23 @@
                     }
                     return;
                 }
-                const img = await loadImageFromSrc(dataUrl);
-                if (!cameraStream) return;
                 const framed = mode === 'identity' || mode === 'passport';
                 const filter = framed ? 'identity' : mode === 'board' ? 'board' : mode === 'ocr' ? 'professional' : 'magic';
-                addImageAsPage(img, framed || Boolean(detectedQuad), '', false, filter);
-                if (detectedQuad && pages[pages.length - 1]) {
-                    pages[pages.length - 1].corners = detectedQuad.map(pt => ({ x: pt.x, y: pt.y }));
-                    pages[pages.length - 1].isCropped = false;
-                    renderProcessedCanvas(false);
+                const corners = framed ? null : CameraModes.paper(c);
+                const img = await loadImageFromSrc(dataUrl);
+                const corrected = corners && await warpPerspectiveToImage(img,corners);
+                if (cameraStream !== streamAtCapture) return;
+                currentDocVectorPdfStale = true;
+                addImageAsPage(img, framed || !!corners, '', false, filter);
+                const page = pages[activePageIndex];
+                if (corrected) {
+                    page.preCropImg = img;
+                    page.originalImg = corrected;
+                    cachedBaseState = { key: '', canvas: null };
+                    pushPageHistory(page);
+                    loadActivePageToEditor();
                 }
+                CameraModes.remember();
 
                 batchCounter++;
                 document.getElementById('batchCountBadge').textContent = batchCounter;
@@ -9250,7 +9261,7 @@
 
                 if (!document.getElementById('batchScanToggle').checked) {
                     closeDocumentCamera();
-                    if (mode === 'ocr') openOcrModal();
+                    if (mode === 'ocr') { openOcrModal(); runOcrOnPages(false); }
                 }
             } finally {
                 isCapturingFrame = false;
@@ -9264,7 +9275,7 @@
                 const videoEl = document.getElementById('cameraVideo');
                 if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && ts - lastEdgeSampleAt >= 180) {
                     lastEdgeSampleAt = ts;
-                    if (CameraModes.guide(videoEl)) {
+                    if (CameraModes.waiting(videoEl,ts) || CameraModes.guide(videoEl)) {
                         cameraEdgeRafId = requestAnimationFrame(tick);
                         return;
                     }
@@ -9349,6 +9360,7 @@
                 videoEl.srcObject = cameraStream;
                 cameraModal.classList.remove('hidden');
                 CameraModes.open(idFaceTarget);
+                lastAutoCaptureAt = performance.now();
                 startCameraEdgeDetectionLoop();
             } catch (err) {
                 closeDocumentCamera();
@@ -9807,12 +9819,16 @@
         const cancelScan = document.getElementById('cancelScan');
         cancelScan.onclick = () => activeBatch?.cancel();
         document.getElementById('closeOcrModalBtn').addEventListener('click',cancelScan.onclick);
+        let recognitionId = 0;
         async function runOcrOnPages(allPages = false) {
+            const job = ++recognitionId;
             if (activeBatch || !pages.length) return;
             if (!window.Tesseract) {
                 showToast('OCR kütüphanesi yüklenemedi.', 'error');
                 return;
             }
+            const targets = pages.slice();
+            const startIndex = activePageIndex;
             const statusEl = document.getElementById('ocrStatusText');
             const outArea = document.getElementById('ocrResultTextarea');
             const lang = document.getElementById('ocrLangSelect').value;
@@ -9846,6 +9862,7 @@
                     });
                     if (pages[idx] !== source || source.processedDataUrl !== image || batch.cancelled) return;
                     source.ocrLayout = ocrOut.layout;
+                    if (job !== recognitionId || pages[idx] !== targets[idx] || activePageIndex !== startIndex) return;
                     pages[idx].ocrText = ocrOut.text;
                     queueTabDraft();
                     pages[idx].ocrConfidence = ocrOut.confidence;
@@ -17371,7 +17388,7 @@
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/recent.js?v=1"></script>
     <script src="./public/vendor/zxing-0.21.3.min.js" defer></script>
-    <script src="./public/modes.js?v=1"></script>
+    <script src="./public/modes.js?v=2"></script>
     <script src="./public/book-scan.js?v=2"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
