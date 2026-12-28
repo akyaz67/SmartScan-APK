@@ -432,6 +432,7 @@
         }
     </style>
     <link rel="stylesheet" href="./public/dialogs.css?v=1">
+<link rel="stylesheet" href="./public/recent.css?v=1">
 </head>
 <body class="bg-scan-bg dark:bg-[#0B0D11] text-slate-900 dark:text-zinc-100 font-sans app-shell flex flex-col overflow-hidden select-none antialiased">
 
@@ -667,6 +668,9 @@
                         <button type="button" data-home-section="library" class="home-section-tab py-2.5 -mb-px border-b-2 border-scan-mint text-slate-900 dark:text-white text-xs sm:text-[13px] font-bold transition whitespace-nowrap">
                             Belgeler
                         </button>
+                        <button type="button" data-home-section="recent" class="home-section-tab py-2.5 -mb-px border-b-2 border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 text-xs sm:text-[13px] font-semibold transition whitespace-nowrap">
+                            Son Kullanılanlar
+                        </button>
                         <button type="button" data-home-section="tools" class="home-section-tab py-2.5 -mb-px border-b-2 border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 text-xs sm:text-[13px] font-semibold transition whitespace-nowrap">
                             Araçlar
                         </button>
@@ -677,6 +681,7 @@
                 </div>
 
                 <!-- ANA ARAÇLAR SEKMESİ (DÖNÜŞTÜR) -->
+                <section id="recentPdfs" class="hidden max-w-3xl mx-auto px-4 py-5"></section>
                 <div id="homeToolsSection" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
                     <h1 class="font-display font-bold text-2xl sm:text-[28px] text-slate-900 dark:text-white tracking-tight">Araçlar</h1>
                     <input hidden type="file" id="openPptxInput" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
@@ -11709,8 +11714,9 @@
             if (typeof syncProfileAccountBarUI === 'function') syncProfileAccountBarUI();
         }
 
-        const HOME_SECTION_ORDER = ['library', 'tools', 'profile'];
+        const HOME_SECTION_ORDER = ['library', 'recent', 'tools', 'profile'];
         function getHomeSectionEl(sec) {
+            if (sec === 'recent') return document.getElementById('recentPdfs');
             if (sec === 'tools') return document.getElementById('homeToolsSection');
             if (sec === 'profile') return document.getElementById('homeProfileSection');
             return document.getElementById('homeLibraryGrid');
@@ -11718,7 +11724,7 @@
 
         function setHomeSection(section) {
             const prevSection = activeHomeSection;
-            const nextSection = ['tools', 'profile'].includes(section) ? section : 'library';
+            const nextSection = HOME_SECTION_ORDER.includes(section) ? section : 'library';
             activeHomeSection = nextSection;
             const prevIdx = HOME_SECTION_ORDER.indexOf(prevSection);
             const nextIdx = HOME_SECTION_ORDER.indexOf(nextSection);
@@ -11727,7 +11733,10 @@
             const libGrid = document.getElementById('homeLibraryGrid');
             const toolsSec = document.getElementById('homeToolsSection');
             const profSec = document.getElementById('homeProfileSection');
-            [libGrid, toolsSec, profSec].forEach(el => {
+            const recent = getHomeSectionEl('recent');
+            recent.classList.toggle('hidden', nextSection !== 'recent');
+            if (nextSection === 'recent') window.pdfShelf?.refresh();
+            [libGrid, toolsSec, profSec, recent].forEach(el => {
                 if (!el) return;
                 el.classList.remove('slide-in-right', 'slide-in-left');
                 el.style.transform = '';
@@ -11756,7 +11765,7 @@
                     : 'home-section-tab py-2.5 -mb-px border-b-2 border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 text-xs sm:text-[13px] font-semibold transition whitespace-nowrap';
             });
             const isProfile = activeHomeSection === 'profile';
-            document.getElementById('homeDefaultBottomBar')?.classList.toggle('hidden', isProfile || Boolean(isHomeMultiSelectMode));
+            document.getElementById('homeDefaultBottomBar')?.classList.toggle('hidden', isProfile || nextSection === 'recent' || Boolean(isHomeMultiSelectMode));
             const emptyStateEl = document.getElementById('emptyState');
             if (emptyStateEl) {
                 emptyStateEl.classList.toggle('pb-24', !isProfile);
@@ -15885,6 +15894,10 @@
                 let triedAutoAnon = false;
                 if (!sharedLogin) onAuthStateChanged(fbAuth, async (user) => {
                     currentCloudUser = user || null;
+                    if (activeHomeSection === 'recent') {
+                        window.pdfShelf?.close();
+                        window.pdfShelf?.refresh();
+                    }
                     syncProfileAccountBarUI();
                     resumeVerification();
                     if (!user) {
@@ -17108,6 +17121,7 @@
                     ignoreNextAppPopstate = false;
                     return;
                 }
+                if (window.pdfShelf?.dialog.open) return window.pdfShelf.close();
                 isHandlingAppPopstate = true;
                 try {
                     // 1. Açılır menü / bildirim kutularını kapat
@@ -17337,6 +17351,7 @@
     </dialog>
     <script src="./public/gemini.js?v=5" defer></script>
     <script src="./public/page-transfer.js?v=1"></script>
+    <script src="./public/recent.js?v=1"></script>
     <script src="./public/book-scan.js?v=2"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
