@@ -1,14 +1,15 @@
-const APP_CACHE = 'smartscan-app-v85';
+const APP_CACHE = 'smartscan-app-v86';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './public/scan-filters.js?v=1',
   './public/vendor/pptx-browser.js',
   './public/presentation.js?v=84',
   './public/gemini.js?v=5',
   './public/page-transfer.js?v=1',
-  './public/book-scan.js?v=1',
+  './public/book-scan.js?v=2',
   './public/dialogs.css?v=1',
   './public/studio-edit.js?v=2',
   './manifest.json',

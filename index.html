@@ -60,6 +60,7 @@
     <script src="./public/vendor/pdf.min.js"></script>
     <script src="./public/vendor/mammoth.browser.min.js"></script>
     <script src="./public/vendor/jszip.min.js"></script>
+    <script src="./public/scan-filters.js?v=1"></script>
     <script src="./public/vendor/tesseract.min.js"></script>
     <script src="./public/vendor/firebase-sdk.js"></script>
 
@@ -1584,27 +1585,39 @@
 
                     <!-- Canlı Önizlemeli Yatay Filtre Kartları -->
                     <div class="flex lg:grid lg:grid-cols-3 gap-2 overflow-x-auto pb-1">
-                        <button type="button" data-filter="original" class="filter-btn relative shrink-0 w-[72px] lg:w-auto p-1.5 rounded-xl border-2 border-scan-mint bg-emerald-500/5 text-center transition flex flex-col items-center gap-1">
+                        <button type="button" data-filter="original" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border-2 border-scan-mint bg-emerald-500/5 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="original" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-900 dark:text-white leading-tight truncate w-full">Orijinal</span>
                         </button>
-                        <button type="button" data-filter="magic" class="filter-btn relative shrink-0 w-[72px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                        <button type="button" data-filter="magic" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="magic" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Sihirli Renk</span>
                         </button>
-                        <button type="button" data-filter="bw" class="filter-btn relative shrink-0 w-[72px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                        <button type="button" data-filter="bw" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="bw" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Siyah Beyaz</span>
                         </button>
-                        <button type="button" data-filter="grayscale" class="filter-btn relative shrink-0 w-[72px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                        <button type="button" data-filter="professional" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                            <canvas data-filter-preview="professional" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
+                            <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight w-full">Profesyonel Belge</span>
+                        </button>
+                        <button type="button" data-filter="book" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                            <canvas data-filter-preview="book" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
+                            <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Kitap Modu</span>
+                        </button>
+                        <button type="button" data-filter="identity" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                            <canvas data-filter-preview="identity" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
+                            <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Kimlik Modu</span>
+                        </button>
+                        <button type="button" data-filter="grayscale" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="grayscale" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Gri Ton</span>
                         </button>
-                        <button type="button" data-filter="highcontrast" class="filter-btn relative shrink-0 w-[72px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                        <button type="button" data-filter="highcontrast" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="highcontrast" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Yüksek Kontrast</span>
                         </button>
-                        <button type="button" data-filter="photo" class="filter-btn relative shrink-0 w-[72px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                        <button type="button" data-filter="photo" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="photo" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Fotoğraf</span>
                         </button>
@@ -7304,7 +7317,7 @@
             if (editorViewMode === 'reader') scrollReaderToPage(firstIndex, false);
         }
 
-        function addImageAsPage(img, skipAutoEdge = false, initialOcrText = '', deferUiSync = false) {
+        function addImageAsPage(img, skipAutoEdge = false, initialOcrText = '', deferUiSync = false, initialFilter = 'original') {
             const corners = skipAutoEdge
                 ? [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]
                 : detectDocumentEdges(img);
@@ -7313,6 +7326,12 @@
             tempC.width = img.width;
             tempC.height = img.height;
             tempC.getContext('2d').drawImage(img, 0, 0);
+            if (deferUiSync && initialFilter !== 'original') {
+                const context = tempC.getContext('2d');
+                const pixels = context.getImageData(0, 0, tempC.width, tempC.height);
+                enhanceScan(pixels.data, tempC.width, tempC.height, initialFilter);
+                context.putImageData(pixels, 0, 0);
+            }
             const initialDataUrl = tempC.toDataURL('image/jpeg', 0.92);
 
             const pageObj = {
@@ -7322,7 +7341,7 @@
                 processedDataUrl: initialDataUrl,
                 corners,
                 isCropped: skipAutoEdge,
-                filter: 'original',
+                filter: initialFilter,
                 shadowRemoval: false,
                 brightness: 0,
                 contrast: 0,
@@ -7615,18 +7634,12 @@
                 if (mode !== 'original') {
                     const imgData = pCtx.getImageData(0, 0, w, h);
                     const d = imgData.data;
+                    enhanceScan(d, w, h, mode);
                     for (let i = 0; i < d.length; i += 4) {
                         let r = d[i], g = d[i + 1], b = d[i + 2];
-                        if (mode === 'magic') {
-                            r = (r - 128) * 1.25 + 138;
-                            g = (g - 128) * 1.25 + 138;
-                            b = (b - 128) * 1.25 + 138;
-                        } else if (mode === 'grayscale') {
+                        if (mode === 'grayscale') {
                             const gray = 0.299 * r + 0.587 * g + 0.114 * b;
                             r = g = b = gray;
-                        } else if (mode === 'bw') {
-                            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                            r = g = b = (gray > 142 ? 255 : 0);
                         } else if (mode === 'highcontrast') {
                             r = (r - 128) * 1.65 + 134;
                             g = (g - 128) * 1.65 + 134;
@@ -7844,6 +7857,7 @@
             if (page.filter !== 'original' || page.shadowRemoval || page.brightness !== 0 || page.contrast !== 0 || hasSharpness) {
                 const imgData = ctx.getImageData(0, 0, outW, outH);
                 const d = imgData.data;
+                enhanceScan(d, outW, outH, page.filter);
                 const bOffset = (page.brightness || 0) * 1.4;
                 const cVal = (page.contrast || 0) * 1.5;
                 const cFactor = (259 * (cVal + 255)) / (255 * (259 - cVal));
@@ -7859,17 +7873,9 @@
                         }
                     }
 
-                    if (page.filter === 'magic') {
-                        r = (r - 128) * 1.25 + 138;
-                        g = (g - 128) * 1.25 + 138;
-                        b = (b - 128) * 1.25 + 138;
-                    } else if (page.filter === 'grayscale') {
+                    if (page.filter === 'grayscale') {
                         const gray = 0.299 * r + 0.587 * g + 0.114 * b;
                         r = g = b = gray;
-                    } else if (page.filter === 'bw') {
-                        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                        const bin = gray > 142 ? 255 : 0;
-                        r = g = b = bin;
                     } else if (page.filter === 'highcontrast') {
                         r = (r - 128) * 1.65 + 134;
                         g = (g - 128) * 1.65 + 134;
@@ -9175,7 +9181,7 @@
                     return;
                 }
                 const img = await loadImageFromSrc(dataUrl);
-                addImageAsPage(img, Boolean(detectedQuad));
+                addImageAsPage(img, Boolean(detectedQuad), '', false, 'magic');
                 if (detectedQuad && pages[pages.length - 1]) {
                     pages[pages.length - 1].corners = detectedQuad.map(pt => ({ x: pt.x, y: pt.y }));
                     pages[pages.length - 1].isCropped = false;
@@ -10650,7 +10656,7 @@
             await handleImportedFiles([file]);
         };
 
-        async function handleImportedFiles(fileList, asPages = false) {
+        async function handleImportedFiles(fileList, asPages = false, cameraCapture = false) {
             if (!fileList || fileList.length === 0) return;
             const files = Array.from(fileList);
             const startPageCount = pages.length;
@@ -10698,7 +10704,7 @@
                             await yieldImportFrame(0);
                             const url = URL.createObjectURL(file);
                             const img = await loadImageFromSrc(url);
-                            addImageAsPage(img, false, '', true);
+                            addImageAsPage(img, false, '', true, cameraCapture ? 'magic' : 'original');
                             URL.revokeObjectURL(url);
                             importedCount++;
                         } else if (ext === 'pdf' && window.pdfjsLib) {
@@ -10883,7 +10889,7 @@
             const el = document.getElementById(inputId);
             if (el) {
                 el.addEventListener('change', async (e) => {
-                    await handleImportedFiles(e.target.files);
+                    await handleImportedFiles(e.target.files, false, inputId === 'nativeCameraInput');
                     e.target.value = '';
                 });
             }
@@ -17146,7 +17152,7 @@
     </dialog>
     <script src="./public/gemini.js?v=5" defer></script>
     <script src="./public/page-transfer.js?v=1"></script>
-    <script src="./public/book-scan.js?v=1"></script>
+    <script src="./public/book-scan.js?v=2"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
 </html>

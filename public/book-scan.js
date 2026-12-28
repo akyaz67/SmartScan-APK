@@ -151,7 +151,7 @@ const BookScan = (() => {
         const index = activePageIndex;
         const count = pages.length;
         try {
-            for (const img of pair) addImageAsPage(img,true,'',true);
+            for (const img of pair) addImageAsPage(img,true,'',true,'book');
         } catch (error) {
             pages.splice(count);
             activePageIndex = index;
