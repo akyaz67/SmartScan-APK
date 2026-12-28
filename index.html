@@ -1598,6 +1598,11 @@
                         </div>
                     </div>
 
+                    <div class="space-y-1">
+                        <button type="button" id="neuralScan" aria-pressed="false" class="w-full rounded-xl py-3 font-bold bg-emerald-700 text-white text-sm">✦ Yapay zekâ ile netleştir</button>
+                        <p class="text-xs text-slate-500 dark:text-zinc-400">Yazıları netleştirir ve gölgeleri dengeler. İlk kullanımda yaklaşık 11 MB indirilir.</p>
+                        <p role="status" class="text-xs font-semibold" id="neuralStatus"></p>
+                    </div>
                     <!-- Canlı Önizlemeli Yatay Filtre Kartları -->
                     <div class="flex lg:grid lg:grid-cols-3 gap-2 overflow-x-auto pb-1">
                         <button type="button" data-filter="original" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border-2 border-scan-mint bg-emerald-500/5 text-center transition flex flex-col items-center gap-1">
@@ -7787,6 +7792,7 @@
             if (activePageIndex < 0 || !pages[activePageIndex]) return;
             const page = pages[activePageIndex];
 
+            NeuralScan.sync(page);
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 if (btn.dataset.filter === page.filter) {
                     btn.classList.add('border-2', 'border-scan-mint', 'bg-emerald-500/5');
@@ -7863,7 +7869,7 @@
         function renderProcessedCanvas(isDragging = false) {
             if (activePageIndex < 0 || !pages[activePageIndex]) return;
             const page = pages[activePageIndex];
-            const img = page.originalImg;
+            const img = NeuralScan.image(page);
 
             let srcX = 0, srcY = 0, srcW = img.width, srcH = img.height;
             if (page.isCropped && page.corners && page.corners.length === 4) {
@@ -17405,6 +17411,7 @@
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/recent.js?v=1"></script>
     <script src="./public/vendor/zxing-0.21.3.min.js" defer></script>
+    <script src="./public/neural.js?v=1"></script>
     <script src="./public/cv-camera.js?v=1"></script>
     <script src="./public/quality.js?v=1"></script>
     <script src="./public/modes.js?v=3"></script>
