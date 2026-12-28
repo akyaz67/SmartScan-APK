@@ -9,6 +9,7 @@ const CameraModes = (() => {
     function select(key) {
         mode = key;
         el('modeTitle').textContent = labels[key];
+        lastShot=null;
         front = null;
         result.hidden = true;
         result.querySelector('textarea').value = '';
@@ -79,7 +80,63 @@ const CameraModes = (() => {
         c.width=Math.round(w); c.height=Math.round(h);
         return c;
     }
-    function readCode(source) {
+    // Confirm four continuous edges on the actual shot. Text alone can also
+    // produce a large bounding quadrilateral in the low resolution preview.
+    function paper(source) {
+        const scale=Math.min(1,400/Math.max(source.width,source.height));
+        const probe=canvas(source.width*scale,source.height*scale);
+        const {width:w,height:h}=probe;
+        const ctx=probe.getContext('2d');
+        ctx.drawImage(source,0,0,w,h);
+        const pixels=ctx.getImageData(0,0,w,h).data;
+        const quad=detectQuadFromPixels(pixels,w,h);
+        if (!quad) return null;
+        const gray=(x,y)=>{
+            const i=4*(Math.round(y)*w+Math.round(x));
+            return (pixels[i]+2*pixels[i+1]+pixels[i+2])/4;
+        };
+        for (let k=0;k<4;k++) {
+            const a=quad[k], b=quad[(k+1)%4];
+            const dx=(b.x-a.x)*w, dy=(b.y-a.y)*h, len=Math.hypot(dx,dy);
+            if (len<Math.min(w,h)*0.22) return null;
+            const nx=-dy*3/len, ny=dx*3/len;
+            let matches=0;
+            for (let j=1;j<=20;j++) {
+                const x=a.x*w+dx*j/21, y=a.y*h+dy*j/21;
+                if (Math.abs(gray(x+nx,y+ny)-gray(x-nx,y-ny))>24) matches++;
+            }
+            if (matches<13) return null;
+        }
+        return quad;
+    }
+    let lastShot, nextProbe=0;
+    function remember() {
+        if (mode!=='batch') return;
+        const sample=canvas(96,96);
+        const ctx=sample.getContext('2d');
+        ctx.drawImage(video,0,0,96,96);
+        lastShot=ctx.getImageData(0,0,96,96).data;
+    }
+    function waiting(v,ts) {
+        if (mode==='code' && result.hidden && ts>nextProbe && window.ZXing) {
+            nextProbe=ts+850;
+            const scale=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight));
+            const c=canvas(v.videoWidth*scale,v.videoHeight*scale);
+            c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+            readCode(c,true);
+        }
+        if (!lastShot) return false;
+        const sample=canvas(96,96);
+        const ctx=sample.getContext('2d');
+        ctx.drawImage(v,0,0,96,96);
+        const now=ctx.getImageData(0,0,96,96).data;
+        let changed=0;
+        for (let i=1;i<now.length;i+=4) if (Math.abs(now[i]-lastShot[i])>35) changed++;
+        if (changed>550) { lastShot=null; return false; }
+        hint.textContent='Sayfayı değiştirin veya tekrar çekmek için dokunun';
+        return true;
+    }
+    function readCode(source,quiet=false) {
         const scale=Math.min(1,1600/Math.max(source.width,source.height));
         const c=canvas(source.width*scale,source.height*scale);
         c.getContext('2d').drawImage(source,0,0,c.width,c.height);
@@ -91,15 +148,26 @@ const CameraModes = (() => {
             result.hidden=false;
             hint.textContent='Kod okundu';
         } catch {
-            hint.textContent='Kod okunamadı. Yaklaştırıp tekrar çekin.';
+            if (!quiet) hint.textContent='Kod okunamadı. Yaklaştırıp tekrar çekin.';
         }
     }
-    function capture(source) {
+    async function capture(source) {
         if(mode==='code') { readCode(source); return null; }
         if(!ratios[mode]) return source;
         const [x,y,w,h]=bounds(source.width,source.height);
         const card=canvas(w,h);
-        card.getContext('2d').drawImage(source,x,y,w,h,0,0,card.width,card.height);
+        // Only rectify a card if all four verified corners surround the guide.
+        const quad=paper(source);
+        const guideCorners=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+        const aligned=quad && quad.every((p,i)=>
+            Math.abs(p.x*source.width-guideCorners[i][0])<w*0.12 &&
+            Math.abs(p.y*source.height-guideCorners[i][1])<h*0.12);
+        const stream=cameraStream;
+        const corrected=aligned && await warpPerspectiveToImage(source,quad);
+        if (stream!==cameraStream) return null;
+        const cardCtx=card.getContext('2d');
+        if (corrected) cardCtx.drawImage(corrected,0,0,card.width,card.height);
+        else cardCtx.drawImage(source,x,y,w,h,0,0,card.width,card.height);
         if(mode==='passport'||target) return card;
         if(!front) {
             front=card;
@@ -113,13 +181,14 @@ const CameraModes = (() => {
         [front,card].forEach((side,i)=>ctx.drawImage(side,498,650+i*620,684,432));
         return sheet;
     }
-    return {guide,capture,get mode(){return mode;},
+    return {paper,remember,waiting,guide,capture,get mode(){return mode;},
         open(face) {
             target=face;
             bar.hidden=!!face;
             select(face?'identity':'document');
         },
         clear() {
+            lastShot=null;
             front=null;
             result.querySelector('textarea').value='';
             result.hidden=true;

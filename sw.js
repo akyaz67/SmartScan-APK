@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v88';
+const APP_CACHE = 'smartscan-app-v89';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -7,7 +7,7 @@ const PRECACHE_URLS = [
   './public/recent.js?v=1',
   './public/recent.css?v=1',
   './public/scan-filters.js?v=2',
-  './public/modes.js?v=1',
+  './public/modes.js?v=2',
   './public/modes.css?v=1',
   './public/vendor/zxing-0.21.3.min.js',
   './public/vendor/pptx-browser.js',
@@ -38,6 +38,8 @@ const PRECACHE_URLS = [
   './public/vendor/jszip.min.js',
   './public/vendor/tesseract.min.js',
   './public/vendor/tesseract-worker.min.js',
+  './public/vendor/tesseract-core-lstm.wasm.js',
+  './public/vendor/tur.traineddata.gz',
   './public/vendor/firebase-sdk.js',
   './public/fonts/NotoSans-Regular.ttf',
   './public/fonts/NotoSans-Bold.ttf',
