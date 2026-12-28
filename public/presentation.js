@@ -88,7 +88,7 @@ export async function openPresentation(file, initialSlide = 0) {
         #pptReader .stream section{margin-bottom:2px}
     }
     </style>
-    <header><b>PPTX</b><strong></strong><button data-more aria-expanded="false" aria-label="Dosya seçenekleri">•••</button><div class="file-actions"><button data-panel aria-label="Slaytları göster veya gizle">☰</button><button data-mode disabled>Dikey oku</button><a>Orijinali indir</a></div><button data-close aria-label="Kapat">Kapat</button></header>
+    <header><b>PPTX</b><strong></strong><button data-more aria-expanded="false" aria-label="Dosya seçenekleri">•••</button><div class="file-actions"><button data-panel aria-label="Slaytları göster veya gizle">☰</button><button data-mode disabled>Dikey oku</button><button data-pdf disabled>PDF’ye Dönüştür</button><a>Orijinali indir</a></div><button data-close aria-label="Kapat">Kapat</button></header>
     <div class="workspace"><aside aria-label="Slaytlar"></aside><article tabindex="-1"><canvas></canvas><div class="stream" tabindex="0" aria-label="Dikey slaytlar"></div><output role="status">Sunum açılıyor…</output><button>Tam ekrandan çık</button></article></div>
     <footer><span data-count></span><button disabled data-full title="Slayt gösterisini başlat" aria-label="Slayt gösterisini başlat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20 Z"/></svg></button><select aria-label="Slayta git"></select><input type="range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştır"><button data-fit title="Ekrana sığdır">100%</button></footer>`;
     const get = selector => dialog.querySelector(selector);
@@ -262,6 +262,43 @@ export async function openPresentation(file, initialSlide = 0) {
     };
     get('article button').onclick = exitShow;
     get('[data-close]').onclick = () => dialog.close();
+    const exportPdf = get('[data-pdf]');
+    let converting = false;
+    exportPdf.onclick = async () => {
+        if (!ready || converting) return;
+        converting = exportPdf.disabled = true;
+        const canvas = document.createElement('canvas');
+        try {
+            const {cx,cy}=deck.slideSize;
+            const size=[cx/12700,cy/12700];
+            const orientation=cx>=cy?'landscape':'portrait';
+            const pdf=new window.jspdf.jsPDF({unit:'pt',format:size,orientation});
+            const width=Math.round(1920*cx/Math.max(cx,cy));
+            for(let i=0;i<deck.slideCount;i++){
+                if(!dialog.open) return;
+                message.textContent='PDF hazırlanıyor · '+(i+1)+' / '+deck.slideCount;
+                await deck.renderSlide(i,canvas,width);
+                if(i) pdf.addPage(size,orientation);
+                pdf.addImage(canvas.toDataURL('image/jpeg',.94),'JPEG',0,0,...size);
+                await new Promise(resolve=>setTimeout(resolve,0));
+            }
+            if(!dialog.open) return;
+            const download=document.createElement('a');
+            download.href=URL.createObjectURL(pdf.output('blob'));
+            download.download=file.name.replace(/\.pptx$/i,'')+'.pdf';
+            dialog.append(download);
+            download.click();
+            download.remove();
+            setTimeout(()=>URL.revokeObjectURL(download.href),60000);
+            message.textContent='PDF hazır · '+deck.slideCount+' sayfa';
+        } catch {
+            message.textContent='PDF oluşturulamadı. Tekrar deneyin.';
+        } finally {
+            canvas.width=canvas.height=0;
+            converting=exportPdf.disabled=false;
+            setTimeout(()=>{if(!converting && message.textContent.startsWith('PDF')) message.textContent='';},3500);
+        }
+    };
     dialog.onclose = () => {
         resize.disconnect(); active.clear(); observer?.disconnect();
         queue.clear();
@@ -357,6 +394,7 @@ export async function openPresentation(file, initialSlide = 0) {
         target = Math.min(initialSlide, deck.slideCount-1);
         ready = true;
         full.disabled=false;
+        exportPdf.disabled=false;
         mode.disabled=false;
         message.textContent='';
         await changeView();
