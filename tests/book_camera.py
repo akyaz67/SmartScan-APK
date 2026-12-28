@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         navigator.mediaDevices.getUserMedia=async()=>canvas.captureStream(10);
         await openDocumentCamera();
     }""")
-    page.check('#bookScan')
+    page.click('[data-mode="book"]')
     page.wait_for_function("Math.abs(bookDivider.value-45)<1")
     page.click('#capturePhotoBtn')
     page.wait_for_function('pages.length===2')

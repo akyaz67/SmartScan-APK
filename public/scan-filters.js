@@ -33,8 +33,9 @@ function scanPaperMap(data, width, height, size, cols, rows) {
 }
 
 function enhanceScan(data, width, height, mode) {
-    if (!['magic','professional','bw','book','identity'].includes(mode)) return;
+    if (!['magic','professional','bw','book','identity','board'].includes(mode)) return;
     const natural = mode === 'identity', book = mode === 'book';
+    const board = mode === 'board';
     const mono = mode === 'professional', binary = mode === 'bw';
     const size = Math.max(6, Math.ceil(Math.min(width,height) / (book ? 28 : 20)));
     const cols = Math.ceil(width / size), rows = Math.ceil(height / size);
@@ -44,8 +45,8 @@ function enhanceScan(data, width, height, mode) {
         luma[p] = (data[i] + 2 * data[i+1] + data[i+2]) >> 2;
 
     const line = new Float32Array(cols * 3);
-    const contrast = natural ? 1.03 : mono ? 1.43 : book ? 1.22 : 1.15;
-    const saturation = natural ? 1 : book ? 0.85 : 1.14;
+    const contrast = natural ? 1.03 : board ? 1.38 : mono ? 1.43 : book ? 1.22 : 1.15;
+    const saturation = natural ? 1 : board ? 1.4 : book ? 0.85 : 1.14;
     for (let y = 0; y < height; y++) {
         if (map) {
             const v = Math.max(0, y / size - 0.5), row = Math.floor(v);
