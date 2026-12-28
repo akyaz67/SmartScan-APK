@@ -32,6 +32,8 @@ function scanPaperMap(data, width, height, size, cols, rows) {
     return map;
 }
 
+// Piecewise linear luminance residual model, fitted by tests/train_detail.py.
+const scanDetailGains = [-0.272, -0.122, 0.242, 0.781, 1.363, 1.607, 1.659, 1.604, 1.542, 1.628, 1.646, 1.532, 1.513, 1.446, 1.561, 1.617];
 function enhanceScan(data, width, height, mode) {
     if (!['magic','professional','bw','book','identity','board'].includes(mode)) return;
     const natural = mode === 'identity', book = mode === 'book';
@@ -68,9 +70,15 @@ function enhanceScan(data, width, height, mode) {
             let detail = 0;
             if (x && y && x < width-1 && y < height-1) {
                 const edge = luma[p] - (luma[p-1]+luma[p+1]+luma[p-width]+luma[p+width])/4;
-                detail = Math.abs(edge) < 4 ? -edge * 0.4 : Math.max(-18, Math.min(18, edge * 0.38));
+                detail = mode==='magic' || book || board || mono
+                    ? Math.max(-22,Math.min(22,edge*scanDetailGains[Math.min(15,Math.floor(Math.abs(edge)/2))]))
+                    : Math.abs(edge) < 4 ? -edge * 0.4 : Math.max(-18, Math.min(18, edge * 0.38));
             }
-            const tone = (gray - 128) * contrast + 128 + detail;
+            // Roll off the highlight boost on pale ink so it survives bright reflections.
+            const boosted = (gray - 128) * contrast + 128;
+            const tone = !natural && !binary && gray>190
+                ? Math.min(boosted,255-(255-gray)*.83)+detail
+                : boosted+detail;
             if (binary || mono) {
                 data[i] = data[i+1] = data[i+2] = binary ? (tone >= 187 ? 255 : 0) : tone;
             } else {

@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v89';
+const APP_CACHE = 'smartscan-app-v90';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -6,15 +6,16 @@ const PRECACHE_URLS = [
   './index.html',
   './public/recent.js?v=1',
   './public/recent.css?v=1',
-  './public/scan-filters.js?v=2',
-  './public/modes.js?v=2',
+  './public/scan-filters.js?v=3',
+  './public/modes.js?v=3',
+  './public/quality.js?v=1',
   './public/modes.css?v=1',
   './public/vendor/zxing-0.21.3.min.js',
   './public/vendor/pptx-browser.js',
   './public/presentation.js?v=84',
   './public/gemini.js?v=5',
   './public/page-transfer.js?v=1',
-  './public/book-scan.js?v=2',
+  './public/book-scan.js?v=3',
   './public/dialogs.css?v=1',
   './public/studio-edit.js?v=2',
   './manifest.json',

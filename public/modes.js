@@ -7,6 +7,7 @@ const CameraModes = (() => {
     let mode, front, target;
     const ratios = {identity:85.6/53.98,passport:125/88};
     function select(key) {
+        ScanQuality.reset();
         mode = key;
         el('modeTitle').textContent = labels[key];
         lastShot=null;

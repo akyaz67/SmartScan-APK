@@ -139,10 +139,94 @@ const BookScan = (() => {
         if (!moving) return;
         moving--;
         stable = motion < 3 && difference(last,gray)>6 ? stable+1 : 0;
-        if (stable >= 6) {
+        if (stable >= 6 && !ScanQuality.blocked()) {
             moving = stable = 0;
             captureFrameFromCamera();
         }
+    }
+
+    // Match ink density profiles from the flat part of the page towards the spine.
+    function straighten(page,left) {
+        const probe=document.createElement('canvas');
+        const w=probe.width=180,h=probe.height=320;
+        const ctx=probe.getContext('2d');
+        ctx.drawImage(page,0,0,w,h);
+        const data=ctx.getImageData(0,0,w,h).data;
+        function profile(bin) {
+            const rows=new Float32Array(h);
+            for(let y=0;y<h;y++) for(let x=bin*10;x<bin*10+10;x++) {
+                const i=4*(y*w+(left?x:w-1-x));
+                rows[y]+=Math.max(0,155-data[i+1]);
+            }
+            return rows;
+        }
+        const base=profile(9), shifts=[0];
+        if(base.filter(v=>v>100).length<10) return;
+        for(let bin=10;bin<=16;bin++) {
+            const row=profile(bin);
+            let best=.52, offset=shifts.at(-1);
+            for(let d=offset-3;d<=offset+3;d++) {
+                if(Math.abs(d)>12) continue;
+                let dot=0,a=0,b=0;
+                for(let y=20;y<h-20;y++) {
+                    dot+=base[y]*row[y+d]; a+=base[y]**2; b+=row[y+d]**2;
+                }
+                const score=dot/Math.sqrt(a*b+1)-.015*Math.abs(d-shifts.at(-1));
+                if(score>best) { best=score; offset=d; }
+            }
+            shifts.push(offset);
+        }
+        if(Math.abs(shifts.at(-1))<2) return;
+        const dest=page.getContext('2d');
+        const copy=document.createElement('canvas');
+        copy.width=page.width; copy.height=page.height;
+        copy.getContext('2d').drawImage(page,0,0);
+        for(let x=0;x<page.width;x++) {
+            const u=Math.min(7,18*(left?x:page.width-1-x)/page.width-9.5);
+            if(u<=0) continue;
+            const k=Math.floor(u);
+            const delta=(shifts[k]+(shifts[Math.ceil(u)]-shifts[k])*(u-k))*page.height/h;
+            // Taper at top and bottom to preserve the page boundaries.
+            for(let j=0;j<3;j++) {
+                const a=[0,.12,.88,1][j], b=[0,.12,.88,1][j+1];
+                const y=Math.round(a*page.height), end=Math.round(b*page.height);
+                const start=y+(j?delta:0);
+                dest.drawImage(copy,x,start,1,end+(j===2?0:delta)-start,x,y,1,end-y);
+            }
+        }
+    }
+
+    // Optional cleanup only for short warm-coloured shapes touching the outer edge.
+    function cleanMargin(page,left) {
+        const w=Math.ceil(page.width*.16), h=page.height;
+        const ctx=page.getContext('2d'), x0=left?0:page.width-w;
+        const strip=ctx.getImageData(x0,0,w,h), d=strip.data;
+        const at=(x,y)=>4*(y*w+(left?x:w-1-x));
+        const ends=new Int32Array(h);
+        for(let y=0;y<h;y++) {
+            let x=0;
+            for(;x<w-3;x++) {
+                const i=at(x,y),r=d[i],g=d[i+1],b=d[i+2];
+                if(!(r>70 && r-g>17 && g>=b && r-b>30 && g>r*.42)) break;
+            }
+            if(x<3 || x>=w-4) continue;
+            const ref=at(x+2,y);
+            if(Math.min(d[ref],d[ref+1],d[ref+2])>165) ends[y]=x;
+        }
+        for(let y=0;y<h;y++) {
+            if(!ends[y]) continue;
+            const from=y;
+            while(y<h && ends[y]) y++;
+            if(y-from<h*.025 || y-from>h*.32) continue;
+            for(let row=from;row<y;row++) {
+                const ref=at(ends[row]+2,row);
+                for(let x=0;x<ends[row];x++) {
+                    const i=at(x,row);
+                    for(let c=0;c<3;c++) d[i+c]=d[ref+c];
+                }
+            }
+        }
+        ctx.putImageData(strip,x0,0);
     }
 
     function capture(canvas) {
@@ -151,7 +235,17 @@ const BookScan = (() => {
         const index = activePageIndex;
         const count = pages.length;
         try {
-            for (const img of pair) addImageAsPage(img,true,'',true,'book');
+            for (const [i,img] of pair.entries()) {
+                const original=document.createElement('canvas');
+                original.width=img.width; original.height=img.height;
+                original.getContext('2d').drawImage(canvas,i?canvas.width-img.width:0,0,img.width,img.height,0,0,img.width,img.height);
+                if(byId('bookCurve').checked) straighten(img,i===0);
+                if(byId('bookFinger').checked) cleanMargin(img,i===0);
+                addImageAsPage(img,true,'',true,'book');
+                const page=pages.at(-1);
+                page.history.unshift({...page.history[0],originalImg:original,filter:'original'});
+                page.historyIndex++;
+            }
         } catch (error) {
             pages.splice(count);
             activePageIndex = index;
