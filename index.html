@@ -1984,6 +1984,15 @@
 
                 <div id="pdfOptionsGroup" class="space-y-3">
                     <div>
+                        <label for="pdfMode" class="text-xs font-semibold block mb-1">PDF türü</label>
+                        <select id="pdfMode" class="w-full h-10 rounded-xl px-3 text-sm font-semibold bg-slate-100 dark:bg-zinc-800">
+                            <option value="scan">Tarama PDF</option>
+                            <option value="original">Orijinal kalite PDF</option>
+                            <option value="search">Aranabilir PDF (OCR)</option>
+                        </select>
+                        <p id="pdfModeHint" role="status" class="text-xs mt-2 text-slate-600 dark:text-zinc-300"></p>
+                    </div>
+                    <div>
                         <label class="text-xs font-semibold text-slate-500 dark:text-zinc-400 block mb-1.5">Çözünürlük &amp; Boyut</label>
                         <select id="pdfQualitySelect" class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs font-medium">
                             <option value="0.92">Yüksek Kalite (Arşiv)</option>
@@ -2007,10 +2016,7 @@
                         <label class="text-xs font-semibold text-slate-500 dark:text-zinc-400 block mb-1.5">Parola Koruması (İsteğe Bağlı)</label>
                         <input type="password" id="pdfPasswordInput" placeholder="Açılış parolası..." class="w-full h-10 bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs focus:outline-none focus:border-scan-mint">
                     </div>
-                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.08] cursor-pointer">
-                        <span class="text-xs font-medium text-slate-700 dark:text-zinc-200">Aranabilir PDF (OCR metin katmanı ekle)</span>
-                        <input type="checkbox" id="searchablePdfToggle" checked class="w-4 h-4 accent-emerald-600 rounded">
-                    </label>
+
                 </div>
             </div>
 
@@ -4282,7 +4288,7 @@
                 compactPages.push({
                     dataUrl: compactUrl,
                     inlineLines: p.redactions?.length || p.straighten ? null : p.inlineLines,
-                    ocrText: p.ocrText || ''
+                    ocrText: p.redactions?.length ? '' : p.ocrText || ''
                 });
             }
 
@@ -4453,6 +4459,21 @@
             return restored;
         }
 
+        const sourcePages = new WeakMap();
+        function rememberPdfPage(page, source, index) {
+            sourcePages.set(page,{source,index,img:page.originalImg,lines:page.inlineLines});
+        }
+        function originalPdfSource() {
+            const source = sourcePages.get(pages[0])?.source;
+            if (!source || source.count !== pages.length || (source.archiveId != null && currentDocVectorPdfStale)) return null;
+            return pages.every((p,i)=>{
+                const ref = sourcePages.get(p);
+                return ref?.source===source && ref.index===i && p.originalImg===ref.img && p.inlineLines===ref.lines &&
+                    !p.historyIndex && p.isCropped && !p.preCropImg && p.filter==='original' &&
+                    !p.brightness && !p.contrast && !p.sharpness && !p.straighten && !p.shadowRemoval &&
+                    !p.watermark && !p.signatures.length && !p.annotations.length && !p.drawings.length && !p.redactions.length;
+            }) ? source : null;
+        }
         async function openArchivedDocument(docRecord) {
             if (!docRecord) return;
             if ((docRecord.folder || 'Genel') === 'Kilitli' && vaultPinHash && !isVaultUnlocked) {
@@ -4494,6 +4515,10 @@
                     pages.at(-1).inlineLines = p.inlineLines;
                     pages.at(-1).history[0] = clonePageSnapshot(pages.at(-1));
                 }
+            }
+            if (docRecord.hasEditablePdf && docRecord.pdfPageCount === pages.length) {
+                const source = {archiveId:docRecord.id,count:pages.length};
+                pages.forEach((p,i)=>rememberPdfPage(p,source,i));
             }
             showLoadedPages(0);
             isCurrentDocSaved = true;
@@ -6959,6 +6984,7 @@
         }
 
         function showDocumentDialog(id) {
+            if (id === 'exportModal') refreshPdfModes();
             const modal = document.getElementById(id);
             const heading = modal.querySelector('.dialog-heading').parentElement;
             let summary = modal.querySelector('.dialog-document');
@@ -9870,7 +9896,90 @@
                 .replace(/ç/g, 'c').replace(/Ç/g, 'C');
         }
 
-        async function buildPdfBlobFromPageIndices(indices, quality = 0.78, password = '', maxSide = 0, watermarkText = '') {
+        const pdfMode = document.getElementById('pdfMode');
+        function refreshPdfModes() {
+            const available = !!originalPdfSource();
+            pdfMode.querySelector('[value=original]').disabled = !available;
+            pdfMode.value = available && !document.getElementById('pdfPasswordInput').value &&
+                !document.getElementById('pdfWatermarkPresetSelect').value ? 'original' :
+                pages.some(p=>p.ocrText?.trim() && !p.redactions.length) ? 'search' : 'scan';
+            pdfMode.onchange();
+        }
+        pdfMode.onchange = () => {
+            const original = pdfMode.value==='original';
+            if (original && (document.getElementById('pdfPasswordInput').value || document.getElementById('pdfWatermarkPresetSelect').value)) {
+                pdfMode.value='scan';
+                pdfMode.onchange();
+                document.getElementById('pdfModeHint').textContent='Orijinal kalite için önce parolayı ve filigranı kaldırın.';
+                return;
+            }
+            for (const id of ['pdfQualitySelect','pdfPasswordInput','pdfWatermarkPresetSelect']) {
+                document.getElementById(id).parentElement.hidden = original;
+            }
+            const hint = original ? 'PDF dosyası yeniden sıkıştırılmadan, olduğu gibi kaydedilir. Parola veya filigran eklenmez.' :
+                pdfMode.value==='search' ? 'Metni eksik sayfalarda OCR çalışır. Karartılan sayfalara metin eklenmez.' :
+                'Düzenlenmiş sayfaları görüntü olarak kaydeder. Metin katmanı eklenmez.';
+            document.getElementById('pdfModeHint').textContent = hint +
+                (pdfMode.querySelector('[value=original]').disabled ? ' Orijinal kalite yalnızca kaynağı bulunan, değişmemiş PDF’lerde kullanılabilir.' : '');
+        };
+        async function getOriginalPdf() {
+            const source = originalPdfSource();
+            if (!source) throw Error('original');
+            const bytes = source.file || (await SmartScanDB.getPdfBlob(source.archiveId))?.bytes;
+            if (!bytes || originalPdfSource()!==source) throw Error('original');
+            return new Blob([bytes],{type:'application/pdf'});
+        }
+        let searchFont;
+        async function addSearchFont(pdf) {
+            if (!searchFont) {
+                const response = await fetch('./public/fonts/NotoSans-Regular.ttf');
+                if (!response.ok) throw Error('font');
+                searchFont = await blobToBase64Raw(await response.blob());
+            }
+            pdf.addFileToVFS('NotoSans.ttf',searchFont);
+            pdf.addFont('NotoSans.ttf','SmartSearch','normal');
+        }
+        async function addSearchLayer(pdf,page,img,x,y,w,h,recognize) {
+            if (page.redactions?.length) return false;
+            let text = page.ocrText?.trim() || '';
+            let boxes = page.ocrLayout?.text===page.ocrText ? page.ocrLayout.words : null;
+            const norm = str=>str.replace(/\s/g,'');
+            if (!boxes?.length && page.inlineLines?.length &&
+                norm(page.inlineLines.map(line=>line.text).join(''))===norm(text)) {
+                boxes=page.inlineLines.map(l=>({text:l.text,left:l.nx,bottom:l.baselineNy,width:l.nw,height:l.nh}));
+            }
+            if (page.preCropImg || page.straighten) { text=''; boxes=null; }
+            if (!text && recognize) {
+                const {data}=await Tesseract.recognize(img,document.getElementById('ocrLangSelect').value||'tur');
+                text=data.text?.trim()||'';
+                boxes=(data.words||[]).filter(v=>v.bbox && v.text.trim()).map(({text,bbox:b})=>({
+                    text,left:b.x0/img.width,bottom:b.y1/img.height,width:(b.x1-b.x0)/img.width,height:(b.y1-b.y0)/img.height
+                }));
+            }
+            if (!text) return false;
+            if (!pdf.getFontList().SmartSearch) await addSearchFont(pdf);
+            const oldFont=pdf.getFont();
+            pdf.setFont('SmartSearch','normal');
+            const opts={renderingMode:'invisible'};
+            if (boxes?.length && norm(boxes.map(b=>b.text).join(''))===norm(text) &&
+                boxes.every(b=>Number.isFinite(b.bottom+b.left+b.height+b.width) && b.width>0 && b.height>0)) {
+                for (const b of boxes) {
+                    pdf.setFontSize(Math.max(1,b.height*h*2.5));
+                    const horizontalScale = b.width*w / Math.max(.01,pdf.getTextWidth(b.text));
+                    pdf.text(b.text,x+b.left*w,y+b.bottom*h,{...opts,horizontalScale});
+                }
+            } else {
+                pdf.setFontSize(10);
+                const lines=pdf.splitTextToSize(text,w*.96);
+                const step=Math.min(4,h*.96/Math.max(lines.length,1));
+                pdf.setFontSize(step*2.35);
+                lines.forEach((line,i)=>pdf.text(line,x+w*.02,y+h*.02+(i+1)*step,opts));
+            }
+            pdf.setFont(oldFont.fontName,oldFont.fontStyle);
+            return true;
+        }
+
+        async function buildPdfBlobFromPageIndices(indices, quality = 0.78, password = '', maxSide = 0, watermarkText = '', mode = 'existing') {
             const { jsPDF } = window.jspdf;
             const pdfOpts = { orientation: 'portrait', unit: 'mm', format: 'a4' };
             if (password) {
@@ -9880,13 +9989,23 @@
                     userPermissions: ['print', 'modify', 'copy', 'annot-forms']
                 };
             }
+            if (mode==='original') {
+                if(password || watermarkText) throw Error('settings');
+                return getOriginalPdf();
+            }
             const pdf = new jsPDF(pdfOpts);
-            const includeSearchableText = !!document.getElementById('searchablePdfToggle')?.checked;
+            const skipped=[];
+            const selectedPages=indices.map(i=>pages[i]);
             const cleanWatermark = sanitizePdfBuiltInText(watermarkText).trim().slice(0, 40);
 
             for (let i = 0; i < indices.length; i++) {
-                const pIdx = indices[i];
-                const page = pages[pIdx];
+                const page = selectedPages[i];
+                if (mode!=='existing') {
+                    const progress = Math.round(100*i/indices.length);
+                    const ocr = mode==='search' && !page.ocrText && !page.redactions?.length;
+                    showImportLoading(ocr?'Metin tanınıyor…':'PDF hazırlanıyor…','Sayfa '+(i+1)+' / '+indices.length,progress,'%'+progress);
+                    await yieldImportFrame(0);
+                }
                 if (!page) continue;
 
                 const img = await loadImageFromSrc(page.processedDataUrl);
@@ -9908,17 +10027,9 @@
 
                 pdf.addImage(jpegData, 'JPEG', offsetX, offsetY, drawW, drawH);
 
-                if (includeSearchableText && page.ocrText && page.ocrText.trim()) {
-                    try {
-                        const cleanText = sanitizePdfBuiltInText(page.ocrText);
-                        pdf.setFontSize(10);
-                        const wrapped = pdf.splitTextToSize(cleanText, Math.max(40, drawW - 16));
-                        const maxLines = Math.min(wrapped.length, 55);
-                        const lineStep = Math.min(4.8, Math.max(3.2, (drawH - 20) / Math.max(1, maxLines)));
-                        for (let l = 0; l < maxLines; l++) {
-                            pdf.text(wrapped[l], offsetX + 8, offsetY + 12 + l * lineStep, { renderingMode: 'invisible' });
-                        }
-                    } catch (_) {}
+                if (mode==='search' || (mode==='existing' && page.ocrText?.trim())) {
+
+                    if (!await addSearchLayer(pdf,page,img,offsetX,offsetY,drawW,drawH,mode==='search')) skipped.push(i+1);
                 }
 
                 if (cleanWatermark) {
@@ -9937,6 +10048,7 @@
                     } catch (_) {}
                 }
             }
+            if (mode==='search' && skipped.length && !confirm('Şu sayfalarda karartma var veya metin bulunamadı: '+skipped.join(', ')+'. Bu sayfalar yalnızca görüntü olarak kaydedilsin mi?')) return null;
             return pdf.output('blob');
         }
 
@@ -9955,22 +10067,19 @@
                 const watermarkText = wmPreset === '__CUSTOM__'
                     ? (document.getElementById('pdfWatermarkCustomInput')?.value || '').trim()
                     : wmPreset.trim();
-                if (!password && !watermarkText && currentDocId != null && !currentDocVectorPdfStale) {
-                    const docRec = archiveDocsCache.find(d => Number(d.id) === Number(currentDocId));
-                    const samePageCount = !docRec || !Array.isArray(docRec.pages) || pages.length === docRec.pages.length;
-                    if (samePageCount && docRec?.hasEditablePdf) {
-                        const storedPdf = await SmartScanDB.getPdfBlob(currentDocId);
-                        if (storedPdf && storedPdf.bytes) {
-                            const outBlob = new Blob([storedPdf.bytes], { type: 'application/pdf' });
-                            const totalPages = docRec?.pdfPageCount || docRec?.pageCount || pages.length;
-                            await deliverGeneratedFile(outBlob, `${title}.pdf`, 'application/pdf', totalPages, true);
-                            return;
-                        }
-                    }
+                const mode = pdfMode.value;
+                const button = document.getElementById('confirmExportBtn');
+                button.disabled = true;
+                showImportLoading('PDF hazırlanıyor…',title,10,'');
+                try {
+                    const pdfBlob = await buildPdfBlobFromPageIndices(pages.map((_,i)=>i),quality,password,0,watermarkText,mode);
+                    if (pdfBlob) await deliverGeneratedFile(pdfBlob, title+'.pdf', 'application/pdf', null, true);
+                } catch (error) {
+                    showToast(error.message==='settings' ? 'Parola veya filigran için Tarama PDF ya da Aranabilir PDF seçin.' : error.message==='original' ? 'Özgün PDF bulunamadı. Tarama PDF seçin.' : 'PDF hazırlanamadı. Metin tanıma için bağlantınızı kontrol edin veya Tarama PDF seçin.', 'error');
+                } finally {
+                    button.disabled=false;
+                    hideImportLoading();
                 }
-                const allIndices = pages.map((_, i) => i);
-                const pdfBlob = await buildPdfBlobFromPageIndices(allIndices, quality, password, 0, watermarkText);
-                await deliverGeneratedFile(pdfBlob, `${title}.pdf`, 'application/pdf', null, true);
             } else if (format === 'jpg') {
                 const res = await fetch(pages[activePageIndex].processedDataUrl);
                 const blob = await res.blob();
@@ -10548,7 +10657,7 @@
             const firstExt = (files[0]?.name.split('.').pop() || '').toLowerCase();
             if (!asPages && files.length === 1 && firstExt === 'pptx') {
                 try {
-                    const { openPresentation } = await import('./public/presentation.js?v=83');
+                    const { openPresentation } = await import('./public/presentation.js?v=84');
                     await openPresentation(files[0]);
                 } catch { showToast('Sunum okuyucu yüklenemedi.', 'error'); }
                 return;
@@ -10602,6 +10711,7 @@
                             await yieldImportFrame(0);
                             const buf = await file.arrayBuffer();
                             const pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+                            const pdfSource = {file,count:pdfDoc.numPages};
                             for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
                                 const pct = fileProgressBase + (pageNum / Math.max(1, pdfDoc.numPages)) * fileProgressSpan;
                                 showImportLoading(
@@ -10652,6 +10762,7 @@
                                         target.history[0] = clonePageSnapshot(target);
                                     } catch { /* Scans can still use OCR on demand. */ }
                                 }
+                                rememberPdfPage(pages.at(-1),pdfSource,pageNum-1);
                             }
                             importedCount++;
                         } else if (ext === 'docx' && window.mammoth) {
