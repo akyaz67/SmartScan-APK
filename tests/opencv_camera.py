@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
-    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    page = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 844})
     page.set_default_timeout(10000)
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:8111/') else r.abort())
     page.goto('http://127.0.0.1:8111/', wait_until='domcontentloaded')
@@ -65,8 +65,23 @@ with sync_playwright() as pw:
     page.click('#capturePhotoBtn')
     page.wait_for_function('pages.length===1')
     assert page.evaluate('!!pages[0].preCropImg')
-    page.route('**/opencv-4.10.0.js',lambda route: route.abort())
-    page.reload(wait_until='domcontentloaded')
-    page.evaluate("CameraCV.open()")
-    page.wait_for_timeout(750)
+    # In a fresh context, block the worker's entry point (rather than a
+    # potentially cached importScripts request) and verify it was requested.
+    page.close()
+    page = browser.new_page(service_workers='block', viewport={'width': 390, 'height': 844})
+    origin = 'http://127.0.0.1:8111/'
+    page.context.route('**/*', lambda r: r.continue_() if r.request.url.startswith(origin) else r.abort())
+    blocked = []
+    def block_worker(route):
+        blocked.append(route.request.url)
+        route.abort()
+    page.context.route('**/cv-worker.js*', block_worker)
+    page.goto(origin, wait_until='domcontentloaded')
+    page.evaluate('CameraCV.open()')
+    for _ in range(50):
+        if blocked:
+            break
+        page.wait_for_timeout(100)
+    assert blocked, 'Expected the unavailable worker request to be intercepted'
     assert page.evaluate('!CameraCV.ready')
+    assert page.evaluate("CameraCV.scan(document.createElement('canvas'))") is None

@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
     c.circle(100,200,45)
     c.save()
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
-    page=browser.new_page(viewport={'width':390,'height':800})
+    page=browser.new_page(service_workers='block',viewport={'width':390,'height':800})
     page.set_default_timeout(15000)
     origin='http://127.0.0.1:8112/'
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
@@ -34,7 +34,25 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
     assert all(abs(float(dims[i])-int(manifest.find('{*}sldSz').get(k))/12700)<1 for i,k in [(0,'cx'),(2,'cy')])
     print('PPTX OK',dims[:4])
     page.click('#pptReader [data-close]')
-    page.evaluate("""data=>handleImportedFiles([new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],"vector.pdf",{type:'application/pdf'})])""",base64.b64encode(source.read_bytes()).decode())
+    page.wait_for_selector('#pptReader', state='detached')
+    # Separate the PPTX download and PDF-import scenarios. Retain a
+    # reference to the async import until it completes in the fresh page.
+    page.close()
+    page = browser.new_page(service_workers='block', viewport={'width':390,'height':800})
+    page.set_default_timeout(15000)
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
+    page.on('pageerror',lambda e:print('JS',e))
+    page.goto(origin,wait_until='domcontentloaded')
+    page.add_style_tag(content='#authWelcomeModal {display:none!important}')
+    page.wait_for_function("typeof handleImportedFiles==='function' && !!window.pdfjsLib")
+    page.evaluate("""data=>{
+        window.ciPdfImportState='pending';
+        window.ciPdfImport=handleImportedFiles([new File([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],"vector.pdf",{type:'application/pdf'})])
+            .then(()=>{window.ciPdfImportState='done'},error=>{window.ciPdfImportState=String(error)});
+    }""",base64.b64encode(source.read_bytes()).decode())
+    page.wait_for_function("window.ciPdfImportState!=='pending'")
+    assert page.evaluate('window.ciPdfImportState')=='done'
+    assert page.evaluate('pages.length')==1
     page.evaluate("showDocumentDialog('exportModal')")
     assert page.input_value('#pdfMode')=='original'
     page.click('#confirmExportBtn')
