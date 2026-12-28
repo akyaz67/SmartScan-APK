@@ -62,7 +62,7 @@
     <script src="./public/vendor/pdf.min.js"></script>
     <script src="./public/vendor/mammoth.browser.min.js"></script>
     <script src="./public/vendor/jszip.min.js"></script>
-    <script src="./public/scan-filters.js?v=1"></script>
+    <script src="./public/scan-filters.js?v=2"></script>
     <script src="./public/vendor/tesseract.min.js"></script>
     <script src="./public/vendor/firebase-sdk.js"></script>
 
@@ -432,6 +432,7 @@
         }
     </style>
     <link rel="stylesheet" href="./public/dialogs.css?v=1">
+<link rel="stylesheet" href="./public/modes.css?v=1">
 <link rel="stylesheet" href="./public/recent.css?v=1">
 </head>
 <body class="bg-scan-bg dark:bg-[#0B0D11] text-slate-900 dark:text-zinc-100 font-sans app-shell flex flex-col overflow-hidden select-none antialiased">
@@ -1623,6 +1624,10 @@
                             <canvas data-filter-preview="identity" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Kimlik Modu</span>
                         </button>
+                        <button type="button" data-filter="board" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
+                            <canvas data-filter-preview="board" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
+                            <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Beyaz Tahta</span>
+                        </button>
                         <button type="button" data-filter="grayscale" class="filter-btn relative shrink-0 w-[110px] lg:w-auto p-1.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-slate-400 text-center transition flex flex-col items-center gap-1">
                             <canvas data-filter-preview="grayscale" width="64" height="76" class="w-full h-14 object-cover rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-white/10"></canvas>
                             <span class="text-[10px] font-semibold text-slate-800 dark:text-zinc-200 leading-tight truncate w-full">Gri Ton</span>
@@ -1857,14 +1862,11 @@
     <div id="cameraModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-between p-4">
         <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 text-white">
             <div class="flex flex-wrap items-center gap-2">
-                <span class="font-display font-bold text-sm mr-1">Belge Kamerası</span>
-                <label class="flex items-center gap-1.5 text-xs bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl cursor-pointer">
-                    <input type="checkbox" id="bookScan" class="accent-emerald-400"> Kitap
-                </label>
-                <label class="flex items-center gap-1.5 text-xs bg-white/10 px-2.5 py-1.5 rounded-xl cursor-pointer">
-                    <input type="checkbox" id="batchScanToggle" class="accent-emerald-400">
-                    <span>Seri Çekim (<span id="batchCountBadge" class="font-mono tabular-nums">0</span>)</span>
-                </label>
+                <strong id="modeTitle" class="text-xs">Belge</strong>
+                <span hidden><input type="checkbox" id="bookScan"></span>
+                <input hidden type="checkbox" id="batchScanToggle">
+                <span hidden class="text-xs"><span id="batchCountBadge">0</span> sayfa</span>
+                <button hidden type="button" id="retryFace">Ön yüzü tekrar çek</button>
                 <label class="flex items-center gap-1.5 text-xs bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5 rounded-xl cursor-pointer">
                     <input type="checkbox" id="autoCaptureScanToggle" class="accent-emerald-400" checked>
                     <span>Oto Yakala</span>
@@ -1883,12 +1885,15 @@
         <div class="relative w-full max-w-2xl flex-1 min-h-0 my-3 rounded-2xl overflow-hidden bg-zinc-900 flex items-center justify-center">
             <video id="cameraVideo" autoplay playsinline class="w-full h-full object-contain"></video>
             <canvas id="cameraEdgeOverlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <div hidden id="captureGuide"></div>
+            <div hidden id="codeResult"><textarea readonly aria-label="Okunan kod"></textarea><button type="button">Kopyala</button></div>
             <div id="cameraFlashOverlay" class="hidden absolute inset-0 bg-white/75 pointer-events-none"></div>
             <div class="absolute inset-x-4 bottom-3 pointer-events-none flex items-center justify-center">
                 <span id="cameraStatusHint" class="text-[11px] bg-black/75 text-zinc-100 px-3 py-1 rounded-lg border border-white/10">Belgeyi kadraja hizalayın</span>
             </div>
         </div>
 
+        <nav id="captureModes" aria-label="Tarama modları"></nav>
         <div class="flex items-center gap-4">
             <button id="capturePhotoBtn" type="button" class="w-16 h-16 rounded-full bg-white p-1 shadow-xl active:scale-95 transition">
                 <div class="w-full h-full rounded-full border-2 border-scan-mint flex items-center justify-center text-scan-mint">
@@ -9200,7 +9205,10 @@
                 c.width = videoEl.videoWidth;
                 c.height = videoEl.videoHeight;
                 c.getContext('2d').drawImage(videoEl, 0, 0);
-                const dataUrl = BookScan.enabled() ? null : c.toDataURL('image/jpeg', 0.94);
+                const mode = CameraModes.mode;
+                const shot = CameraModes.capture(c);
+                if (!shot) return;
+                const dataUrl = BookScan.enabled() ? null : shot.toDataURL('image/jpeg', 0.94);
 
                 if (pendingIdCardCaptureTarget === 'front' || pendingIdCardCaptureTarget === 'back') {
                     const targetFace = pendingIdCardCaptureTarget;
@@ -9226,7 +9234,10 @@
                     return;
                 }
                 const img = await loadImageFromSrc(dataUrl);
-                addImageAsPage(img, Boolean(detectedQuad), '', false, 'magic');
+                if (!cameraStream) return;
+                const framed = mode === 'identity' || mode === 'passport';
+                const filter = framed ? 'identity' : mode === 'board' ? 'board' : mode === 'ocr' ? 'professional' : 'magic';
+                addImageAsPage(img, framed || Boolean(detectedQuad), '', false, filter);
                 if (detectedQuad && pages[pages.length - 1]) {
                     pages[pages.length - 1].corners = detectedQuad.map(pt => ({ x: pt.x, y: pt.y }));
                     pages[pages.length - 1].isCropped = false;
@@ -9239,6 +9250,7 @@
 
                 if (!document.getElementById('batchScanToggle').checked) {
                     closeDocumentCamera();
+                    if (mode === 'ocr') openOcrModal();
                 }
             } finally {
                 isCapturingFrame = false;
@@ -9252,6 +9264,10 @@
                 const videoEl = document.getElementById('cameraVideo');
                 if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && ts - lastEdgeSampleAt >= 180) {
                     lastEdgeSampleAt = ts;
+                    if (CameraModes.guide(videoEl)) {
+                        cameraEdgeRafId = requestAnimationFrame(tick);
+                        return;
+                    }
                     const pw = 160;
                     const ph = Math.max(90, Math.round((videoEl.videoHeight / videoEl.videoWidth) * pw));
                     if (cameraProbeCanvas.width !== pw || cameraProbeCanvas.height !== ph) {
@@ -9332,6 +9348,7 @@
                 });
                 videoEl.srcObject = cameraStream;
                 cameraModal.classList.remove('hidden');
+                CameraModes.open(idFaceTarget);
                 startCameraEdgeDetectionLoop();
             } catch (err) {
                 closeDocumentCamera();
@@ -9358,6 +9375,7 @@
         }
 
         function closeDocumentCamera() {
+            CameraModes.clear();
             BookScan.reset();
             pendingIdCardCaptureTarget = null;
             stopCameraEdgeDetectionLoop();
@@ -17352,6 +17370,8 @@
     <script src="./public/gemini.js?v=5" defer></script>
     <script src="./public/page-transfer.js?v=1"></script>
     <script src="./public/recent.js?v=1"></script>
+    <script src="./public/vendor/zxing-0.21.3.min.js" defer></script>
+    <script src="./public/modes.js?v=1"></script>
     <script src="./public/book-scan.js?v=2"></script>
     <script src="./public/studio-edit.js?v=2" defer></script>
 </body>
