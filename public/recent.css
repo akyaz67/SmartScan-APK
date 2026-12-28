@@ -1,0 +1,21 @@
+nav[aria-label="Ana Bölümler"]{gap:clamp(8px,3vw,24px);overflow-x:auto}
+#recentPdfs .rp-open{background:#087f68;color:white;padding:12px 18px;border-radius:12px;font-weight:700}
+.rp-list>div,.rp-item{display:flex;align-items:center;gap:14px}
+.rp-list>div{border-bottom:1px solid #94a3b842}
+.rp-item{flex:1;padding:18px 0;text-align:left;min-width:0}
+.rp-item b{background:#fee2e2;color:#b91c1c;font-size:12px;padding:15px 9px;border-radius:9px}
+.rp-item>div{min-width:0;flex:1}
+.rp-item strong,#rp-reader strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-item small{display:block;margin:4px 0 8px;opacity:.75}
+.rp-item progress{display:block;height:5px;width:100%;accent-color:#0d987b}
+.rp-remove,#rp-reader button{font-size:22px;width:44px;height:44px;flex:none}
+#rp-reader{inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:#20252b;color:white}
+#rp-reader[open]{display:flex;flex-direction:column}
+#rp-reader header,#rp-reader footer{display:flex;align-items:center;justify-content:center;gap:8px;padding:5px;background:#11171c}
+#rp-reader strong{flex:1;font-size:14px}
+#rp-reader input{background:#303941;color:white;text-align:center;width:68px;padding:6px;border-radius:7px}
+#rp-reader [role=status]:not(:empty){padding:12px;text-align:center}
+.rp-scroll{overflow:auto;flex:1;position:relative;overscroll-behavior:contain;outline:none}
+.rp-scroll>div{margin:auto}
+.rp-scroll>div>div{background:white;color:#333;margin:0 auto 8px}
+.rp-scroll canvas{width:100%;height:100%;display:block}
