@@ -15975,10 +15975,7 @@
                 document.getElementById('authHeaderSkipBtn')?.addEventListener('click', handleSkipAuthOnboarding);
 
                 document.getElementById('authWelcomeGoogleBtn')?.addEventListener('click', async () => {
-                    if (window.location.protocol === 'file:') {
-                        setAuthStatusMsg('Google ile giriş güvenlik nedeniyle APK içindeki yerel dosyada açılamaz. APK içinde E-posta/Şifre ile kayıt/giriş yapabilir veya misafir devam edebilirsiniz.');
-                        return;
-                    }
+                    const native = window.location.href === 'file:///android_asset/index.html' && !!window.AndroidApp;
                     if (!fbAuth || !window.FirebaseSDK?.GoogleAuthProvider || !window.FirebaseSDK?.signInWithPopup) {
                         setAuthStatusMsg('Bulut kimlik doğrulama henüz hazır değil.');
                         return;
@@ -15989,12 +15986,26 @@
                     try {
                         const provider = new window.FirebaseSDK.GoogleAuthProvider();
                         provider.setCustomParameters({ prompt: 'select_account' });
+                        let credential;
+                        if (native) {
+                            const token = window.prompt('smartscan.google', '');
+                            if (!token) return;
+                            if (token.startsWith('error')) {
+                                setAuthStatusMsg(token === 'error:10' || token === 'error:12500'
+                                    ? 'Google giriş yapılandırmasını kontrol edin. APK imzası Firebase kaydıyla eşleşmelidir.'
+                                    : 'Google hesap seçici açılamadı. Google Play Hizmetlerini kontrol edin.');
+                                return;
+                            }
+                            credential = window.FirebaseSDK.GoogleAuthProvider.credential(token);
+                        }
                         const shouldTryLink = authWelcomeSource === 'profile'
                             && !preferDirectGoogleSignIn
                             && fbAuth.currentUser?.isAnonymous
                             && typeof window.FirebaseSDK?.linkWithPopup === 'function';
                         if (shouldTryLink) {
-                            const linkRes = await window.FirebaseSDK.linkWithPopup(fbAuth.currentUser, provider);
+                            const linkRes = native
+                                ? await window.FirebaseSDK.linkWithCredential(fbAuth.currentUser, credential)
+                                : await window.FirebaseSDK.linkWithPopup(fbAuth.currentUser, provider);
                             const linkedUser = linkRes?.user || fbAuth.currentUser;
                             if (linkedUser) {
                                 currentCloudUser = linkedUser;
@@ -16005,6 +16016,8 @@
                                 syncProfileSectionUI();
                                 syncLocalAndCloudDocuments(false).catch(() => {});
                             }
+                        } else if (native) {
+                            await window.FirebaseSDK.signInWithCredential(fbAuth, credential);
                         } else {
                             await window.FirebaseSDK.signInWithPopup(fbAuth, provider);
                         }

@@ -55,6 +55,9 @@ jobs:
           plugins {
               id 'com.android.application'
           }
+          dependencies {
+              implementation 'com.google.android.gms:play-services-auth:21.2.0'
+          }
           android {
               namespace 'com.smartscan.app'
               compileSdk 34
@@ -136,6 +139,9 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import com.google.android.gms.auth.api.signin.*;
+          import com.google.android.gms.common.api.ApiException;
+          import android.webkit.JsPromptResult;
           import android.content.ContentValues;
           import android.content.Intent;
           import android.content.pm.PackageManager;
@@ -166,6 +172,24 @@ jobs:
           public class MainActivity extends Activity {
               private ValueCallback<Uri[]> filePathCallback;
               private WebView webView;
+              private JsPromptResult login;
+              private static final String HOME = "file:///android_asset/index.html";
+              private static final int GOOGLE_LOGIN = 901;
+              private static final String CLIENT_ID = "185437882699-acj669jl4oafj2su96ij7nt5rlinq78e.apps.googleusercontent.com";
+
+              private void finishLogin(String value) {
+                  JsPromptResult pending = login;
+                  login = null;
+                  if (pending == null) return;
+                  if (HOME.equals(webView.getUrl())) pending.confirm(value);
+                  else pending.cancel();
+              }
+
+              @Override protected void onDestroy() {
+                  if (login != null) login.cancel();
+                  login = null;
+                  super.onDestroy();
+              }
               private boolean isPageLoaded = false;
               private final List<Uri> pendingExternalUris = new ArrayList<>();
 
@@ -233,6 +257,24 @@ jobs:
                   });
 
                   webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onJsPrompt(WebView view, String url, String message, String initial, JsPromptResult result) {
+                          if (!"smartscan.google".equals(message)) return false;
+                          if (login != null || !HOME.equals(url) || !HOME.equals(view.getUrl())) {
+                              result.cancel();
+                              return true;
+                          }
+                          login = result;
+                          try {
+                              GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                                  .requestEmail().requestIdToken(CLIENT_ID).build();
+                              startActivityForResult(GoogleSignIn.getClient(MainActivity.this, options).getSignInIntent(), GOOGLE_LOGIN);
+                          } catch (RuntimeException error) {
+                              finishLogin("error");
+                          }
+                          return true;
+                      }
+
                       @Override
                       public void onPermissionRequest(PermissionRequest request) {
                           request.grant(request.getResources());
@@ -329,6 +371,18 @@ jobs:
               @Override
               protected void onActivityResult(int requestCode, int resultCode, Intent data) {
                   super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == GOOGLE_LOGIN) {
+                      try {
+                          String token = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class).getIdToken();
+                          finishLogin(token == null ? "error" : token);
+                      } catch (ApiException error) {
+                          int status = error.getStatusCode();
+                          finishLogin(status == 12501 || status == 16 ? "" : "error:" + status);
+                      } catch (RuntimeException error) {
+                          finishLogin("error");
+                      }
+                      return;
+                  }
                   if (requestCode == 200 && filePathCallback != null) {
                       Uri[] results = null;
                       if (resultCode == Activity.RESULT_OK && data != null) {
@@ -359,7 +413,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug signingReport --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
