@@ -28,6 +28,30 @@ const BookScan = (() => {
     slider.oninput = () => { manual = true; stable = 0; };
     byId('bookFind').onclick = () => { manual = false; stable = 0; };
 
+    const precision = byId('bookPrecision');
+    precision.onchange = () => { stable = 0; };
+
+    // Refine the coarse estimate within a narrow strip at native horizontal resolution.
+    function refine(source, fraction) {
+        const width = source.videoWidth || source.width;
+        const radius = Math.max(1, Math.round(width / 100));
+        const start = Math.round(width * fraction) - radius;
+        const strip = document.createElement('canvas');
+        strip.width = radius * 2 + 1;
+        strip.height = 96;
+        const ctx = strip.getContext('2d');
+        ctx.drawImage(source,start,0,strip.width,source.videoHeight || source.height,0,0,strip.width,96);
+        const pixels = ctx.getImageData(0,0,strip.width,96).data;
+        let best = Infinity, axis = radius;
+        for (let x=0; x<strip.width; x++) {
+            let sum = 0;
+            for (let i=x*4; i<pixels.length; i+=strip.width*4) sum += pixels[i+1];
+            const score = sum/96 + 5*Math.abs(x-radius)/radius;
+            if (score < best) { best = score; axis = x; }
+        }
+        return (start+axis)/width;
+    }
+
     function analyze(source) {
         const w = 240, h = 144;
         const canvas = document.createElement('canvas');
@@ -56,13 +80,19 @@ const BookScan = (() => {
             if (contrast > best) { best = contrast; center = x; }
         }
         if (manual) center = Math.round(slider.value*w/100);
-        else slider.value = center*100/w;
-        return {gray, paper, top, bottom, center, w, h};
+        let fraction = center/w;
+        if (precision.checked) {
+            if (manual) fraction = Number(slider.value)/100;
+            else if (best > 10) fraction = refine(source, fraction);
+            center = Math.round(fraction*w);
+        }
+        if (!manual) slider.value = fraction*100;
+        return {gray, paper, top, bottom, center, fraction, w, h};
     }
 
     function split(source, sample) {
         const {paper, top, bottom, center, w, h} = sample;
-        const cut = Math.round(source.width*center/w);
+        const cut = Math.round(source.width*sample.fraction);
         const out = [];
         // Smooth the two page contours to straighten bends near the binding.
         const median = (row,x) => row.slice(x-4,x+5).sort((a,b)=>a-b)[4];
@@ -125,7 +155,7 @@ const BookScan = (() => {
         overlay.height = overlay.clientHeight;
         const ctx = overlay.getContext('2d');
         const scale = Math.min(overlay.width/video.videoWidth,overlay.height/video.videoHeight);
-        const x = overlay.width/2+(center/w-.5)*video.videoWidth*scale;
+        const x = overlay.width/2+(sample.fraction-.5)*video.videoWidth*scale;
         ctx.fillStyle = '#34d399';
         ctx.fillRect(x-1,(overlay.height-video.videoHeight*scale)/2,2,video.videoHeight*scale);
         const motion = previous ? difference(previous,gray) : 0;
@@ -139,7 +169,7 @@ const BookScan = (() => {
         if (!moving) return;
         moving--;
         stable = motion < 3 && difference(last,gray)>6 ? stable+1 : 0;
-        if (stable >= 6 && !ScanQuality.blocked()) {
+        if (stable >= (precision.checked ? 10 : 6) && !ScanQuality.blocked()) {
             moving = stable = 0;
             captureFrameFromCamera();
         }

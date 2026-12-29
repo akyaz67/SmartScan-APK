@@ -1,4 +1,4 @@
-const APP_CACHE = 'smartscan-app-v92';
+const APP_CACHE = 'smartscan-app-v93';
 const RUNTIME_CACHE = 'smartscan-runtime-v1';
 
 const PRECACHE_URLS = [
@@ -10,7 +10,7 @@ const PRECACHE_URLS = [
   './public/modes.js?v=3',
   './public/neural.js?v=1',
   './public/neural-worker.js?v=1',
-  './public/cv-camera.js?v=1',
+  './public/cv-camera.js?v=2',
   './public/cv-worker.js?v=1',
   './public/quality.js?v=1',
   './public/modes.css?v=1',
@@ -19,7 +19,7 @@ const PRECACHE_URLS = [
   './public/presentation.js?v=84',
   './public/gemini.js?v=5',
   './public/page-transfer.js?v=1',
-  './public/book-scan.js?v=3',
+  './public/book-scan.js?v=4',
   './public/dialogs.css?v=1',
   './public/studio-edit.js?v=2',
   './manifest.json',

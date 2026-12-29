@@ -33,7 +33,7 @@ const CameraCV=(()=>{
         if(!ready || (preview && pending.size)) return null;
         try {
             const w=source.videoWidth||source.width, h=source.videoHeight||source.height;
-            const scale=Math.min(1,(preview?360:1800)/Math.max(w,h));
+            const scale=Math.min(1,(preview?360:4032)/Math.max(w,h));
             const c=document.createElement('canvas');
             c.width=Math.round(w*scale); c.height=Math.round(h*scale);
             const ctx=c.getContext('2d');
@@ -41,7 +41,7 @@ const CameraCV=(()=>{
             const pixels=ctx.getImageData(0,0,c.width,c.height);
             const id=++next;
             const response=await new Promise(resolve=>{
-                const timer=setTimeout(()=>stop(true),preview?160:750);
+                const timer=setTimeout(()=>stop(true),preview?160:3000);
                 pending.set(id,{resolve,timer});
                 worker.postMessage({id,pixels,preview},[pixels.data.buffer]);
             });
