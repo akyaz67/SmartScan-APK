@@ -412,6 +412,10 @@ jobs:
           }
           EOF
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.5"
+
       - name: Build APK
         run: gradle assembleDebug signingReport --no-daemon
 
